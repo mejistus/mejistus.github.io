@@ -1,0 +1,19 @@
+{
+  "series": "<Series Name>",
+  "slug": "<series-slug>",
+  "format": "150s / 1920x1080 / 30fps",
+  "visualSystem": "Ink & Paper",
+  "episodes": [
+    {
+      "no": "D-01",
+      "slug": "example-slug",
+      "title": "METHOD",
+      "paper": "Exact paper title",
+      "venue": "VENUE YEAR",
+      "arxiv": "XXXX.XXXXX",
+      "composition": "MethodComposition",
+      "status": "planned",
+      "output": null
+    }
+  ]
+}

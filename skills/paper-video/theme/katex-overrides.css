@@ -1,0 +1,9 @@
+/* KaTeX display math adds 1em vertical margins by default. In a scene composed
+   from stacked formula beats that margin is pure dead space and causes
+   collisions; the layout owns vertical rhythm instead. */
+.katex-display {
+  margin: 0;
+}
+.katex-display > .katex {
+  display: inline-block;
+}

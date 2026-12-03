@@ -1,0 +1,74 @@
+{
+  "series": "Distillation to Few-Step",
+  "slug": "distillation-to-few-step",
+  "format": "150s / 1920x1080 / 30fps",
+  "visualSystem": "Ink & Paper",
+  "episodes": [
+    {
+      "no": "D-01",
+      "slug": "dmd",
+      "title": "DMD",
+      "paper": "One-step Diffusion with Distribution Matching Distillation",
+      "venue": "CVPR 2024",
+      "arxiv": "2311.18828",
+      "composition": "DMD",
+      "status": "published",
+      "output": "out/special-topics/distillation-to-few-step/dmd/dmd-1080p.mp4"
+    },
+    {
+      "no": "D-02",
+      "slug": "decoupled-dmd",
+      "title": "Decoupled DMD",
+      "paper": "Decoupled DMD: CFG Augmentation as the Spear, Distribution Matching as the Shield",
+      "venue": "ICLR 2026 Poster",
+      "arxiv": "2511.22677",
+      "composition": "DecoupledDMD",
+      "status": "published",
+      "output": "out/special-topics/distillation-to-few-step/decoupled-dmd/decoupled-dmd-1080p.mp4"
+    },
+    {
+      "no": "D-03",
+      "slug": "phased-dmd",
+      "title": "Phased DMD",
+      "paper": "Phased DMD: Few-step Distribution Matching Distillation via Score Matching within Subintervals",
+      "venue": "CVPR 2026",
+      "arxiv": "2510.27684",
+      "composition": "PhasedDMD",
+      "status": "published",
+      "output": "out/special-topics/distillation-to-few-step/phased-dmd/phased-dmd-1080p.mp4"
+    },
+    {
+      "no": "D-04",
+      "slug": "pdmd",
+      "title": "PDMD",
+      "paper": "PDMD: Projected Distribution Matching Distillation for Video Diffusion Models",
+      "venue": "arXiv preprint; ICLR 2027 submission under review",
+      "arxiv": "2609.35768",
+      "composition": "PDMD",
+      "status": "published",
+      "output": "out/special-topics/distillation-to-few-step/pdmd/pdmd-1080p.mp4"
+    },
+    {
+      "no": "D-05",
+      "slug": "meanflow",
+      "title": "MeanFlow",
+      "paper": "Mean Flows for One-step Generative Modeling",
+      "venue": "NeurIPS 2025 oral",
+      "arxiv": "2505.13447",
+      "composition": "MeanFlow",
+      "status": "published",
+      "output": "out/special-topics/distillation-to-few-step/meanflow/meanflow-1080p.mp4"
+    },
+    {
+      "no": "D-06",
+      "slug": "decoupled-meanflow",
+      "title": "Decoupled MeanFlow",
+      "paper": "Decoupled MeanFlow: Turning Flow Models into Flow Maps for Accelerated Sampling",
+      "venue": "ICLR 2026 Poster",
+      "arxiv": "2510.24474",
+      "composition": "DecoupledMeanFlow",
+      "status": "published",
+      "output": "out/special-topics/distillation-to-few-step/decoupled-meanflow/decoupled-meanflow-1080p.mp4"
+    }
+  ]
+}
