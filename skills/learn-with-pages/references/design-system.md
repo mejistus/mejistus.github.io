@@ -71,6 +71,8 @@ otherwise create a horizontal scrollbar on some pages).
 | `.note-lines` | SVG connector layer |
 | `.note-bubble` | floating “add note” button |
 | `.notes-toggle` | narrow-screen drawer button |
+| `.rail-more` | three-dot (⋮) menu button in the rail's top-right corner; visible only when notes exist |
+| `.notes-menu` | the three actions: annotated HTML, Markdown, print/PDF |
 
 ## Typography rules
 
@@ -96,6 +98,9 @@ otherwise create a horizontal scrollbar on some pages).
   “原文位置已变化”.
 - The editor accepts `$…$`, `$$…$$`, `\(…\)`, `\[…\]`, `**bold**`, `` `code` ``, blank-line
   paragraphs. Export writes Markdown in document order.
+- The three actions live in the rail's ⋮ menu (`.rail-more` + `.notes-menu`), not in a floating
+  toolbar: the reading column stays clean, and the menu is reachable on wide screens and inside
+  the mobile rail drawer. It is hidden in read-only copies.
 - “导出 .html” writes a read-only annotated copy: the original source (captured before KaTeX
   renders) plus a JSON block; on open the marks are rebuilt from their text anchors. The copy
   has no editor, no delete, no bubble, and no export buttons; the how-to row is rewritten to

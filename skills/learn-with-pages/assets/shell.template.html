@@ -19,6 +19,16 @@
 
 <aside class="rail" id="rail" aria-label="章节目录">
   <button class="rail-close" type="button">收起 ×</button>
+  <button class="rail-more" id="notes-menu-btn" type="button"
+          aria-haspopup="menu" aria-expanded="false" aria-controls="notes-menu"
+          aria-label="笔记与导出" title="笔记与导出">⋮</button>
+  <div class="notes-menu" id="notes-menu" role="menu" hidden>
+    <p class="nm-head">笔记 <span id="notes-menu-count">0</span></p>
+    <button type="button" role="menuitem" id="notes-menu-html">导出带批注的 HTML</button>
+    <button type="button" role="menuitem" id="notes-menu-md">导出 Markdown</button>
+    <div class="nm-sep"></div>
+    <button type="button" role="menuitem" id="notes-menu-print">打印 / 存为 PDF</button>
+  </div>
   <p class="rail-kicker">{{KICKER}}</p>
   <p class="rail-title">{{SHORT TITLE, line breaks allowed}}</p>
   <div class="rail-search">
@@ -96,8 +106,6 @@
     <span>笔记</span>
     <span id="notes-head-count"></span>
     <span class="sp"></span>
-    <button type="button" id="notes-export-html">导出 .html</button>
-    <button type="button" id="notes-export">导出 .md</button>
     <button type="button" id="notes-close">收起</button>
   </div>
   <div class="notes-cards" id="notes-cards"></div>

@@ -29,8 +29,9 @@ persistent annotation layer.
   scrolling, no per-scroll DOM traversal.
 - **Persistent annotations**: select text → add a note written in Markdown + LaTeX with live
   preview → the text stays highlighted, a card appears in the right margin, a thin red line
-  connects them; notes survive reload, export as Markdown, or export as a **read-only annotated
-  HTML** that the recipient can open with the highlights and cards already in place.
+  connects them; notes survive reload. A **⋮ menu in the navigation rail's corner** holds the
+  three actions — export read-only annotated HTML, export Markdown, print/PDF — so the reading
+  area stays free of toolbars.
 - **Honest boundaries**: say which proofs are complete, which are sketches, which topics are
   out of scope.
 
@@ -196,7 +197,8 @@ index-contraction mismatches, false “obvious” steps, and wrong exercise valu
 
 `notes.js` is complete; do not rewrite it. Verify the interaction list in the QA checklist:
 select → bubble → editor with preview → save → highlight + card + red line → reload → still
-there → edit → delete → export Markdown → export annotated HTML. If the document uses unusual
+there → edit → delete → open the rail's ⋮ menu → export Markdown → export annotated HTML →
+print. If the document uses unusual
 blocks (tables, details, code), test a note inside each.
 
 The annotated export is a **source snapshot**, not a clone of the rendered DOM: `notes.js`

@@ -189,6 +189,38 @@ sub,sup{font-size:.75em;line-height:0}
   padding:0;margin:0 0 12px;
 }
 
+/* 导航栏右上角：笔记与导出菜单 */
+.rail-more{
+  display:none;
+  position:absolute;top:16px;right:14px;
+  width:28px;height:28px;padding:0;
+  background:none;border:1px solid transparent;
+  font:16px/1 var(--serif);color:var(--ink-3);
+  cursor:pointer;z-index:6;
+}
+body.has-notes .rail-more{display:block}
+.rail-more:hover{color:var(--ink);border-color:var(--rule-soft);background:var(--tint-2)}
+.rail-more[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.notes-menu{
+  position:absolute;top:52px;right:14px;width:218px;z-index:7;
+  background:var(--paper);border:1px solid var(--ink);
+  padding:5px 0;
+}
+.nm-head{
+  margin:0;padding:6px 12px 8px;
+  font-size:11px;letter-spacing:.14em;color:var(--ink-3);
+  border-bottom:1px solid var(--rule-soft);
+}
+.nm-head span{color:var(--note);font-weight:700}
+.notes-menu button{
+  display:block;width:100%;text-align:left;
+  background:none;border:0;padding:8px 12px;
+  font:12.5px/1.5 var(--serif);color:var(--ink);cursor:pointer;
+}
+.notes-menu button:hover,.notes-menu button:focus-visible{background:var(--tint)}
+.nm-sep{height:1px;background:var(--rule-soft);margin:4px 0}
+body.notes-readonly .rail-more,body.notes-readonly .notes-menu{display:none!important}
+
 /* ---------------- 页首 ---------------- */
 .masthead{padding:44px 0 30px;border-bottom:2px solid var(--rule)}
 .kicker{
@@ -704,23 +736,6 @@ body{position:relative}
   body.has-notes .main{margin-right:var(--notes-w)}
   body.has-notes .page{max-width:820px}
 
-  /* 宽屏没有抽屉：把批注头变成右下角的导出工具条 */
-  body.has-notes .notes-head{
-    display:flex;align-items:center;gap:10px;
-    position:fixed;right:22px;bottom:64px;z-index:60;
-    background:var(--paper);border:1px solid var(--ink);
-    padding:6px 9px;pointer-events:auto;
-  }
-  body.has-notes .notes-head > span{display:none}
-  body.has-notes .notes-head > span:first-child{
-    display:inline;font-size:11.5px;letter-spacing:.08em;color:var(--ink-3);
-  }
-  body.has-notes .notes-head #notes-close{display:none}
-  body.has-notes .notes-head button{
-    background:none;border:0;font:11.5px var(--serif);color:var(--ink);
-    cursor:pointer;padding:2px 3px;text-decoration:underline;
-  }
-  body.notes-readonly .notes-head{display:none!important}
 }
 
 /* 窄屏：右栏变抽屉 */
@@ -763,7 +778,7 @@ body{position:relative}
 }
 
 @media print{
-  .notes-layer,.notes-toggle,.note-bubble,.progress{display:none!important}
+  .notes-layer,.notes-toggle,.note-bubble,.progress,.rail-more,.notes-menu{display:none!important}
   body.has-notes .main{margin-right:0}
   .note-hl{background:#fff6c9!important;border-bottom:0}
 }

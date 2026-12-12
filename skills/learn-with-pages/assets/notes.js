@@ -688,11 +688,13 @@
     if (countEl) countEl.textContent = n;
     if (headCount) headCount.textContent = n ? '(' + n + ')' : '';
     if (toggle) toggle.classList.toggle('show', n > 0 && !wide);
-    var htmlBtn = document.getElementById('notes-export-html');
-    if (htmlBtn) htmlBtn.hidden = readOnly || n === 0;
-    if (readOnly) {
-      var mdBtn = document.getElementById('notes-export');
-      if (mdBtn) mdBtn.hidden = true;
+    var menuCount = document.getElementById('notes-menu-count');
+    if (menuCount) menuCount.textContent = n;
+    if (n === 0) {
+      var menu = document.getElementById('notes-menu');
+      var menuBtn = document.getElementById('notes-menu-btn');
+      if (menu) menu.hidden = true;
+      if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
     }
     if (layer) {
       if (wide) { layer.hidden = false; layer.classList.remove('drawer'); }
@@ -781,10 +783,34 @@
     if (closeBtn) closeBtn.addEventListener('click', function () {
       drawerOpen = false; updateChrome(); layout();
     });
-    var exportBtn = document.getElementById('notes-export');
-    if (exportBtn) exportBtn.addEventListener('click', exportMd);
-    var htmlBtn = document.getElementById('notes-export-html');
-    if (htmlBtn) htmlBtn.addEventListener('click', exportAnnotatedHTML);
+    var menuBtn = document.getElementById('notes-menu-btn');
+    var menu = document.getElementById('notes-menu');
+    if (menuBtn && menu) {
+      var closeMenu = function () {
+        menu.hidden = true;
+        menuBtn.setAttribute('aria-expanded', 'false');
+      };
+      var openMenu = function () {
+        menu.hidden = false;
+        menuBtn.setAttribute('aria-expanded', 'true');
+      };
+      menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (menu.hidden) openMenu(); else closeMenu();
+      });
+      document.addEventListener('click', function (e) {
+        if (!menu.hidden && !menu.contains(e.target) && e.target !== menuBtn) closeMenu();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); closeMenu(); }
+      });
+      var miHtml = document.getElementById('notes-menu-html');
+      if (miHtml) miHtml.addEventListener('click', function () { closeMenu(); exportAnnotatedHTML(); });
+      var miMd = document.getElementById('notes-menu-md');
+      if (miMd) miMd.addEventListener('click', function () { closeMenu(); exportMd(); });
+      var miPrint = document.getElementById('notes-menu-print');
+      if (miPrint) miPrint.addEventListener('click', function () { closeMenu(); window.print(); });
+    }
 
     // 内容高度变化（展开解答、渲染公式、图片）后重排
     if (window.ResizeObserver) {

@@ -2,7 +2,7 @@
 
 A skill for producing a **single-file, offline, book-like learning page**: paper typography,
 inlined KaTeX, instant TOC, hand-drawn SVG figures, exercises with solutions, runnable code,
-and persistent Word-style annotations (including a read-only annotated HTML export).
+and persistent Word-style annotations (three-dot menu in the rail: annotated HTML, Markdown, print).
 
 Start with `SKILL.md`. The reusable resources live in:
 
