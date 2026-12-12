@@ -102,7 +102,11 @@ Use CDP or a browser:
 4. Reload: mark + card + connector restored from localStorage.
 5. Edit, then delete (confirm). Counts and storage decrease.
 6. Resize across 1280px: margin column ↔ drawer; no lost cards, no horizontal scroll.
-7. Print preview: notes UI hidden, highlights kept.
+7. Export Markdown, then export annotated HTML. Open the exported file in a **fresh browser
+   profile**: highlights, cards and connectors must appear; there must be no textarea, no
+   bubble, no export buttons, and `localStorage` must stay empty. Run `standalone.mjs` and
+   `OFFLINE=1 qa.mjs` on the exported file.
+8. Print preview: notes UI hidden, highlights kept.
 8. Expand a `<details>` solution that contains a note: the card should re-anchor because of the
    `toggle` listener.
 

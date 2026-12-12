@@ -19,6 +19,10 @@
   var countEl = document.getElementById('notes-count');
   var headCount = document.getElementById('notes-head-count');
   var body = document.body;
+  var EMBED = document.getElementById('notes-data');  // 只读批注版携带的 JSON
+  var readOnly = false;
+  // 在 KaTeX 渲染、批注写入 DOM 之前留一份原始源码，导出时直接用它
+  var SOURCE = '<!doctype html>\n' + document.documentElement.outerHTML;
 
   var notes = [];
   var blocks = [];
@@ -235,6 +239,7 @@
   }
 
   function makeCard(note) {
+    if (readOnly) return makeCardRO(note);
     var card = document.createElement('article');
     card.className = 'note-card';
     card.setAttribute('data-id', note.id);
@@ -277,6 +282,7 @@
   }
 
   function setCardView(note, index) {
+    if (readOnly) { setCardViewRO(note, index); return; }
     var card = cards[note.id];
     if (!card) return;
     card.querySelector('.nc-num').textContent = '笔记 ' + (index + 1);
@@ -587,6 +593,7 @@
   /* ---------------- 8. 持久化 ---------------- */
 
   function save() {
+    if (readOnly) return;
     try {
       var data = {
         v: 1,
@@ -681,6 +688,12 @@
     if (countEl) countEl.textContent = n;
     if (headCount) headCount.textContent = n ? '(' + n + ')' : '';
     if (toggle) toggle.classList.toggle('show', n > 0 && !wide);
+    var htmlBtn = document.getElementById('notes-export-html');
+    if (htmlBtn) htmlBtn.hidden = readOnly || n === 0;
+    if (readOnly) {
+      var mdBtn = document.getElementById('notes-export');
+      if (mdBtn) mdBtn.hidden = true;
+    }
     if (layer) {
       if (wide) { layer.hidden = false; layer.classList.remove('drawer'); }
       else { layer.classList.toggle('drawer', drawerOpen); layer.hidden = !drawerOpen; }
@@ -695,6 +708,7 @@
   /* ---------------- 10. 事件绑定 ---------------- */
 
   function bind() {
+    if (readOnly) return;
     var selTimer = null;
     document.addEventListener('selectionchange', function () {
       clearTimeout(selTimer);
@@ -769,6 +783,8 @@
     });
     var exportBtn = document.getElementById('notes-export');
     if (exportBtn) exportBtn.addEventListener('click', exportMd);
+    var htmlBtn = document.getElementById('notes-export-html');
+    if (htmlBtn) htmlBtn.addEventListener('click', exportAnnotatedHTML);
 
     // 内容高度变化（展开解答、渲染公式、图片）后重排
     if (window.ResizeObserver) {
@@ -781,6 +797,147 @@
     document.addEventListener('toggle', function () { setTimeout(layout, 60); }, true);
     window.addEventListener('load', function () { setTimeout(layout, 200); });
   }
+
+  /* ---------------- 10b. 只读批注版 ---------------- */
+
+  function makeCardRO(note) {
+    var card = document.createElement('article');
+    card.className = 'note-card';
+    card.setAttribute('data-id', note.id);
+    card.innerHTML =
+      '<header class="nc-head">' +
+        '<span class="nc-num"></span>' +
+        '<span class="nc-time"></span>' +
+      '</header>' +
+      '<div class="nc-body"></div>';
+    card.addEventListener('mouseenter', function () { setActive(note.id, false); });
+    cardsEl.appendChild(card);
+    cards[note.id] = card;
+    return card;
+  }
+
+  function setCardViewRO(note, index) {
+    var card = cards[note.id];
+    if (!card) return;
+    card.querySelector('.nc-num').textContent = '笔记 ' + (index + 1);
+    var t = new Date(note.ts);
+    card.querySelector('.nc-time').textContent =
+      (t.getMonth() + 1) + '月' + t.getDate() + '日';
+    renderInto(card.querySelector('.nc-body'), note.body || '');
+  }
+
+  function bootEmbedded() {
+    readOnly = true;
+    body.classList.add('notes-readonly');
+    var data = {};
+    try { data = JSON.parse(EMBED.textContent || '{}'); } catch (err) {}
+    notes = (data.notes || []).filter(function (n) { return n && n.id && n.segs && n.segs.length; });
+
+    indexBlocks();
+    restore();                                   // 按 segs 重新包高亮，等同一次“重载”
+    notes = notes.filter(function (n) { return marks[n.id] && marks[n.id].length; });
+    notes = sortedNotes();
+    notes.forEach(function (n) { makeCardRO(n); });
+    notes.forEach(function (n, i) { setCardViewRO(n, i); });
+
+    var title = (document.title || '学习页').replace(/ · 批注版$/, '');
+    document.title = title + ' · 批注版';
+    var meta = document.querySelector('.masthead .meta');
+    if (meta && !/批注版/.test(meta.textContent)) {
+      meta.appendChild(document.createTextNode(' · 批注版（只读）'));
+    }
+    var dts = document.querySelectorAll('.howto dt');
+    Array.prototype.forEach.call(dts, function (dt) {
+      if (dt.textContent.trim() !== '做笔记') return;
+      var dd = dt.nextElementSibling;
+      if (dd) dd.innerHTML = '本页是<strong>批注版</strong>：黄色高亮与右侧卡片由作者添加，只读；' +
+        '选中文字不会弹出编辑器，也不能修改笔记。';
+    });
+
+    updateChrome();
+    layout();
+    bindReadOnly();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { setTimeout(layout, 50); });
+    }
+  }
+
+  function bindReadOnly() {
+    window.addEventListener('resize', function () {
+      updateChrome(); layout(); setTimeout(layout, 60);
+    });
+    document.addEventListener('click', function (e) {
+      if (drawerOpen && window.innerWidth < 1280) {
+        var inLayer = e.target.closest && e.target.closest('.notes-layer');
+        var onToggle = e.target.closest && e.target.closest('#notes-toggle');
+        if (!inLayer && !onToggle) { drawerOpen = false; updateChrome(); layout(); }
+      }
+      var mark = e.target.closest && e.target.closest('.note-hl');
+      if (mark) {
+        e.preventDefault();
+        var id = mark.getAttribute('data-note');
+        if (id) focusFromMark(id);
+      }
+    });
+    var toggle = document.getElementById('notes-toggle');
+    if (toggle) toggle.addEventListener('click', function () {
+      drawerOpen = !drawerOpen; updateChrome(); layout();
+    });
+    var closeBtn = document.getElementById('notes-close');
+    if (closeBtn) closeBtn.addEventListener('click', function () {
+      drawerOpen = false; updateChrome(); layout();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawerOpen) { drawerOpen = false; updateChrome(); layout(); }
+    });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        clearTimeout(ro._t);
+        ro._t = setTimeout(function () { layout(); }, 120);
+      });
+      ro.observe(page);
+    }
+    document.addEventListener('toggle', function () { setTimeout(layout, 60); }, true);
+    window.addEventListener('load', function () { setTimeout(layout, 200); });
+  }
+
+  /* 生成一份自包含的只读批注版：原始源码 + 笔记 JSON。
+     打开时 KaTeX 照常渲染，notes.js 再按 segs 恢复高亮与卡片。 */
+  function buildAnnotatedHTML() {
+    var payload = {
+      v: 1,
+      title: (document.title || '学习页').replace(/ · 批注版$/, ''),
+      exported: new Date().toISOString(),
+      notes: notes.map(function (n) {
+        return { id: n.id, body: n.body, ts: n.ts, text: n.text, segs: n.segs };
+      })
+    };
+    var json = JSON.stringify(payload).replace(/</g, '\\u003c');
+    var tag = '<script type="application/json" id="notes-data">' + json + '<\/script>';
+
+    var src = SOURCE;   // 快照取自渲染前，本身不含 notes-data
+    if (src.indexOf('</head>') >= 0) {
+      src = src.replace('</head>', function () { return tag + '\n</head>'; });
+    } else {
+      src = tag + src;
+    }
+    return src;
+  }
+
+  function exportAnnotatedHTML() {
+    var html = buildAnnotatedHTML();
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    var name = (document.title || 'notes').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 60);
+    a.download = name + '-annotated.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  window.MG = window.MG || {};
+  window.MG.buildAnnotatedHTML = buildAnnotatedHTML;
 
   function exportMd() {
     var order = sortedNotes();
@@ -806,6 +963,7 @@
   /* ---------------- 11. 启动 ---------------- */
 
   function boot() {
+    if (EMBED) { bootEmbedded(); return; }
     indexBlocks();
     load();
     restore();
@@ -818,6 +976,7 @@
   }
 
   function whenReady() {
+    if (EMBED) { bootEmbedded(); return; }
     if (document.documentElement.getAttribute('data-math') === '1') { boot(); return; }
     document.addEventListener('mg:rendered', function () { boot(); }, { once: true });
   }

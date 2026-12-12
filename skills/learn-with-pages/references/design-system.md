@@ -96,6 +96,10 @@ otherwise create a horizontal scrollbar on some pages).
   “原文位置已变化”.
 - The editor accepts `$…$`, `$$…$$`, `\(…\)`, `\[…\]`, `**bold**`, `` `code` ``, blank-line
   paragraphs. Export writes Markdown in document order.
+- “导出 .html” writes a read-only annotated copy: the original source (captured before KaTeX
+  renders) plus a JSON block; on open the marks are rebuilt from their text anchors. The copy
+  has no editor, no delete, no bubble, and no export buttons; the how-to row is rewritten to
+  explain that it is read-only. It stays a single file with no external dependencies.
 
 ## Accessibility
 

@@ -29,7 +29,8 @@ persistent annotation layer.
   scrolling, no per-scroll DOM traversal.
 - **Persistent annotations**: select text → add a note written in Markdown + LaTeX with live
   preview → the text stays highlighted, a card appears in the right margin, a thin red line
-  connects them; notes survive reload and can be exported as Markdown.
+  connects them; notes survive reload, export as Markdown, or export as a **read-only annotated
+  HTML** that the recipient can open with the highlights and cards already in place.
 - **Honest boundaries**: say which proofs are complete, which are sketches, which topics are
   out of scope.
 
@@ -195,8 +196,16 @@ index-contraction mismatches, false “obvious” steps, and wrong exercise valu
 
 `notes.js` is complete; do not rewrite it. Verify the interaction list in the QA checklist:
 select → bubble → editor with preview → save → highlight + card + red line → reload → still
-there → edit → delete → export. If the document uses unusual blocks (tables, details, code),
-test a note inside each.
+there → edit → delete → export Markdown → export annotated HTML. If the document uses unusual
+blocks (tables, details, code), test a note inside each.
+
+The annotated export is a **source snapshot**, not a clone of the rendered DOM: `notes.js`
+captures `document.documentElement.outerHTML` before KaTeX runs, then injects a
+`<script type="application/json" id="notes-data">` block. On open, the page renders normally
+and `notes.js` restores the marks from the stored text anchors. This keeps the export at the
+same size as the original (cloning the rendered DOM inflates a 1.4 MB page to 16 MB). The
+snapshot keeps the KaTeX renderer scripts, because math must render again when the copy is
+opened; a DOM-clone export could drop them but would be an order of magnitude larger.
 
 ### 7. Ship
 
@@ -251,6 +260,9 @@ footer          references · scope · how to self-check
 | Page has a horizontal scrollbar | KaTeX internal SVG overflows | `html, body { overflow-x: hidden }`; give `.math` its own `overflow-x:auto` |
 | Definition numbers restart wrongly | mixed per-type and global counters | one counter per type, enforced by the checker |
 | Cross-chapter references rot | section renumbering after drafting | `refs.mjs` gate; reviewers check meaning, not just existence |
+| Annotated export is 10× the page size | cloning the rendered DOM (every formula becomes MathML + HTML spans) | snapshot the source before KaTeX runs; inject notes JSON and re-apply anchors on open |
+| Exported copy shows duplicated TOC | `app.js` appends to an already-built `#toc` | `toc.innerHTML = ''` before rebuilding (the template does) |
+| Exported copy has no notes | anchors missing from the JSON, or restore ran before blocks were indexed | include `segs` + `text`; call `indexBlocks()` then `restore()` |
 | A label on a figure is cut off | the drawing (usually a text bbox) sticks out of the `viewBox`, and `svg{overflow:hidden}` clips it | widen/reposition the viewBox or the label; `qa.mjs` reports `svgOverflow` with the figure number |
 | Notes vanish after rebuild | offsets anchored to a changed document | anchors store the segment text; restore searches the block; keep unanchored notes with a warning |
 | Notes cards overlap | no collision resolution | sort by anchor y, push each card below the previous; remeasure after layout changes |

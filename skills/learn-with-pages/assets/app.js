@@ -7,6 +7,7 @@
   var toc = document.getElementById('toc');
   var main = document.querySelector('.main');
   if (!toc || !main) return;
+  toc.innerHTML = '';   // 幂等：重复执行（如导出的批注版）不会叠加目录
 
   /* ---------- 1. 由标题生成侧栏目录 ---------- */
   var nodes = main.querySelectorAll('.part-head, h2.chapter, h3');

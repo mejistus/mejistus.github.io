@@ -72,7 +72,7 @@
     <dt>关于图</dt>
     <dd>手绘线稿，只画结构不按比例；虚线为辅助对象，淡蓝填充为当前讨论的区域。</dd>
     <dt>做笔记</dt>
-    <dd>选中任意一段文字，会浮出「✎ 加笔记」；编辑器带 KaTeX 实时预览（支持 <code>$…$</code> / <code>$$…$$</code>）。保存后文字淡黄高亮，右侧出现卡片，红线相连；笔记存在浏览器本地，可导出 Markdown。</dd>
+    <dd>选中任意一段文字，会浮出「✎ 加笔记」；编辑器带 KaTeX 实时预览（支持 <code>$…$</code> / <code>$$…$$</code>）。保存后文字淡黄高亮，右侧出现卡片，红线相连；笔记存在浏览器本地。可以导出 Markdown，也可以导出「带批注的 HTML」发给别人——对方打开就能看到高亮、卡片和红线，只读不可改。</dd>
     <dt>目录</dt>
     <dd>左侧目录点击即跳转，不做平滑滚动动画；长页面也不会卡顿。</dd>
   </dl>
@@ -96,6 +96,7 @@
     <span>笔记</span>
     <span id="notes-head-count"></span>
     <span class="sp"></span>
+    <button type="button" id="notes-export-html">导出 .html</button>
     <button type="button" id="notes-export">导出 .md</button>
     <button type="button" id="notes-close">收起</button>
   </div>
@@ -109,9 +110,9 @@
 
 <button class="to-top" type="button">↑ 顶部</button>
 
-<script>/*__KATEX_JS__*/</script>
-<script>/*__AUTORENDER_JS__*/</script>
-<script>/*__APP_JS__*/</script>
-<script>/*__NOTES_JS__*/</script>
+<script data-mg="katex">/*__KATEX_JS__*/</script>
+<script data-mg="render">/*__AUTORENDER_JS__*/</script>
+<script data-mg="app">/*__APP_JS__*/</script>
+<script data-mg="notes">/*__NOTES_JS__*/</script>
 </body>
 </html>
