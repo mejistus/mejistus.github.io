@@ -251,6 +251,7 @@ footer          references · scope · how to self-check
 | Page has a horizontal scrollbar | KaTeX internal SVG overflows | `html, body { overflow-x: hidden }`; give `.math` its own `overflow-x:auto` |
 | Definition numbers restart wrongly | mixed per-type and global counters | one counter per type, enforced by the checker |
 | Cross-chapter references rot | section renumbering after drafting | `refs.mjs` gate; reviewers check meaning, not just existence |
+| A label on a figure is cut off | the drawing (usually a text bbox) sticks out of the `viewBox`, and `svg{overflow:hidden}` clips it | widen/reposition the viewBox or the label; `qa.mjs` reports `svgOverflow` with the figure number |
 | Notes vanish after rebuild | offsets anchored to a changed document | anchors store the segment text; restore searches the block; keep unanchored notes with a warning |
 | Notes cards overlap | no collision resolution | sort by anchor y, push each card below the previous; remeasure after layout changes |
 | Parallel reviewers overwrite each other | overlapping file sets | disjoint assignments; freeze chapters before review |

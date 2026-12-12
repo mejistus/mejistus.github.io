@@ -57,6 +57,23 @@ const expr = `(() => {
   const h3 = q('h3').map(h => h.id);
   const noIdH3 = q('h3').filter(h => !h.id).length;
   const text = document.body.innerText;
+  // 每张图的绘制内容必须落在 viewBox 内，否则 svg{overflow:hidden} 会裁掉文字
+  const clipped = [];
+  q('figure.fig svg').forEach((svg, i) => {
+    const vb = svg.viewBox.baseVal;
+    let b;
+    try { b = svg.getBBox(); } catch (e) { return; }
+    const over = [], tol = 0.6;
+    if (b.x < vb.x - tol) over.push('left ' + (vb.x - b.x).toFixed(1));
+    if (b.y < vb.y - tol) over.push('top ' + (vb.y - b.y).toFixed(1));
+    if (b.x + b.width  > vb.x + vb.width  + tol) over.push('right '  + (b.x + b.width  - vb.x - vb.width ).toFixed(1));
+    if (b.y + b.height > vb.y + vb.height + tol) over.push('bottom ' + (b.y + b.height - vb.y - vb.height).toFixed(1));
+    if (over.length) {
+      const cap = svg.closest('figure');
+      const no = cap && cap.querySelector('.fig-no') ? cap.querySelector('.fig-no').textContent : ('figure#' + i);
+      clipped.push({ fig: no, over });
+    }
+  });
   return {
     chars: (text.match(/[\\u4e00-\\u9fa5]/g) || []).length,
     katexErrors: errs.length, katexSamples: errs.slice(0, 8),
@@ -64,6 +81,7 @@ const expr = `(() => {
     chapters: h2.length, sections: h3.length, noIdH3,
     chapterIds: h2, sectionIds: h3,
     figures: q('figure.fig').length, exercises: q('.exer-item').length,
+    svgOverflow: clipped,
     details: q('details').length,
     words: text.split(/\\s+/).length,
     height: document.documentElement.scrollHeight
@@ -82,4 +100,10 @@ if (external.length) {
   console.error('\nNON-STANDALONE: the page requested ' + external.length + ' external URL(s).');
   process.exitCode = 1;
 }
-ws.close(); edge.kill('SIGKILL'); process.exit(0);
+const clipped = r.result.value && r.result.value.svgOverflow;
+if (clipped && clipped.length) {
+  console.error('\nCLIPPED FIGURES: drawing outside the viewBox will be cut off.');
+  for (const c of clipped) console.error(`  - ${c.fig}: ${c.over.join(', ')}`);
+  process.exitCode = 1;
+}
+ws.close(); edge.kill('SIGKILL'); process.exit(process.exitCode || 0);

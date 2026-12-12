@@ -39,6 +39,8 @@ The asset set was verified in a fresh project: two chapters built into a 698 KB 
 errors, zero duplicate ids and no script errors, and the annotation flow (select → edit →
 save → reload) worked. The standalone audit passes on the demo and on the 1.4 MB reference
 course (0 external subresources, 0 non-`file:` requests even with the network disabled).
-Two bugs found during that pass are fixed: reading woff2 fonts as UTF-8 before base64
-(`build.mjs`), and the audit mistaking KaTeX's parser method `fetch()` for a network call
-(`standalone.mjs`).
+Three bugs found during that pass are fixed: reading woff2 fonts as UTF-8 before base64
+(`build.mjs`), the audit mistaking KaTeX's parser method `fetch()` for a network call
+(`standalone.mjs`), and `qa.mjs` exiting 0 after reporting a failure. `qa.mjs` also gained an
+`svgOverflow` gate after a label on a circle's bottom point was silently clipped by the figure
+`viewBox`.

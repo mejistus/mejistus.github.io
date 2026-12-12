@@ -126,6 +126,9 @@ Inline SVG, hand-drawn line style: thin black strokes, no shadows, no gradients,
 - Classes: `s-line`, `s-bold`, `s-thin`, `s-soft`, `s-dash`, `s-dots`, `s-tint`, `s-tint-soft`,
   `s-fill`, `s-text` (`.sm`, `.lg`).
 - `viewBox` width 480–560, height 220–360; `role` and `aria-label` required.
+- Everything you draw — **including the glyph box of every label** — must sit inside the
+  `viewBox`. A label placed 10px below a circle whose bottom already touches the edge is
+  invisible after `svg{overflow:hidden}`. `qa.mjs` reports these as `svgOverflow`.
 - No external images, no `<script>`, no shared `id`s (avoid markers; draw arrowheads as paths).
 - 1–3 figures per chapter, only for structures prose cannot carry.
 

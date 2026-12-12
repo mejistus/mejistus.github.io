@@ -74,15 +74,20 @@ Look for: the sidebar TOC hierarchy and active item, heading rhythm, definition/
 display equations not clipped, captions, print layout (no rails, chapter breaks), mobile
 (no horizontal scroll, readable 16–17px).
 
+`qa.mjs` now also compares every figure's `getBBox()` with its `viewBox`. `svgOverflow: []` is
+required: anything outside the box is silently cut off by `svg{overflow:hidden}`, usually a
+label at the very top or bottom of a circle. Fix the viewBox or move the label; do not remove
+the overflow rule.
+
 ## 6. Figures
 
 ```bash
 node build/figs.mjs "file://$PWD/course.html" /tmp/figs
 ```
 
-Then stitch the PNGs into a contact sheet (PIL) and inspect them at once. Reject a figure if
-labels are missing, text escapes the viewBox, arrows point nowhere, or two objects that should
-touch do not. SVG text containing raw TeX is the single most common defect: KaTeX never renders
+Then stitch the PNGs into a contact sheet (PIL) and inspect them at once. Reject a figure if labels are missing, arrows point nowhere, or
+two objects that should touch do not. `qa.mjs` already reports `svgOverflow` for text that
+escapes the viewBox; the contact sheet catches the rest. SVG text containing raw TeX is the single most common defect: KaTeX never renders
 inside `<svg>`.
 
 ## 7. Interaction
