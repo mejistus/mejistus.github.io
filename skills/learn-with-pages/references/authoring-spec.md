@@ -129,6 +129,18 @@ Inline SVG, hand-drawn line style: thin black strokes, no shadows, no gradients,
 - No external images, no `<script>`, no shared `id`s (avoid markers; draw arrowheads as paths).
 - 1–3 figures per chapter, only for structures prose cannot carry.
 
+## 5b. Standalone rules
+
+The final page is mailed to readers. A chapter may not reference any external file:
+
+- no `<img>`, `<iframe>`, `<video>`, `<audio>`, no `<script src>`, no `<link>`;
+- figures are inline SVG (preferred) or a small `data:` URI image; never a sibling `.png`;
+- no web fonts, no icon packs, no CDN snippets;
+- if a chapter needs a package to run its code, the code block says `pip install …`; the page
+  itself still renders without it.
+
+The build fails on violations; see the Standalone guarantee in `SKILL.md`.
+
 ## 6. Tables, notes, cards
 
 - Tables: `<div class="table-wrap"><table>` with `<caption>表 N.k　…</caption>`, `<thead>`,

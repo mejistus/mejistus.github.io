@@ -21,6 +21,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { audit, report } from './standalone.mjs';
 
 const root = process.cwd();
 const cfgFile = process.argv[2] || path.join(root, 'site.json');
@@ -96,3 +97,10 @@ fs.writeFileSync(out, html);
 console.log(`chapters: ${files.length} (${files.join(', ')})`);
 console.log(`katex fonts: ${fontCache.size}   css: ${kb(katexCss.length)}`);
 console.log(`written: ${out}  ${kb(html.length)}`);
+
+/* Hard gate: the artifact must need no other file and no network. */
+const verdict = report(out, audit(html));
+if (verdict !== 0) {
+  console.error('\nbuild failed the standalone gate; fix the chapter or asset that references an external file.');
+  process.exitCode = 1;
+}

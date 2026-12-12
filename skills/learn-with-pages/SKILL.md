@@ -16,8 +16,10 @@ persistent annotation layer.
 
 ## What the deliverable must be
 
-- **One self-contained `.html`** — no CDN, no external fonts, no images, no server. Double-click
-  opens it; it still works in five years from a USB stick.
+- **One self-contained `.html`** — no CDN, no external stylesheet, script, font, image or
+  data file; no network at read time. Double-click opens it; it still works in five years from
+  a USB stick, on a laptop with Wi-Fi off, after being mailed as an attachment. This is
+  **enforced by the build** (see *Standalone guarantee*), not merely intended.
 - **A real course, not a summary**: parts → chapters → sections, an abstract and a “how to
   read” block, per-chapter objectives and recaps, exercises with expandable solutions,
   appendices (symbol table, formula cards, runnable experiments, glossary).
@@ -36,7 +38,8 @@ short blog post.
 
 ## Non-negotiables
 
-1. **One file, no network.** KaTeX must be inlined; every figure inline.
+1. **One file, no network.** KaTeX, CSS, JS and every figure are inlined; the build fails if
+   the artifact references anything else.
 2. **One visual system.** No accent colors beyond the annotation red; no shadows, no gradients,
    no cards-on-cards. If a section needs emphasis, use a box from the catalogue.
 3. **Every chapter has** a lead paragraph, 4–6 checkable objectives, 4–6 sections, 1–3 figures,
@@ -49,12 +52,51 @@ short blog post.
 7. **Annotations persist** with robust anchors, and there is an export path.
 8. **Scope statement** in the footer: what is proved, what is sketched, what is excluded.
 
+## Standalone guarantee (hard gate)
+
+A page is only finished when this is true: **copy that one `.html` to a machine that has
+never seen the project, open it offline, and everything renders.**
+
+What counts as a dependency (build fails):
+
+- `<script src>`, `<link rel="stylesheet|preload|icon" href>`, `<img src>`, `<iframe src>`,
+  `<video|audio|source|track src>`, `<object|embed data>`, `<base href>`;
+- SVG `<image href>` and `<use href="…">` pointing outside the file;
+- CSS `url(…)` that is not `data:`, and `@import`;
+- inline JS calling `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `importScripts`,
+  `sendBeacon`, `new Worker`, or dynamic-importing a remote URL;
+- `<meta http-equiv="refresh">` to a remote URL.
+
+What is allowed:
+
+- `data:` URIs (fonts, tiny images) and `blob:` URLs created at runtime;
+- `#fragment` links and ordinary `<a href="https://…">` hyperlinks — they are navigation, not
+  dependencies; the page renders without them;
+- `xmlns` attributes, which are names, not requests.
+
+Two independent gates:
+
+```bash
+node build/build.mjs                 # refuses to pass if audit(html).blocking is non-empty
+node build/standalone.mjs course.html # static audit of any built file
+OFFLINE=1 node build/qa.mjs "file://$PWD/course.html"  # loads with the network disabled
+```
+
+`qa.mjs` also records every request the page makes and fails if any URL is not `file:`,
+`data:` or `blob:`. The static audit and the runtime audit catch different mistakes: a
+hard-coded CDN link vs. a `fetch()` buried in a script.
+
+Implementation note: the audit masks `<script>` and `<style>` bodies before scanning markup,
+because libraries contain strings like `'<img src="…">'` and KaTeX has a parser method called
+`fetch()` that has nothing to do with the network. Do not "fix" a false positive by deleting
+KaTeX code; fix the scanner.
+
 ## Setup (once per project)
 
 ```bash
 mkdir -p src/chapters vendor build
 cp <skill>/assets/{style.css,app.js,notes.js} src/
-cp <skill>/assets/{build.mjs,check.mjs,refs.mjs,qa.mjs,shot.mjs,figs.mjs} build/
+cp <skill>/assets/{build.mjs,standalone.mjs,check.mjs,refs.mjs,qa.mjs,shot.mjs,figs.mjs} build/
 cp <skill>/assets/install-katex.sh .
 cp <skill>/assets/shell.template.html src/shell.html
 cp <skill>/assets/site.example.json site.json
@@ -132,6 +174,7 @@ Keep a chapter registry:
 node build/build.mjs                      # chapters → one file
 for f in src/chapters/*.html; do node build/check.mjs "$f"; done
 node build/refs.mjs course.html           # every 第 N 章 / 定理 N.k resolves
+node build/standalone.mjs course.html     # zero external files / requests
 node build/qa.mjs "file://$PWD/course.html"
 ```
 
@@ -212,6 +255,10 @@ footer          references · scope · how to self-check
 | Notes cards overlap | no collision resolution | sort by anchor y, push each card below the previous; remeasure after layout changes |
 | Parallel reviewers overwrite each other | overlapping file sets | disjoint assignments; freeze chapters before review |
 | `localStorage` throws on `file://` | browser privacy policy | wrap in try/catch; offer Markdown export; mention it |
+| Page looks fine locally, blank elsewhere | a stylesheet, script, font or image was linked instead of inlined | run the standalone gate; inline it as `data:` or code |
+| An image works in the repo but breaks when mailed | relative `src` | embed as `data:` URI or redraw as inline SVG |
+| KaTeX renders unstyled for the recipient | `katex.min.css` loaded from a CDN or a sibling folder | inline the CSS and fonts (the build does this) |
+| Audit flags KaTeX's `fetch()` parser method | scanning script source as markup | mask `<script>`/`<style>` bodies before scanning |
 
 ## Verification commands
 
@@ -220,6 +267,8 @@ node build/check.mjs src/chapters/ch08.html          # one chapter
 node build/build.mjs                                 # assemble
 node build/refs.mjs course.html                      # cross references
 node build/qa.mjs "file://$PWD/course.html"          # KaTeX errors, ids, anchors
+node build/standalone.mjs course.html                  # static: no external deps
+OFFLINE=1 node build/qa.mjs "file://$PWD/course.html"  # runtime: no requests
 node build/shot.mjs "file://$PWD/course.html" top.png --h=900
 node build/figs.mjs "file://$PWD/course.html" /tmp/figs   # figure audit
 ```
@@ -235,7 +284,9 @@ assets/
   style.css             the whole design system (paper + notes layer + print)
   app.js                TOC build, cached scroll spy, progress, KaTeX render, instant jumps
   notes.js              selection anchoring, highlights, editor, margin cards, red lines, storage
-  build.mjs             inlines KaTeX CSS/fonts/JS + CSS + JS + chapters; builds the static TOC
+  build.mjs             inlines KaTeX CSS/fonts/JS + CSS + JS + chapters; builds the static TOC;
+                        fails the build if the artifact is not standalone
+  standalone.mjs        static audit: subresource tags, CSS url()/@import, network JS, meta refresh
   check.mjs             one-chapter structural check
   refs.mjs              cross-reference check against the built page
   qa.mjs                browser audit (KaTeX errors, duplicate ids, broken anchors)

@@ -23,6 +23,25 @@ node build/build.mjs
 Report should show the expected chapter count and a final size. A sudden +300 KB means
 double-inlined fonts; a sudden −300 KB means KaTeX CSS/fonts failed to inline.
 
+## 2b. Standalone gate (hard)
+
+```bash
+node build/standalone.mjs course.html
+OFFLINE=1 node build/qa.mjs "file://$PWD/course.html"
+```
+
+The first is static: it fails on `<script src>`, external `<link>`, `<img>`/`<iframe>`/media,
+SVG `<image>`/`<use href>`, CSS `url()` other than `data:`, `@import`, network calls inside
+inline scripts, and meta refresh to a URL. Ordinary `<a href>` links are reported but allowed.
+
+The second loads the page with the network disabled and records every request; it fails if any
+URL is not `file:`, `data:` or `blob:`. Expected: `externalRequests: []`, `failedRequests: []`,
+and the same chapter/section counts as the online pass.
+
+If either fails, inline the resource. Do not add an exception to the checker for a real
+dependency; only fix scanner false positives (KaTeX's parser method `fetch()`, code samples
+inside `<script>` strings).
+
 ## 3. Cross references
 
 ```bash

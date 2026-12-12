@@ -27,10 +27,18 @@ node build/build.mjs
 
 The page is assembled from `src/chapters/*.html`; see `assets/chapter-example.html`.
 
+The build runs a **standalone gate** and exits non-zero if the artifact references any external
+stylesheet, script, font, image or URL. Verify a built file independently with
+`node build/standalone.mjs course.html`, and prove offline rendering with
+`OFFLINE=1 node build/qa.mjs "file://$PWD/course.html"`.
+
 ## Validation
 
 The asset set was verified in a fresh project: two chapters built into a 698 KB single file,
 `check.mjs` passed on both, `refs.mjs` resolved every reference, `qa.mjs` reported zero KaTeX
 errors, zero duplicate ids and no script errors, and the annotation flow (select → edit →
-save → reload) worked. One bug found during that pass — reading woff2 fonts as UTF-8 before
-base64 — is fixed in `assets/build.mjs`.
+save → reload) worked. The standalone audit passes on the demo and on the 1.4 MB reference
+course (0 external subresources, 0 non-`file:` requests even with the network disabled).
+Two bugs found during that pass are fixed: reading woff2 fonts as UTF-8 before base64
+(`build.mjs`), and the audit mistaking KaTeX's parser method `fetch()` for a network call
+(`standalone.mjs`).

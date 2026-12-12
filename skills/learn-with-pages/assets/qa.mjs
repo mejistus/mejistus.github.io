@@ -3,8 +3,8 @@
 import { spawn } from 'node:child_process';
 
 const url = process.argv[2];
-const EDGE = '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge';
-const PORT = 9555;
+const EDGE = process.env.BROWSER || '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge';
+const PORT = 9555 + (process.pid % 300);
 const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
   `--remote-debugging-port=${PORT}`, `--user-data-dir=/tmp/mg-qa-${PORT}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -17,13 +17,26 @@ const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, 
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
 await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
 let id = 0; const pending = new Map();
-ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+const requests = []; const failed = [];
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+  if (m.method === 'Network.loadingFailed') failed.push(m.params.errorText || 'failed');
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+};
 const send = (method, params = {}) => new Promise((res, rej) => {
   const i = ++id; pending.set(i, (m) => m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result));
   ws.send(JSON.stringify({ id: i, method, params }));
 });
 await send('Page.enable');
 await send('Runtime.enable');
+await send('Network.enable');
+await send('Network.setCacheDisabled', { cacheDisabled: true }).catch(() => {});
+if (process.env.OFFLINE === '1') {
+  await send('Network.emulateNetworkConditions', {
+    offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+  });
+}
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await send('Page.navigate', { url });
 await sleep(500);
@@ -57,5 +70,16 @@ const expr = `(() => {
   };
 })()`;
 const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true });
-console.log(JSON.stringify(r.result.value, null, 2));
+const external = [...new Set(requests)].filter((u) => !/^(file:|data:|blob:|about:)/i.test(u));
+const out = {
+  ...r.result.value,
+  requests: requests.length,
+  externalRequests: external,
+  failedRequests: failed
+};
+console.log(JSON.stringify(out, null, 2));
+if (external.length) {
+  console.error('\nNON-STANDALONE: the page requested ' + external.length + ' external URL(s).');
+  process.exitCode = 1;
+}
 ws.close(); edge.kill('SIGKILL'); process.exit(0);
