@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<script>
+  // theme: "system" (default, no attribute) | "light" | "dark"; applied before first paint
+  (function () { const t = localStorage.getItem('kanban-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
+</script>
+<style>
+.viz-vars {
+  color-scheme: light;
+  --surface-0: #f3f2ef; --surface-1: #fcfcfb; --surface-2: #f0efeb; --grid: #e4e2dc;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #85837d;
+  --edge: #b9b6ad; --edge-hot: #0b0b0b; --shadow: rgba(0,0,0,.10); --scrim: rgba(0,0,0,.18);
+  --finding: #2a78d6; --hypothesis: #eb6834; --innovation: #1baf7a; --experiment: #eda100;
+  --run-ring: #0b0b0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-vars {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --grid: #2e2e2b;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8d86;
+    --edge: #55534d; --edge-hot: #f0efec; --shadow: rgba(0,0,0,.5); --scrim: rgba(0,0,0,.45);
+    --finding: #3987e5; --hypothesis: #d95926; --innovation: #199e70; --experiment: #c98500;
+    --run-ring: #f0efec;
+  }
+}
+:root[data-theme="dark"] .viz-vars {
+  color-scheme: dark;
+  --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321; --grid: #2e2e2b;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8d86;
+  --edge: #55534d; --edge-hot: #f0efec; --shadow: rgba(0,0,0,.5); --scrim: rgba(0,0,0,.45);
+  --finding: #3987e5; --hypothesis: #d95926; --innovation: #199e70; --experiment: #c98500;
+  --run-ring: #f0efec;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; background: var(--surface-0); color: var(--text-primary); }
+.viz-root { position: fixed; inset: 0; background: var(--surface-0);
+  background-image: radial-gradient(var(--grid) 1px, transparent 1px); background-size: 24px 24px; cursor: grab; touch-action: none; }
+.viz-root.panning { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+#edges path { fill: none; stroke: var(--edge); stroke-width: 2; }
+#edges path.hot { stroke: var(--edge-hot); stroke-dasharray: 6 5; animation: flow 1.2s linear infinite; }
+#edges path.focus { stroke: var(--edge-hot); stroke-width: 3; }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.node { position: absolute; width: 250px; box-sizing: border-box; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--grid); border-left: 6px solid var(--c); padding: 8px 10px 9px; cursor: pointer;
+  user-select: none; box-shadow: 0 1px 2px var(--shadow); }
+.node:hover { box-shadow: 0 3px 12px var(--shadow); }
+.node.finding { border-radius: 2px; }
+.node.hypothesis { border-radius: 14px 2px 14px 2px; }
+.node.innovation { border-radius: 10px; }
+.node.experiment { border-radius: 2px 14px 2px 14px; }
+.node.running { outline: 3px solid var(--run-ring); outline-offset: 3px; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { outline-offset: 6px; } }
+.node.pending { opacity: .75; border-style: dashed; border-left-style: solid; }
+.node.negative { background: repeating-linear-gradient(135deg, var(--surface-1) 0 8px, var(--surface-2) 8px 9px); }
+.node.selected { box-shadow: 0 0 0 2px var(--c), 0 6px 18px var(--shadow); }
+.node.dragging { box-shadow: 0 8px 24px var(--shadow); z-index: 10; cursor: move; }
+.meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+.type::before, .chip::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 5px; }
+.badge { font-weight: 600; }
+.running .badge { color: var(--text-primary); }
+.title { font-weight: 650; font-size: 14px; }
+.summary { margin-top: 4px; color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.more { margin-top: 4px; font-size: 11px; color: var(--text-muted); }
+
+#panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 92vw); background: var(--surface-1); color: var(--text-primary);
+  border-left: 1px solid var(--grid); box-shadow: -8px 0 30px var(--shadow); transform: translateX(105%); transition: transform .18s ease;
+  display: flex; flex-direction: column; z-index: 30; }
+#panel.open { transform: none; }
+#panel header { padding: 14px 52px 10px 18px; border-bottom: 1px solid var(--grid); border-left: 6px solid var(--c); }
+#panel header .meta { font-size: 12px; }
+#panel h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.35; }
+#panel .close { position: absolute; top: 10px; right: 12px; font: inherit; font-size: 18px; background: none; border: 0; color: var(--text-secondary); cursor: pointer; padding: 4px 8px; }
+#panel .content { padding: 12px 18px 24px; overflow: auto; user-select: text; }
+#panel h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 650; color: var(--text-muted); letter-spacing: .02em; }
+#panel p { margin: 0; white-space: pre-wrap; color: var(--text-primary); }
+#panel .live, #panel .result { font-variant-numeric: tabular-nums; white-space: pre-wrap; background: var(--surface-2); padding: 8px 10px; border-radius: 6px; }
+.tw { overflow-x: auto; }
+#panel table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+#panel th, #panel td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+#panel th:first-child, #panel td:first-child { text-align: left; }
+#panel th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+#panel tr.hl td { font-weight: 650; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 12px; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--grid); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+#scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 20; }
+#scrim.open { opacity: 1; pointer-events: auto; }
+
+#hud { position: fixed; right: 12px; bottom: 12px; display: flex; gap: 6px; align-items: center; color: var(--text-muted); font-size: 12px; z-index: 5; }
+#hud button { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--grid); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+#legend { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary); z-index: 5;
+  background: var(--surface-1); border: 1px solid var(--grid); border-radius: 6px; padding: 5px 9px; }
+#legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-right: 5px; }
+#legend .ring::before { background: none; outline: 2px solid var(--run-ring); outline-offset: -1px; }
+</style>
+</head>
+<body class="viz-vars">
+<div class="viz-root" id="root">
+  <div id="world"><svg id="edges"><defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--edge); stroke: none"/></marker>
+    <marker id="arrhot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--edge-hot); stroke: none"/></marker>
+  </defs></svg></div>
+</div>
+<div id="legend">
+  <span style="--c:var(--finding)">发现 Finding</span><span style="--c:var(--hypothesis)">假设 Hypothesis</span>
+  <span style="--c:var(--innovation)">创新 Innovation</span><span style="--c:var(--experiment)">实验 Experiment</span>
+  <span class="ring">进行中</span>
+</div>
+<div id="hud"><span id="stamp"></span><button id="zin" title="放大（+）">＋</button><button id="zout" title="缩小（-）">－</button>
+  <button id="fit" title="适应窗口（0）">适应窗口</button><button id="relayout">重置布局</button><button id="theme" title="切换主题"></button></div>
+<div id="scrim"></div>
+<aside id="panel" aria-hidden="true"><button class="close" title="关闭（Esc）">✕</button><header><div class="meta"></div><h2></h2></header><div class="content"></div></aside>
+<script>
+const STATE = /*__STATE__*/null;
+const LBL = Object.assign({ finding: '发现', hypothesis: '假设', innovation: '创新', experiment: '实验' }, STATE.labels || {});
+const TYPES = { finding: [LBL.finding, 0], hypothesis: [LBL.hypothesis, 1], innovation: [LBL.innovation, 2], experiment: [LBL.experiment, 3] };
+const I18N = {
+  zh: { status: { done: '完成', running: '进行中', pending: '待开始', negative: '否定', positive: '支持', failed: '失败' },
+        desc: '描述', result: '结果', live: '实时进度', from: '来自', to: '指向', more: '点击查看详情', updated: '更新于', every: m => `每 ${m} 分钟刷新`,
+        zin: '放大（+）', zout: '缩小（-）', fit: '适应窗口', relayout: '重置布局', close: '关闭（Esc）', inprog: '进行中',
+        theme: { system: '主题：跟随系统', light: '主题：浅色', dark: '主题：深色' }, parsefail: '数据解析失败' },
+  en: { status: { done: 'Done', running: 'Running', pending: 'Pending', negative: 'Refuted', positive: 'Supported', failed: 'Failed' },
+        desc: 'Description', result: 'Result', live: 'Live progress', from: 'From', to: 'Leads to', more: 'Click for details', updated: 'Updated', every: m => `refreshes every ${m} min`,
+        zin: 'Zoom in (+)', zout: 'Zoom out (-)', fit: 'Fit', relayout: 'Reset layout', close: 'Close (Esc)', inprog: 'In progress',
+        theme: { system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' }, parsefail: 'parse error' } };
+const T = I18N[STATE.lang] || I18N.zh;
+const STATUS = T.status;
+const KEY = 'kanban:' + (STATE.id || STATE.title) + ':v1';
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+const pos = saved.pos || {};
+let view = saved.view || null;
+const root = document.getElementById('root'), world = document.getElementById('world'), svg = document.getElementById('edges');
+const byId = Object.fromEntries(STATE.nodes.map(n => [n.id, n]));
+const els = {};
+
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function summary(n) { return n.status !== 'running' && n.result ? n.result.split('\n')[0] : n.live ? '⏱ ' + n.live : n.result ? n.result.split('\n')[0] : (n.body || '').split('\n')[0]; }
+
+for (const n of STATE.nodes) {
+  const d = document.createElement('div');
+  d.className = `node ${n.type} ${n.status}`;
+  d.style.setProperty('--c', `var(--${n.type})`);
+  d.innerHTML = `<div class="meta"><span class="type">${TYPES[n.type][0]} · ${esc(n.id)}</span><span class="badge">${STATUS[n.status] || esc(n.status)}</span></div>
+    <div class="title">${esc(n.title)}</div><div class="summary">${esc(summary(n))}</div><div class="more">${T.more}</div>`;
+  d.dataset.id = n.id;
+  world.appendChild(d);
+  els[n.id] = d;
+}
+
+function autoLayout() {
+  const cols = [[], [], [], []];
+  for (const n of STATE.nodes) cols[TYPES[n.type][1]].push(n.id);
+  cols.forEach((ids, c) => { let y = 0; for (const id of ids) { pos[id] = { x: c * 330, y }; y += els[id].offsetHeight + 24; } });
+}
+if (STATE.nodes.some(n => !pos[n.id])) { const keep = { ...pos }; autoLayout(); Object.assign(pos, keep); }
+
+let selected = null;
+function place() {
+  for (const id in els) if (pos[id]) { els[id].style.left = pos[id].x + 'px'; els[id].style.top = pos[id].y + 'px'; }
+  drawEdges();
+}
+function drawEdges() {
+  svg.querySelectorAll('path.e').forEach(p => p.remove());
+  for (const [a, b] of STATE.edges) {
+    const A = els[a], B = els[b]; if (!A || !B) continue;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    let d;
+    if (pos[b].x > pos[a].x + A.offsetWidth + 20 || pos[a].x > pos[b].x + B.offsetWidth + 20) {
+      const fwd = pos[b].x > pos[a].x;
+      const ax = fwd ? pos[a].x + A.offsetWidth : pos[a].x, ay = pos[a].y + A.offsetHeight / 2;
+      const bx = fwd ? pos[b].x : pos[b].x + B.offsetWidth, by = pos[b].y + B.offsetHeight / 2;
+      const dx = Math.max(40, Math.abs(bx - ax) / 2) * (fwd ? 1 : -1);
+      d = `M${ax},${ay} C${ax + dx},${ay} ${bx - dx},${by} ${bx},${by}`;
+    } else {
+      const down = pos[b].y > pos[a].y;
+      const ax = pos[a].x + A.offsetWidth / 2, ay = down ? pos[a].y + A.offsetHeight : pos[a].y;
+      const bx = pos[b].x + B.offsetWidth / 2, by = down ? pos[b].y : pos[b].y + B.offsetHeight;
+      const dy = Math.max(20, Math.abs(by - ay) / 2) * (down ? 1 : -1);
+      d = `M${ax},${ay} C${ax},${ay + dy} ${bx},${by - dy} ${bx},${by}`;
+    }
+    const hot = byId[b].status === 'running', focus = selected && (a === selected || b === selected);
+    p.setAttribute('class', 'e' + (hot ? ' hot' : '') + (focus ? ' focus' : ''));
+    p.setAttribute('marker-end', hot || focus ? 'url(#arrhot)' : 'url(#arr)');
+    p.setAttribute('d', d);
+    svg.appendChild(p);
+  }
+}
+function applyView() { world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`; }
+function persist() { localStorage.setItem(KEY, JSON.stringify({ pos, view })); }
+function fit() {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const id in els) { const p = pos[id], e = els[id];
+    x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + e.offsetWidth); y1 = Math.max(y1, p.y + e.offsetHeight); }
+  const W = innerWidth, H = innerHeight - 50, k = Math.min(1.4, Math.min(W / (x1 - x0 + 80), H / (y1 - y0 + 80)));
+  view = { k, x: (W - (x1 - x0) * k) / 2 - x0 * k, y: (H - (y1 - y0) * k) / 2 - y0 * k + 10 };
+  applyView(); persist();
+}
+function zoomAt(cx, cy, f) {
+  const k = Math.min(3, Math.max(0.15, view.k * f)); f = k / view.k;
+  view = { k, x: cx - (cx - view.x) * f, y: cy - (cy - view.y) * f }; applyView(); persist();
+}
+
+// ---------------- detail panel
+const panel = document.getElementById('panel'), scrim = document.getElementById('scrim');
+const fmt = v => (v == null || Number.isNaN(v)) ? '–' : (typeof v === 'number' ? (Math.abs(v) >= 100 || Number.isInteger(v) ? String(v) : v.toFixed(2)) : esc(v));
+function table(cols, rows, hl) {
+  return `<div class="tw"><table><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r => `<tr class="${hl && hl(r) ? 'hl' : ''}">${cols.map(c => `<td>${fmt(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function openPanel(id) {
+  const n = byId[id];
+  selected = id;
+  document.querySelectorAll('.node.selected').forEach(e => e.classList.remove('selected'));
+  els[id].classList.add('selected'); drawEdges();
+  panel.style.setProperty('--c', `var(--${n.type})`);
+  panel.querySelector('.meta').innerHTML = `<span class="type" style="--c:var(--${n.type})">${TYPES[n.type][0]} · ${esc(n.id)}</span><span class="badge">${STATUS[n.status] || esc(n.status)}</span>`;
+  panel.querySelector('h2').textContent = n.title;
+  let h = '';
+  if (n.body) h += `<h3>${T.desc}</h3><p>${esc(n.body)}</p>`;
+  if (n.result) h += `<h3>${T.result}</h3><div class="result">${esc(n.result)}</div>`;
+  if (n.live) h += `<h3>${T.live}</h3><div class="live">${esc(n.live)}</div>`;
+  for (const t of n.tables || []) {
+    if (!t.rows || !t.rows.length) continue;
+    const cols = t.columns.filter(c => t.rows.some(r => r[c[0]] != null));
+    h += `<h3>${esc(t.title)}</h3>` + table(cols, t.newest_first === false ? t.rows : t.rows.slice().reverse(), t.highlight ? r => r[t.highlight[0]] === t.highlight[1] : null);
+  }
+  const ins = STATE.edges.filter(e => e[1] === id).map(e => e[0]), outs = STATE.edges.filter(e => e[0] === id).map(e => e[1]);
+  const chips = ids => `<div class="links">${ids.map(i => `<button class="chip" data-go="${esc(i)}" style="--c:var(--${byId[i].type})">${esc(i)} ${esc(byId[i].title)}</button>`).join('')}</div>`;
+  if (ins.length) h += `<h3>${T.from}</h3>${chips(ins)}`;
+  if (outs.length) h += `<h3>${T.to}</h3>${chips(outs)}`;
+  panel.querySelector('.content').innerHTML = h;
+  panel.querySelector('.content').scrollTop = 0;
+  panel.classList.add('open'); scrim.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+}
+function closePanel() {
+  panel.classList.remove('open'); scrim.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+  document.querySelectorAll('.node.selected').forEach(e => e.classList.remove('selected'));
+  selected = null; drawEdges();
+}
+panel.querySelector('.close').onclick = closePanel;
+scrim.onclick = closePanel;
+panel.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) openPanel(g.dataset.go); });
+
+// ---------------- theme
+const THEMES = ['system', 'light', 'dark'], TLABEL = T.theme;
+const themeBtn = document.getElementById('theme');
+function setTheme(t) {
+  if (t === 'system') { delete document.documentElement.dataset.theme; localStorage.removeItem('kanban-theme'); }
+  else { document.documentElement.dataset.theme = t; localStorage.setItem('kanban-theme', t); }
+  themeBtn.textContent = TLABEL[t];
+}
+setTheme(localStorage.getItem('kanban-theme') || 'system');
+themeBtn.onclick = () => { const cur = localStorage.getItem('kanban-theme') || 'system'; setTheme(THEMES[(THEMES.indexOf(cur) + 1) % 3]); };
+
+// ---------------- interaction
+place();
+if (!view) fit(); else applyView();
+document.getElementById('stamp').textContent = `${T.updated} ${STATE.updated} · ${T.every(STATE.refresh_minutes || 15)}`;
+for (const [id, key] of [['zin', 'zin'], ['zout', 'zout'], ['fit', 'fit']]) document.getElementById(id).title = T[key];
+document.getElementById('fit').textContent = T.fit; document.getElementById('relayout').textContent = T.relayout;
+panel.querySelector('.close').title = T.close;
+document.getElementById('legend').innerHTML = ['finding', 'hypothesis', 'innovation', 'experiment']
+  .map(k => `<span style="--c:var(--${k})">${esc(LBL[k])}</span>`).join('') + `<span class="ring">${T.inprog}</span>`;
+
+let drag = null;
+root.addEventListener('pointerdown', ev => {
+  const node = ev.target.closest('.node');
+  root.setPointerCapture(ev.pointerId);
+  if (node) { const id = node.dataset.id; drag = { kind: 'node', id, node, sx: ev.clientX, sy: ev.clientY, ox: pos[id].x, oy: pos[id].y, moved: false }; }
+  else { drag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, ox: view.x, oy: view.y, moved: false }; root.classList.add('panning'); }
+});
+root.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;   // small jitter still counts as a click
+  drag.moved = true;
+  if (drag.kind === 'node') { drag.node.classList.add('dragging'); pos[drag.id] = { x: drag.ox + dx / view.k, y: drag.oy + dy / view.k }; place(); }
+  else { view.x = drag.ox + dx; view.y = drag.oy + dy; applyView(); }
+});
+function endDrag() {
+  if (!drag) return;
+  if (drag.kind === 'node' && !drag.moved) openPanel(drag.id);
+  if (drag.node) drag.node.classList.remove('dragging');
+  root.classList.remove('panning'); drag = null; persist();
+}
+root.addEventListener('pointerup', endDrag); root.addEventListener('pointercancel', endDrag);
+root.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  if (ev.ctrlKey || ev.metaKey) zoomAt(ev.clientX, ev.clientY, Math.exp(-ev.deltaY * 0.0015));
+  else { view.x -= ev.shiftKey ? ev.deltaY : ev.deltaX; view.y -= ev.shiftKey ? 0 : ev.deltaY; applyView(); persist(); }
+}, { passive: false });
+addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') return closePanel();
+  if (panel.classList.contains('open')) return;
+  if (ev.key === '+' || ev.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.2);
+  if (ev.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.2);
+  if (ev.key === '0') fit();
+});
+document.getElementById('zin').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.2);
+document.getElementById('zout').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.2);
+document.getElementById('fit').onclick = fit;
+document.getElementById('relayout').onclick = () => { autoLayout(); place(); fit(); };
+// reload every 15 min, but never while a detail panel is open (retry a minute later)
+(function schedule(ms) { setTimeout(() => panel.classList.contains('open') ? schedule(60 * 1000) : location.reload(), ms); })((STATE.refresh_minutes || 15) * 60 * 1000);
+</script>
+</body>
+</html>

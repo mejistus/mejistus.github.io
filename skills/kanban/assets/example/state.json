@@ -1,0 +1,202 @@
+{
+ "id": "example",
+ "title": "Example research board",
+ "refresh_minutes": 15,
+ "labels": {
+  "finding": "Finding",
+  "hypothesis": "Hypothesis",
+  "innovation": "Innovation",
+  "experiment": "Experiment"
+ },
+ "nodes": [
+  {
+   "id": "F1",
+   "type": "finding",
+   "status": "done",
+   "title": "Short-budget wins did not survive full training",
+   "body": "Three 2-epoch gains vanished at 50 epochs."
+  },
+  {
+   "id": "H1",
+   "type": "hypothesis",
+   "status": "running",
+   "title": "Pseudo-label noise is the bottleneck",
+   "body": "Prediction: cleaner clusters raise mAP by ≥0.5.\nDecision rule fixed before results."
+  },
+  {
+   "id": "I1",
+   "type": "innovation",
+   "status": "running",
+   "title": "Debiased clustering",
+   "body": "Centre features per camera before the Jaccard distance."
+  },
+  {
+   "id": "E1",
+   "type": "experiment",
+   "status": "pending",
+   "title": "Baseline",
+   "body": "Matched control.",
+   "run": {
+    "metrics": "baseline.jsonl",
+    "log": "baseline.log",
+    "done_marker": "FINISHED",
+    "progress": [
+     "epoch"
+    ],
+    "total": {
+     "epoch": 50
+    },
+    "metrics_show": [
+     "R1",
+     "mAP"
+    ],
+    "result": {
+     "where": {
+      "epoch": 48
+     },
+     "keys": [
+      "R1",
+      "mAP"
+     ],
+     "label": "epoch 48"
+    },
+    "tables": [
+     {
+      "title": "Evaluation history",
+      "keys": [
+       [
+        "epoch",
+        "epoch"
+       ],
+       [
+        "R1",
+        "R1"
+       ],
+       [
+        "mAP",
+        "mAP"
+       ]
+      ],
+      "where_has": [
+       "mAP"
+      ],
+      "highlight": [
+       "epoch",
+       48
+      ]
+     },
+     {
+      "title": "Pseudo-label diagnostics",
+      "keys": [
+       [
+        "epoch",
+        "epoch"
+       ],
+       [
+        "purity",
+        "purity"
+       ]
+      ],
+      "where_has": [
+       "purity"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "E2",
+   "type": "experiment",
+   "status": "pending",
+   "title": "Baseline + debiased clustering",
+   "body": "Same seed and budget.",
+   "run": {
+    "metrics": "variant.jsonl",
+    "log": "variant.log",
+    "done_marker": "FINISHED",
+    "progress": [
+     "epoch"
+    ],
+    "total": {
+     "epoch": 50
+    },
+    "metrics_show": [
+     "R1",
+     "mAP"
+    ],
+    "result": {
+     "where": {
+      "epoch": 48
+     },
+     "keys": [
+      "R1",
+      "mAP"
+     ],
+     "label": "epoch 48"
+    },
+    "tables": [
+     {
+      "title": "Evaluation history",
+      "keys": [
+       [
+        "epoch",
+        "epoch"
+       ],
+       [
+        "R1",
+        "R1"
+       ],
+       [
+        "mAP",
+        "mAP"
+       ]
+      ],
+      "where_has": [
+       "mAP"
+      ],
+      "highlight": [
+       "epoch",
+       48
+      ]
+     },
+     {
+      "title": "Pseudo-label diagnostics",
+      "keys": [
+       [
+        "epoch",
+        "epoch"
+       ],
+       [
+        "purity",
+        "purity"
+       ]
+      ],
+      "where_has": [
+       "purity"
+      ]
+     }
+    ],
+    "baseline": "E1"
+   }
+  }
+ ],
+ "edges": [
+  [
+   "F1",
+   "H1"
+  ],
+  [
+   "H1",
+   "I1"
+  ],
+  [
+   "I1",
+   "E2"
+  ],
+  [
+   "E1",
+   "E2"
+  ]
+ ],
+ "lang": "en"
+}
