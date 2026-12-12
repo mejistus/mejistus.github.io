@@ -19,22 +19,20 @@
 
 <aside class="rail" id="rail" aria-label="章节目录">
   <button class="rail-close" type="button">收起 ×</button>
-  <button class="rail-more" id="notes-menu-btn" type="button"
-          aria-haspopup="menu" aria-expanded="false" aria-controls="notes-menu"
-          aria-label="笔记与导出" title="笔记与导出">⋮</button>
-  <div class="notes-menu" id="notes-menu" role="menu" hidden>
-    <p class="nm-head">笔记 <span id="notes-menu-count">0</span></p>
-    <button type="button" role="menuitem" id="notes-menu-html">导出带批注的 HTML</button>
-    <button type="button" role="menuitem" id="notes-menu-md">导出 Markdown</button>
-    <div class="nm-sep"></div>
-    <button type="button" role="menuitem" id="notes-menu-print">打印 / 存为 PDF</button>
-  </div>
-  <div class="rail-head">
-    <div class="rail-heading">
-      <p class="rail-kicker">{{KICKER}}</p>
-      <p class="rail-title">{{SHORT TITLE, line breaks allowed}}</p>
-    </div>
+  <p class="rail-kicker">{{KICKER}}</p>
+  <p class="rail-title">{{SHORT TITLE, line breaks allowed}}</p>
+  <div class="rail-filter-row">
     <label for="toc-filter" class="rail-filter">筛选</label>
+    <button class="rail-more" id="notes-menu-btn" type="button"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="notes-menu"
+            aria-label="笔记与导出" title="笔记与导出">⋮</button>
+    <div class="notes-menu" id="notes-menu" role="menu" hidden>
+      <p class="nm-head">笔记 <span id="notes-menu-count">0</span></p>
+      <button type="button" role="menuitem" id="notes-menu-html">导出带批注的 HTML</button>
+      <button type="button" role="menuitem" id="notes-menu-md">导出 Markdown</button>
+      <div class="nm-sep"></div>
+      <button type="button" role="menuitem" id="notes-menu-print">打印 / 存为 PDF</button>
+    </div>
   </div>
   <div class="rail-search">
     <input id="toc-filter" type="search" placeholder="输入关键词" autocomplete="off">
