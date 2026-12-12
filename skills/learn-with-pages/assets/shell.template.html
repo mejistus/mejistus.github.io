@@ -29,10 +29,14 @@
     <div class="nm-sep"></div>
     <button type="button" role="menuitem" id="notes-menu-print">打印 / 存为 PDF</button>
   </div>
-  <p class="rail-kicker">{{KICKER}}</p>
-  <p class="rail-title">{{SHORT TITLE, line breaks allowed}}</p>
+  <div class="rail-head">
+    <div class="rail-heading">
+      <p class="rail-kicker">{{KICKER}}</p>
+      <p class="rail-title">{{SHORT TITLE, line breaks allowed}}</p>
+    </div>
+    <label for="toc-filter" class="rail-filter">筛选</label>
+  </div>
   <div class="rail-search">
-    <label for="toc-filter" class="label" style="display:block;margin-bottom:4px">筛选</label>
     <input id="toc-filter" type="search" placeholder="输入关键词" autocomplete="off">
   </div>
   <nav id="toc" aria-label="侧栏目录"></nav>

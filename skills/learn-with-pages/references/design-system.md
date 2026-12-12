@@ -45,6 +45,7 @@ otherwise create a horizontal scrollbar on some pages).
 | Class | Renders as |
 | --- | --- |
 | `.masthead` `.kicker` `.subtitle` `.meta` | opening block |
+| `.rail-head` `.rail-filter` | rail heading; the “筛选” label is right-aligned on the title’s last line, search input below |
 | `.abstract` | tinted standfirst |
 | `.toc-inline` `.toc-grid` `.tp` | static in-page TOC (grid, part labels span) |
 | `.part-head` `.pnum` | part divider with two rules |
