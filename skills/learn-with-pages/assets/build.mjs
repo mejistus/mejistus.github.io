@@ -96,7 +96,7 @@ html = replaceAll(html, '/*__NOTES_JS__*/', fs.existsSync(path.join(src, 'notes.
 fs.writeFileSync(out, html);
 console.log(`chapters: ${files.length} (${files.join(', ')})`);
 console.log(`katex fonts: ${fontCache.size}   css: ${kb(katexCss.length)}`);
-console.log(`written: ${out}  ${kb(html.length)}`);
+console.log(`written: ${out}  ${kb(Buffer.byteLength(html))}`);
 
 /* Hard gate: the artifact must need no other file and no network. */
 const verdict = report(out, audit(html));
