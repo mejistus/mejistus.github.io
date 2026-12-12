@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- EDIT: page title / description -->
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<style>
+/*__SITE_CSS__*/
+</style>
+<style id="katex-css">
+/*__KATEX_CSS__*/
+</style>
+</head>
+<body>
+
+<button class="rail-toggle" type="button" aria-controls="rail" aria-expanded="false">目录 ☰</button>
+
+<aside class="rail" id="rail" aria-label="章节目录">
+  <button class="rail-close" type="button">收起 ×</button>
+  <p class="rail-kicker">{{KICKER}}</p>
+  <p class="rail-title">{{SHORT TITLE, line breaks allowed}}</p>
+  <div class="rail-search">
+    <label for="toc-filter" class="label" style="display:block;margin-bottom:4px">筛选</label>
+    <input id="toc-filter" type="search" placeholder="输入关键词" autocomplete="off">
+  </div>
+  <nav id="toc" aria-label="侧栏目录"></nav>
+  <p class="rail-foot">
+    {{N}} 章 · {{M}} 个附录<br>
+    {{one-line promise}}<br>
+    <!-- EDIT: keep only the appendices that exist, or these links break -->
+    <a href="#appendix-a">符号表</a> · <a href="#appendix-b">速查卡</a><br>
+    <a href="#appendix-c">实验</a> · <a href="#refs">书目</a>
+  </p>
+</aside>
+
+<div class="main">
+<div class="progress" aria-hidden="true"><i></i></div>
+<main class="page">
+
+<!-- EDIT: masthead -->
+<header class="masthead">
+  <p class="kicker">{{KICKER}}</p>
+  <h1>{{TITLE}}<br><span style="font-size:.62em;font-weight:400">{{SUBTITLE}}</span></h1>
+  <p class="subtitle">{{ONE-SENTENCE PITCH}}</p>
+  <p class="meta">{{DATE}} · {{N}} 章 · {{EXTRAS}}</p>
+</header>
+
+<!-- EDIT: abstract / what this is -->
+<section class="abstract" style="margin-top:30px">
+  <p class="label">这份讲义是什么</p>
+  <p>{{Why this exists; what problem it solves; what makes the approach different.}}</p>
+  <p>{{Scope and proof policy: which results are proved, which are sketches, what is
+      deliberately out of scope. State it honestly.}}</p>
+  <p class="keywords"><strong>关键词：</strong>{{5–8 terms}}</p>
+</section>
+
+<nav class="toc-inline" aria-label="总目录">
+  <p class="label" style="margin-bottom:10px">总目录</p>
+  <!--__INPAGE_TOC__-->
+</nav>
+
+<!-- EDIT: how to read; keep the four kinds of boxes and the notes hint -->
+<section class="howto-wrap">
+  <p class="label">怎么用这份讲义</p>
+  <dl class="howto">
+    <dt>四类盒子</dt>
+    <dd><span class="mini-def">定义</span> 蓝底块；<span class="mini-thm">定理 / 命题 / 引理 / 推论</span> 左侧黑竖线；<span class="mini-exa">例</span> 浅色底；<span class="mini-rmk">注</span> 虚线竖线。证明以“证明”开头，以 ∎ 结束。</dd>
+    <dt>关于习题</dt>
+    <dd>每章末 5–7 题，解答可展开。先写完整过程再看解答；手感来自计算。</dd>
+    <dt>关于图</dt>
+    <dd>手绘线稿，只画结构不按比例；虚线为辅助对象，淡蓝填充为当前讨论的区域。</dd>
+    <dt>做笔记</dt>
+    <dd>选中任意一段文字，会浮出「✎ 加笔记」；编辑器带 KaTeX 实时预览（支持 <code>$…$</code> / <code>$$…$$</code>）。保存后文字淡黄高亮，右侧出现卡片，红线相连；笔记存在浏览器本地，可导出 Markdown。</dd>
+    <dt>目录</dt>
+    <dd>左侧目录点击即跳转，不做平滑滚动动画；长页面也不会卡顿。</dd>
+  </dl>
+</section>
+
+<!--__CHAPTERS__-->
+
+<!-- EDIT: footer / references / scope statement -->
+<footer id="refs">
+  <p><strong>参考书目。</strong>{{Standard references, editions, chapters used.}}</p>
+  <p><strong>范围声明。</strong>{{What is not covered; where proofs stop; known limitations.}}</p>
+  <p><strong>关于错误。</strong>{{How to self-check; the principle that definitions and proved theorems win.}}</p>
+</footer>
+
+</main>
+</div>
+
+<div class="notes-layer" id="notes-layer" hidden>
+  <svg class="note-lines" id="note-lines" aria-hidden="true"></svg>
+  <div class="notes-head" id="notes-head">
+    <span>笔记</span>
+    <span id="notes-head-count"></span>
+    <span class="sp"></span>
+    <button type="button" id="notes-export">导出 .md</button>
+    <button type="button" id="notes-close">收起</button>
+  </div>
+  <div class="notes-cards" id="notes-cards"></div>
+</div>
+
+<button class="note-bubble" id="note-bubble" type="button" hidden>✎ 加笔记</button>
+<button class="notes-toggle" id="notes-toggle" type="button" aria-label="打开笔记">
+  笔记 <span class="cnt" id="notes-count">0</span>
+</button>
+
+<button class="to-top" type="button">↑ 顶部</button>
+
+<script>/*__KATEX_JS__*/</script>
+<script>/*__AUTORENDER_JS__*/</script>
+<script>/*__APP_JS__*/</script>
+<script>/*__NOTES_JS__*/</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!--
+  CHAPTER EXAMPLE — copy to src/chapters/ch03.html and replace the content.
+  Contract (see references/authoring-spec.md):
+    - h2.chapter#chN > span.ch-num + title (no chapter number in the title text)
+    - sections h3#sN-M > span.sec-num + title
+    - environments numbered per type inside the chapter: 定义 3.1, 3.2…; 定理 3.1…; 例 3.1…
+    - display math \[ … \] with \tag{3.k}; inline math \( … \)
+    - 1–3 inline SVG figures; no TeX inside SVG text
+    - recap + 5–7 exercises, each with a collapsible solution (details.sol)
+  The exercise count here is short on purpose; add until 5–7.
+-->
+<h2 class="chapter" id="ch3"><span class="ch-num">第 3 章</span>紧性：把局部拼成整体</h2>
+
+<p class="chapter-lead">一句话说明这一章解决什么问题、读完能拿走什么。避免空泛的“本章将介绍”。</p>
+
+<div class="obj">
+  <span class="label">读完本章，你应该能</span>
+  <ul>
+    <li>用动词开头、可检验的目标（证明…，算出…，判断…）；</li>
+    <li>4–6 条，与正文和习题一一对应；</li>
+    <li>不要写“了解”“熟悉”这类无法验收的词。</li>
+  </ul>
+</div>
+
+<h3 id="s3-1"><span class="sec-num">3.1</span> 定义：先解决什么问题</h3>
+
+<p>先给动机：没有这个定义时，哪一步走不通。再用一句话引出定义。</p>
+
+<div class="env def" id="def3-1">
+  <p class="env-head"><span class="nm">定义 3.1</span><span class="tag">（紧性）</span></p>
+  <p>正文。行内公式写成 \(K\subset X\)，行间公式单独成块：</p>
+  <div class="math">
+    \[
+      X=\bigcup_{\alpha}U_\alpha\quad\Longrightarrow\quad
+      X=\bigcup_{i=1}^{k}U_{\alpha_i}.
+      \tag{3.1}
+    \]
+  </div>
+  <p>定义之后立刻给一个最小例子或反例，不要停在抽象层面。</p>
+</div>
+
+<p>对定义里的每个技术条件，用一两句话说明“去掉它会坏在哪里”。</p>
+
+<h3 id="s3-2"><span class="sec-num">3.2</span> 主定理与证明</h3>
+
+<div class="env thm" id="thm3-1">
+  <p class="env-head"><span class="nm">定理 3.1</span><span class="tag">（最值定理）</span></p>
+  <p>陈述要写全条件：紧性、连续性、值域。结论要可引用。</p>
+</div>
+
+<div class="pf">
+  <p><span class="pf-label">证明.</span>第一步说明策略，第二步给出依据（用了哪个定理、哪条定义），
+  第三步收尾。不要写“显然”，确实直接的地方写“由定义得到”。</p>
+  <p>证明结束时放结束符： <span class="qed"></span></p>
+</div>
+
+<div class="env exa" id="exa3-1">
+  <p class="env-head"><span class="nm">例 3.1</span><span class="tag">（开区间不紧）</span></p>
+  <p>给一个能验证定义的具体反例，并算出失败的那一步。</p>
+</div>
+
+<h3 id="s3-3"><span class="sec-num">3.3</span> 一个由图说明的结构</h3>
+
+<p>文字说不清的空间关系才画图；图里不要塞公式。</p>
+
+<figure class="fig">
+  <svg viewBox="0 0 520 280" role="img" aria-label="用一句话描述图的内容，供读屏软件使用">
+    <circle class="s-line" cx="180" cy="140" r="86"/>
+    <line class="s-dash" x1="266" y1="140" x2="420" y2="140"/>
+    <circle class="s-fill" cx="180" cy="140" r="3"/>
+    <text class="s-text sm" x="190" y="134">p</text>
+    <text class="s-text sm" x="330" y="130">TpM</text>
+  </svg>
+  <figcaption><span class="fig-no">图 3.1</span>　图注写“看什么、为什么”，不是复述图中标签。可以引用正文公式。</figcaption>
+</figure>
+
+<h3 id="s3-4"><span class="sec-num">3.4</span> 常见误解</h3>
+
+<div class="env rmk" id="rmk3-1">
+  <p class="env-head">一个容易混淆的点</p>
+  <p>用注盒子区分“定义要求”与“定理推出”，或指出与相邻概念的差别。</p>
+</div>
+
+<div class="recap">
+  <span class="label">本章小结</span>
+  <ul>
+    <li>只写结论与用法，不重复证明；</li>
+    <li>4–6 条，每条一句；</li>
+  </ul>
+  <p class="next-ch">下一章……（一句话衔接，指向真正的下一章内容）。</p>
+</div>
+
+<h3 class="exer-head" id="ex-ch3">习题 3</h3>
+<p class="exer-intro">计算题写中间步骤；证明题先写清用了哪条定理的哪个条件。</p>
+<ol class="exer">
+  <li class="exer-item" id="ex3-1">
+    <p><span class="exer-no">3.1</span>题目正文。难度：概念辨析 / 计算 / 证明。</p>
+    <details class="sol"><summary>解答</summary><div class="sol-body">
+      <p>解答完整到“抄下来能交作业”。计算题给最终数值或显式表达式。</p>
+      <p>\[
+        \lvert x\rvert^2\le 1 .
+      \]</p>
+    </div></details>
+  </li>
+  <li class="exer-item" id="ex3-2">
+    <p><span class="exer-no">3.2</span>第二题。</p>
+    <details class="sol"><summary>解答</summary><div class="sol-body">
+      <p>解答。</p>
+    </div></details>
+  </li>
+</ol>
