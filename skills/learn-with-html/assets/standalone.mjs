@@ -84,8 +84,18 @@ export function audit(html) {
       blocking.push('<base> changes URL resolution');
       continue;
     }
+    if (tag === 'img') {
+      if (!a) {
+        blocking.push('<img> without src');
+        continue;
+      }
+      const v = (a[2] ?? a[3] ?? a[4] ?? '').trim();
+      if (!/^data:image\/(?:png|webp|svg\+xml)(?:;|,)/i.test(v)) {
+        blocking.push(`<img> non-inline or lossy image: ${short(v)} (use data:image/png|webp|svg+xml)`);
+      }
+      continue;
+    }
     if (!a) {
-      if (tag === 'img') blocking.push('<img> without src');
       continue;
     }
     const v = (a[2] ?? a[3] ?? a[4] ?? '').trim();

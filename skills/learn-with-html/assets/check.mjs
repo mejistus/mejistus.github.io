@@ -55,7 +55,13 @@ for (const m of s.matchAll(/<div class="(math|formula)">([\s\S]*?)<\/div>/g)) {
 
 /* 6. 外部资源与脚本 */
 if (/<script/i.test(s)) errors.push('包含 <script>');
-if (/<img/i.test(s)) errors.push('包含 <img>，图请用内联 SVG');
+for (const m of s.matchAll(/<img\b([^>]*)>/gi)) {
+  const src = (/\bsrc\s*=\s*["']([^"']+)["']/i.exec(m[1]) || [])[1] || '';
+  if (!/^data:image\/(?:png|webp|svg\+xml)(?:;|,)/i.test(src)) {
+    errors.push(`第 ${lineOf(m.index)} 行的 <img> 必须是 base64 data:image/png、无损 WebP 或 SVG，不能引用文件`);
+  }
+}
+if (/<img/i.test(s)) warns.push('含位图 <img>：请确认源图是无损 PNG/WebP，并已直接 Base64 内嵌，不是有损转码');
 if (/https?:\/\//.test(s)) warns.push('出现 http(s) 链接，确认不是外部资源');
 
 /* 7. 空环境 */
