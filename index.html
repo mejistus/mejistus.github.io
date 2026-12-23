@@ -3968,7 +3968,7 @@
       }
     </style>
     <!-- The default theme; every rule in it is scoped to data-theme="folio". -->
-    <link rel="stylesheet" href="assets/folio.css?v=7" />
+    <link rel="stylesheet" href="assets/folio.css?v=8" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4604,6 +4604,11 @@
       let poemQuery = '';
       let poemSorted = false;
 
+      // One column a clause, without punctuation, as old books set verse.
+      const poemColumns = (zh) => String(zh || '').replace(/<[^>]*>/g, '')
+        .split(/[\s，。？！、；：,.?!;:]+/).filter(Boolean)
+        .map((s, n) => `<span style="--n:${n}">${s}</span>`).join('');
+
       const renderCards = () => {
         // Apply search filter + sort while preserving original indices for click-to-open
         let indexed = poems.map((p, i) => ({ p, i }));
@@ -4637,6 +4642,7 @@
         <div class="poem-card-title">${p.card_title}</div>
         <div class="poem-card-excerpt">${p.card_excerpt}</div>
         <div class="poem-card-hint">↑ Read full poem</div>
+        <div class="poem-card-zh folio-only" lang="zh-Hant" aria-hidden="true"><div>${poemColumns(p.zh)}</div></div>
       </div>`).join("");
           let placeholderHtml = "";
           if (totalPages > 1 && pagePoems.length < POEMS_PER_PAGE) {
@@ -5280,6 +5286,19 @@
       window.addEventListener('resize', closeThemeMenu);
 
       applyTheme(currentTheme());
+
+      // ── Section rules draw themselves once, when first reached (Folio) ──
+      if ('IntersectionObserver' in window) {
+        const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.remove('rule-wait');
+          seen.unobserve(e.target);
+        }), { rootMargin: '0px 0px -12% 0px' });
+        document.querySelectorAll('section > .section-title, #contact > .section-title, .section-title-row').forEach((el) => {
+          el.classList.add('rule-wait');
+          seen.observe(el);
+        });
+      }
 
       // ── Where the reader is ──
       // Marks the current section in the nav and in a post's contents, and
