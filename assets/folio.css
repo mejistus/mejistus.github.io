@@ -267,7 +267,7 @@
 [data-theme="folio"] .search-results { box-shadow: none; }
 [data-theme="folio"] .search-results { border-color: var(--ink); }
 [data-theme="folio"] .search-result-item:is(:hover, .selected) { background: var(--tint); }
-[data-theme="folio"] .pager { justify-content: flex-start; margin-top: 18px; }
+[data-theme="folio"] .pager { justify-content: center; margin-top: 18px; }
 [data-theme="folio"] .pager-btn,
 [data-theme="folio"] .panel-nav-btn { padding: 4px 12px; border: 1px solid var(--ink); color: var(--ink); font-size: 13px; }
 [data-theme="folio"] :is(.pager-btn, .panel-nav-btn):hover:not(:disabled) { background: var(--tint); }
@@ -337,7 +337,7 @@
 [data-theme="folio"] .award-level { padding: 0; border: 0; background: none; font-size: 13.5px; }
 
 /* Contact and footer */
-[data-theme="folio"] .contact-sub { max-width: 560px; margin: 30px auto 22px; text-wrap: balance; color: var(--ink); }
+[data-theme="folio"] .contact-sub { max-width: none; margin: 30px 0 22px; text-align: left; color: var(--ink); }
 [data-theme="folio"] .social-links { justify-content: center; gap: 8px 22px; margin-top: 22px; }
 [data-theme="folio"] .social-btn { padding: 0; border: 0; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 0.8px; }
 [data-theme="folio"] .social-btn:hover { text-decoration-thickness: 1.6px; }
@@ -347,7 +347,7 @@
   padding: 18px 0 48px;
   border-top: 2px solid var(--ink);
   font-size: 13px;
-  text-align: left;
+  text-align: center;
   color: var(--ink-2);
 }
 @media (max-width: 960px) { [data-theme="folio"] footer { margin: 0 20px; } }
@@ -371,6 +371,12 @@
   padding-inline: max(20px, calc((100% - var(--measure)) / 2));
 }
 [data-theme="folio"] .poem-panel .panel-header { border-bottom: 2px solid var(--ink); }
+[data-theme="folio"] .poem-panel .panel-nav { justify-content: center; gap: 0.8rem; }
+/* Half open, the sheet hangs below the screen by this much; keep Prev and Next in view. */
+[data-theme="folio"] .poem-panel.open:not(.fullscreen) { padding-bottom: 20vh; }
+@media (max-width: 640px) {
+  [data-theme="folio"] .poem-panel.open:not(.fullscreen) { padding-bottom: 5vh; }
+}
 
 /* ── The reader ──
    One slim bar for everything that isn't the post; the title is set in the
