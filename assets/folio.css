@@ -1,15 +1,14 @@
-/* Folio — the site's default theme: lecture notes on white paper.
-   Black serif text, a pale-blue tint, a highlighter-yellow mark, hairline
-   rules, square corners, and a fixed contents rail on wide screens.
+/* Folio — the look of the site: lecture notes on white paper, or on black.
+   Serif text, a blue tint, a highlighter mark, hairline rules, square
+   corners, and a fixed contents rail on wide screens.
 
-   Every rule is scoped to [data-theme="folio"], so the other themes in the
-   picker render exactly as they did without this file. The one exception is
-   .folio-only, which hides this theme's extra markup everywhere else. */
+   The rules carry [data-theme="folio"], which <html> always has, so that
+   they outrank the base styles in index.html. :root[data-dark] is dark.
+   .folio-only marks parts that stay hidden until a rule here shows them. */
 
 .folio-only { display: none; }
 
 :root[data-theme="folio"] {
-  /* the site's own variables */
   --on-accent: #ffffff;
   --sand: #f4f8fc;
   --cream: #ffffff;
@@ -33,7 +32,6 @@
   --tok-verbatim: #2f6b3a;
   color-scheme: light;
 
-  /* this theme's additions */
   --ink-2: #2b2b2b;
   --tint: #e8f1fb;
   --mark: #fff2a6;
@@ -42,6 +40,36 @@
   --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia,
     "Times New Roman", "SimSun", serif;
   --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Dark: the same page in negative, a little softer than white on black. */
+:root[data-theme="folio"][data-dark] {
+  --on-accent: #141414;
+  --sand: #1c1f23;
+  --cream: #141414;
+  --sage: #a6a6a6;
+  --rust: #ececec;
+  --ink: #ececec;
+  --muted: #a0a0a0;
+  --border: #363636;
+  --surface: #1b1b1b;
+  --nav-bg: #141414;
+  --paper: #ffffff; /* behind TikZ drawings, black ink that is then inverted */
+  --danger: #f08a7d;
+  --warn: #e0b45c;
+  --cite-frame: #7a7a7a;
+  --tok-comment: #8b929c;
+  --tok-command: #8ab4e8;
+  --tok-env: #c9a0e0;
+  --tok-math: #7cc4cf;
+  --tok-regex: #e59a82;
+  --tok-punct: #9a9a9a;
+  --tok-verbatim: #9ccf9f;
+  color-scheme: dark;
+
+  --ink-2: #cfcfcf;
+  --tint: #1d2835;
+  --mark: #5c4e14;
 }
 
 /* ── Base ── */
@@ -69,7 +97,7 @@
 [data-theme="folio"] body mark { background: var(--mark); color: var(--ink); padding: 0 0.14em; }
 
 [data-theme="folio"] .reading-progress { display: block; position: fixed; inset: 0 0 auto; height: 2px; z-index: 310; pointer-events: none; }
-.reading-progress i { display: block; height: 100%; background: #000; transform: scaleX(0); transform-origin: 0 50%; }
+.reading-progress i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
 
 /* The edge of a side rail, dragged to resize it. index.html keeps the widths
    in --rail-w and --toc-w. */
@@ -262,8 +290,7 @@
 /* About */
 [data-theme="folio"] .about-grid { grid-template-columns: 200px 1fr; gap: 32px; }
 [data-theme="folio"] .avatar-wrap img { display: block; filter: none; }
-[data-theme="folio"] .avatar-badge { display: none; }
-/* Set like a figure caption in a paper; the other themes keep the badge. */
+/* Set like a figure caption in a paper. */
 [data-theme="folio"] .avatar-caption { display: block; margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
 [data-theme="folio"] .about-text p { margin-bottom: 16px; font-size: 17px; color: var(--ink); }
 [data-theme="folio"] .about-quote {
@@ -413,6 +440,7 @@
 
 /* ── Reading sheets ── */
 [data-theme="folio"] .panel-overlay { background: rgba(0, 0, 0, 0.18); }
+[data-theme="folio"][data-dark] .panel-overlay { background: rgba(0, 0, 0, 0.6); }
 [data-theme="folio"] :is(.poem-panel, .blog-panel) { border-top: 2px solid var(--ink); box-shadow: none; }
 [data-theme="folio"] :is(.poem-panel, .blog-panel).fullscreen { border-top: 0; }
 [data-theme="folio"] :is(.poem-panel, .blog-panel) .panel-label { margin-bottom: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.18em; color: var(--ink); }

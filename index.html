@@ -13,31 +13,23 @@
     <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
     <script>
       (function () {
-        // page colour and darkness per theme; kept in step with THEMES by a test
-        const T = {
-          folio: ['#ffffff', 0],
-          light: ['#fdfaf6', 0], dark: ['#191817', 1], onedark: ['#282c34', 1],
-          nord: ['#2e3440', 1], gruvbox: ['#282828', 1], solarized: ['#fdf6e3', 0],
-          vscode: ['#1e1e1e', 1], github: ['#ffffff', 0], 'github-dark': ['#0d1117', 1],
-          'plain-white': ['#ffffff', 0], 'plain-dark': ['#000000', 1],
-        };
+        // Light or dark: what the visitor picked, else the system's setting.
         let saved = null;
         try { saved = localStorage.getItem('theme'); } catch (_) {}
         // Same fallback the page uses when site data is blocked.
         if (!saved) { try { saved = sessionStorage.getItem('theme'); } catch (_) {} }
-        // Folio is what a visitor sees until they pick something else.
-        const name = T[saved] ? saved : 'folio';
+        const dark = saved === 'dark' ||
+          (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        const page = dark ? '#141414' : '#ffffff';   // PAGE_COLOUR below
         const root = document.documentElement;
         let motion = null;
         try { motion = localStorage.getItem('animations'); } catch (_) {}
         if (!motion) { try { motion = sessionStorage.getItem('animations'); } catch (_) {} }
         if (motion === 'off') root.setAttribute('data-still', '');
-        if (name === 'light') delete root.dataset.theme;
-        else root.dataset.theme = name;
-        if (T[name][1]) root.dataset.dark = '';
-        root.style.background = T[name][0];
-        root.style.colorScheme = T[name][1] ? 'dark' : 'light';
-        document.getElementById('themeColorMeta').setAttribute('content', T[name][0]);
+        if (dark) root.dataset.dark = '';
+        root.style.background = page;
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        document.getElementById('themeColorMeta').setAttribute('content', page);
       })();
     </script>
     <title>Xu Chen — Personal Blog</title>
@@ -73,274 +65,7 @@
       *::-webkit-scrollbar { display: none; }
       * { scrollbar-width: none; }
 
-      :root {
-        --on-accent: #ffffff;
-        --sand: #f5f0ea;
-        --cream: #fdfaf6;
-        --sage: #8aaa8c;
-        --rust: #c47c5a;
-        --ink: #2d2d2d;
-        --muted: #8a8278;
-        --border: #e8e0d6;
-        /* Floating surfaces, alert colours and editor token colours. */
-        --surface: #ffffff;
-        --nav-bg: rgba(253, 250, 246, 0.88);
-        --paper: #fdfaf6; /* behind TikZ drawings, which are ink on paper */
-        --danger: #b3261e;
-        --warn: #b0603c;
-        --tok-comment: #a59c90;
-        --tok-command: #b0603c;
-        --tok-env: #4f7f57;
-        --tok-math: #3b6591;
-        --tok-regex: #6a4c93;
-        --tok-punct: #9c8f80;
-        --tok-verbatim: #6b645b;
-        /* The frame around a citation number. */
-        --cite-frame: #3aa35b;
-        color-scheme: light;
-      }
-      /* Dark theme; applied by the toggle, which also follows the system. */
-      :root[data-theme="dark"] {
-        --on-accent: #191817;
-        --sand: #23211f;
-        --cream: #191817;
-        --sage: #8fae91;
-        --rust: #d08a63;
-        --ink: #ece7e0;
-        --muted: #a49c92;
-        --border: #38342f;
-        --surface: #222020;
-        --nav-bg: rgba(25, 24, 23, 0.9);
-        --paper: #f4efe8;
-        --danger: #e4796f;
-        --warn: #dd9a72;
-        --tok-comment: #7c756c;
-        --tok-command: #dd9a72;
-        --tok-env: #8fbf95;
-        --tok-math: #85b0dc;
-        --tok-regex: #b49ada;
-        --tok-punct: #8a8279;
-        --tok-verbatim: #b9b0a5;
-        color-scheme: dark;
-      }
-
-      /* Ports of four familiar editor palettes. Each one sets the same
-         variables as the two above; --paper stays light because TikZ draws
-         black ink onto it. */
-      :root[data-theme="onedark"] {
-        --on-accent: #282c34;
-        --sand: #21252b;
-        --cream: #282c34;
-        --sage: #98c379;
-        --rust: #61afef;
-        --ink: #abb2bf;
-        --muted: #7f848e;
-        --border: #3b4048;
-        --surface: #2c313a;
-        --nav-bg: rgba(40, 44, 52, 0.9);
-        --paper: #f4efe8;
-        --danger: #e06c75;
-        --warn: #d19a66;
-        --tok-comment: #5c6370;
-        --tok-command: #c678dd;
-        --tok-env: #98c379;
-        --tok-math: #61afef;
-        --tok-regex: #56b6c2;
-        --tok-punct: #7f848e;
-        --tok-verbatim: #e5c07b;
-        color-scheme: dark;
-      }
-      :root[data-theme="nord"] {
-        --on-accent: #2e3440;
-        --sand: #272c36;
-        --cream: #2e3440;
-        --sage: #a3be8c;
-        --rust: #88c0d0;
-        --ink: #e5e9f0;
-        --muted: #9aa5b6;
-        --border: #434c5e;
-        --surface: #3b4252;
-        --nav-bg: rgba(46, 52, 64, 0.9);
-        --paper: #eceff4;
-        --danger: #bf616a;
-        --warn: #d08770;
-        --tok-comment: #616e88;
-        --tok-command: #81a1c1;
-        --tok-env: #a3be8c;
-        --tok-math: #88c0d0;
-        --tok-regex: #b48ead;
-        --tok-punct: #7b88a1;
-        --tok-verbatim: #ebcb8b;
-        color-scheme: dark;
-      }
-      :root[data-theme="gruvbox"] {
-        --on-accent: #282828;
-        --sand: #32302f;
-        --cream: #282828;
-        --sage: #b8bb26;
-        --rust: #fe8019;
-        --ink: #ebdbb2;
-        --muted: #a89984;
-        --border: #504945;
-        --surface: #3c3836;
-        --nav-bg: rgba(40, 40, 40, 0.9);
-        --paper: #fbf1c7;
-        --danger: #fb4934;
-        --warn: #fabd2f;
-        --tok-comment: #928374;
-        --tok-command: #fe8019;
-        --tok-env: #b8bb26;
-        --tok-math: #83a598;
-        --tok-regex: #d3869b;
-        --tok-punct: #a89984;
-        --tok-verbatim: #fabd2f;
-        color-scheme: dark;
-      }
-      :root[data-theme="solarized"] {
-        --on-accent: #ffffff;
-        --sand: #eee8d5;
-        --cream: #fdf6e3;
-        --sage: #859900;
-        --rust: #cb4b16;
-        --ink: #073642;
-        --muted: #657b83;
-        --border: #e3dcc6;
-        --surface: #fffcf2;
-        --nav-bg: rgba(253, 246, 227, 0.9);
-        --paper: #fdf6e3;
-        --danger: #dc322f;
-        --warn: #b58900;
-        --tok-comment: #7f9191;   /* base1 is 2.2:1 on its own code background */
-        --tok-command: #cb4b16;
-        --tok-env: #859900;
-        --tok-math: #268bd2;
-        --tok-regex: #6c71c4;
-        --tok-punct: #839496;
-        --tok-verbatim: #2aa198;
-        color-scheme: light;
-      }
-
-      :root[data-theme="vscode"] {
-        --on-accent: #1e1e1e;
-        --sand: #252526;
-        --cream: #1e1e1e;
-        --sage: #4ec9b0;
-        --rust: #569cd6;
-        --ink: #d4d4d4;
-        --muted: #9d9d9d;
-        --border: #3c3c3c;
-        --surface: #2d2d30;
-        --nav-bg: rgba(30, 30, 30, 0.9);
-        --paper: #f4efe8;
-        --danger: #f48771;
-        --warn: #dcdcaa;
-        --tok-comment: #6a9955;
-        --tok-command: #569cd6;
-        --tok-env: #4ec9b0;
-        --tok-math: #b5cea8;
-        --tok-regex: #c586c0;
-        --tok-punct: #9d9d9d;
-        --tok-verbatim: #ce9178;
-        color-scheme: dark;
-      }
-      :root[data-theme="github"] {
-        --on-accent: #ffffff;
-        --sand: #f6f8fa;
-        --cream: #ffffff;
-        --sage: #1a7f37;
-        --rust: #0969da;
-        --ink: #1f2328;
-        --muted: #636c76;
-        --border: #d1d9e0;
-        --surface: #ffffff;
-        --nav-bg: rgba(255, 255, 255, 0.92);
-        --paper: #ffffff;
-        --danger: #cf222e;
-        --warn: #9a6700;
-        --tok-comment: #6e7781;
-        --tok-command: #8250df;
-        --tok-env: #0550ae;
-        --tok-math: #0a3069;
-        --tok-regex: #953800;
-        --tok-punct: #6e7781;
-        --tok-verbatim: #0a3069;
-        color-scheme: light;
-      }
-      :root[data-theme="github-dark"] {
-        --on-accent: #0d1117;
-        --sand: #161b22;
-        --cream: #0d1117;
-        --sage: #3fb950;
-        --rust: #58a6ff;
-        --ink: #e6edf3;
-        --muted: #8b949e;
-        --border: #30363d;
-        --surface: #1c2128;
-        --nav-bg: rgba(13, 17, 23, 0.9);
-        --paper: #f4efe8;
-        --danger: #f85149;
-        --warn: #d29922;
-        --tok-comment: #8b949e;
-        --tok-command: #d2a8ff;
-        --tok-env: #7ee787;
-        --tok-math: #79c0ff;
-        --tok-regex: #ffa657;
-        --tok-punct: #8b949e;
-        --tok-verbatim: #a5d6ff;
-        color-scheme: dark;
-      }
-      /* Black on white and white on black. The accent is the ink itself, so
-         links keep their underline to stay recognisable and the editor's
-         washes come out as plain greys. Errors and warnings keep a tint —
-         the Problems list tells them apart by colour. */
-      :root[data-theme="plain-white"] {
-        --on-accent: #ffffff;
-        --cite-frame: #595959;
-        --sand: #f4f4f4;
-        --cream: #ffffff;
-        --sage: #333333;
-        --rust: #000000;
-        --ink: #000000;
-        --muted: #595959;
-        --border: #d9d9d9;
-        --surface: #ffffff;
-        --nav-bg: rgba(255, 255, 255, 0.93);
-        --paper: #ffffff;
-        --danger: #b00020;
-        --warn: #8a6100;
-        --tok-comment: #8c8c8c;
-        --tok-command: #000000;
-        --tok-env: #3d3d3d;
-        --tok-math: #262626;
-        --tok-regex: #595959;
-        --tok-punct: #a6a6a6;
-        --tok-verbatim: #4d4d4d;
-        color-scheme: light;
-      }
-      :root[data-theme="plain-dark"] {
-        --on-accent: #000000;
-        --cite-frame: #a6a6a6;
-        --sand: #121212;
-        --cream: #000000;
-        --sage: #cccccc;
-        --rust: #ffffff;
-        --ink: #ffffff;
-        --muted: #a6a6a6;
-        --border: #2e2e2e;
-        --surface: #161616;
-        --nav-bg: rgba(0, 0, 0, 0.92);
-        --paper: #ffffff;
-        --danger: #ff9b9b;
-        --warn: #e8c07a;
-        --tok-comment: #8c8c8c;
-        --tok-command: #ffffff;
-        --tok-env: #d4d4d4;
-        --tok-math: #ededed;
-        --tok-regex: #b3b3b3;
-        --tok-punct: #6e6e6e;
-        --tok-verbatim: #c9c9c9;
-        color-scheme: dark;
-      }
+      /* Colours, light and dark, are in assets/folio.css. */
 
       /* Animations off: the page still changes, it just stops moving. Kept
          next to the system preference, which does the same thing. */
@@ -491,18 +216,6 @@
       }
       .theme-menu button[aria-checked="true"] {
         color: var(--rust);
-      }
-      .theme-swatch {
-        display: inline-flex;
-        flex: 0 0 auto;
-        width: 2.4rem;
-        height: 0.85rem;
-        border-radius: 0.25rem;
-        overflow: hidden;
-        border: 1px solid var(--border);
-      }
-      .theme-swatch i {
-        flex: 1;
       }
       .theme-switch {
         position: relative;
@@ -675,24 +388,6 @@
         aspect-ratio: 4/5;
         object-fit: cover;
         filter: sepia(10%) saturate(90%);
-      }
-      .avatar-badge {
-        position: absolute;
-        bottom: -1rem;
-        right: -1rem;
-        background: var(--rust);
-        color: var(--on-accent);
-        border-radius: 50%;
-        width: 72px;
-        height: 72px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.65rem;
-        text-align: center;
-        line-height: 1.3;
-        font-weight: 500;
       }
       .about-text p {
         color: var(--muted);
@@ -3967,8 +3662,9 @@
         html.print-deck .hatex-slide { transform: none !important; }
       }
     </style>
-    <!-- The default theme; every rule in it is scoped to data-theme="folio". -->
-    <link rel="stylesheet" href="assets/folio.css?v=8" />
+    <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
+         to outrank the base styles above. -->
+    <link rel="stylesheet" href="assets/folio.css?v=9" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4272,8 +3968,7 @@
       <div class="about-grid">
         <div class="avatar-wrap">
           <img src="assets/me_2.jpg" alt="Mejistus" />
-          <div class="avatar-badge">PhD <br />Student</div>
-          <p class="avatar-caption folio-only"><b>Figure 1.</b> The author, a Ph.D. student in Computer Science at ECUST.</p>
+          <p class="avatar-caption"><b>Figure 1.</b> The author, a Ph.D. student in Computer Science at ECUST.</p>
         </div>
         <div class="about-text">
           <p>
@@ -4535,7 +4230,6 @@
         });
       };
 
-      const isFolio = () => document.documentElement.dataset.theme === 'folio';
       const exitFullscreenOrClose = (panelId) => {
         const panel = document.getElementById(panelId);
         if (!panel) return;
@@ -4544,8 +4238,8 @@
           closeEditor();
           return;
         }
-        // Folio's reader has no half-height state to go back to.
-        if (panelId === 'blogPanel' && isFolio()) {
+        // The reader has no half-height state to go back to.
+        if (panelId === 'blogPanel') {
           closeAllPanels();
           return;
         }
@@ -5105,47 +4799,33 @@
 
       // ── Light and dark ──
       const THEME_KEY = 'theme';
-      // name → what the picker shows. `dark` decides the glyph, the
-      // colour-scheme-dependent rules and how author-chosen highlights are
-      // made readable; the swatch is page, text and accent.
-      const THEMES = [
-        { name: 'folio', label: 'Folio', dark: false, swatch: ['#ffffff', '#000000', '#fff2a6'] },
-        { name: 'light', label: 'Paper', dark: false, swatch: ['#fdfaf6', '#2d2d2d', '#c47c5a'] },
-        { name: 'dark', label: 'Ink', dark: true, swatch: ['#191817', '#ece7e0', '#d08a63'] },
-        { name: 'onedark', label: 'One Dark', dark: true, swatch: ['#282c34', '#abb2bf', '#61afef'] },
-        { name: 'nord', label: 'Nord', dark: true, swatch: ['#2e3440', '#e5e9f0', '#88c0d0'] },
-        { name: 'gruvbox', label: 'Gruvbox', dark: true, swatch: ['#282828', '#ebdbb2', '#fe8019'] },
-        { name: 'solarized', label: 'Solarized', dark: false, swatch: ['#fdf6e3', '#073642', '#cb4b16'] },
-        { name: 'vscode', label: 'VS Code', dark: true, swatch: ['#1e1e1e', '#d4d4d4', '#569cd6'] },
-        { name: 'github', label: 'GitHub', dark: false, swatch: ['#ffffff', '#1f2328', '#0969da'] },
-        { name: 'github-dark', label: 'GitHub Dark', dark: true, swatch: ['#0d1117', '#e6edf3', '#58a6ff'] },
-        { name: 'plain-white', label: 'Plain White', dark: false, swatch: ['#ffffff', '#000000', '#000000'] },
-        { name: 'plain-dark', label: 'Plain Dark', dark: true, swatch: ['#000000', '#ffffff', '#ffffff'] },
-      ];
-      const themeByName = (n) => THEMES.find(t => t.name === n);
+      // 'light' or 'dark' once picked; anything else, such as the name of a
+      // theme the site used to have, follows the system.
+      const THEMES = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
+      const PAGE_COLOUR = { light: '#ffffff', dark: '#141414' };
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-      function currentTheme() {
-        return themeByName(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'light';
+      function themeChoice() {
+        const v = storedTheme();
+        return v === 'light' || v === 'dark' ? v : 'system';
       }
-      function applyTheme(name) {
-        const theme = themeByName(name) || THEMES[0];
+      const wantsDark = () => themeChoice() === 'dark' || (themeChoice() === 'system' && systemDark.matches);
+      const isDark = () => document.documentElement.hasAttribute('data-dark');
+      function applyTheme(dark = wantsDark()) {
         const root = document.documentElement;
-        if (theme.name === 'light') delete root.dataset.theme;
-        else root.dataset.theme = theme.name;
-        if (theme.dark) root.dataset.dark = '';
-        else delete root.dataset.dark;
+        root.toggleAttribute('data-dark', dark);
         const btn = document.getElementById('themeToggle');
         if (btn) {
-          btn.textContent = theme.dark ? '☾' : '◐';
-          btn.title = `Colours: ${theme.label}`;
+          btn.textContent = dark ? '☾' : '◐';
+          btn.title = `Colours: ${THEMES.find(([n]) => n === themeChoice())[1]}`;
         }
         // The page colour, for the browser's own chrome and for the first
         // paint of the next load.
-        root.style.background = theme.swatch[0];
-        root.style.colorScheme = theme.dark ? 'dark' : 'light';
-        document.querySelectorAll('.blog-deck-host, .blog-paper').forEach(h => { h.dataset.theme = theme.dark ? 'dark' : 'light'; });
+        root.style.background = PAGE_COLOUR[dark ? 'dark' : 'light'];
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        document.querySelectorAll('.blog-deck-host, .blog-paper').forEach(h => { h.dataset.theme = dark ? 'dark' : 'light'; });
         const meta = document.getElementById('themeColorMeta');
-        if (meta) meta.setAttribute('content', theme.swatch[0]);
+        if (meta) meta.setAttribute('content', PAGE_COLOUR[dark ? 'dark' : 'light']);
         renderThemeMenu();
         // TikZ sheets change size with the theme, so scaled boxes re-measure.
         // (Guarded: this also runs before the editor's own state exists.)
@@ -5187,43 +4867,33 @@
         themeFallback = name;
         try { localStorage.setItem(THEME_KEY, name); } catch (_) {}
         try { sessionStorage.setItem(THEME_KEY, name); } catch (_) {}
-        applyTheme(name);
+        applyTheme();
         closeThemeMenu();
         if (fromMenu) document.getElementById('themeToggle').focus();
       }
       // Another tab of the site picking a theme applies here too.
       window.addEventListener('storage', (e) => {
-        if (e.key !== THEME_KEY || !e.newValue || e.newValue === currentTheme()) return;
-        if (themeByName(e.newValue)) applyTheme(e.newValue);
+        if (e.key === THEME_KEY) applyTheme();
       });
-      // Kept so a keyboard shortcut or an old link still flips light/dark.
-      function toggleTheme() {
-        const now = themeByName(currentTheme());
-        setTheme(now.dark ? 'folio' : 'dark');
-      }
+      // Following the system, the page changes when the system does.
+      systemDark.addEventListener('change', () => applyTheme());
 
       function renderThemeMenu() {
         const menu = document.getElementById('themeMenu');
         if (!menu) return;
-        const active = currentTheme();
-        const row = (t) => `
-          <button type="button" role="menuitemradio" aria-checked="${t.name === active}"
-                  onclick="setTheme('${t.name}')">
-            <span class="theme-swatch" aria-hidden="true">${t.swatch.map(c => `<i style="background:${c}"></i>`).join('')}</span>
-            ${t.label}${t.name === active ? '<span class="tick" aria-hidden="true">✓</span>' : ''}
+        const active = themeChoice();
+        const row = ([name, label]) => `
+          <button type="button" role="menuitemradio" aria-checked="${name === active}" onclick="setTheme('${name}')">
+            ${label}${name === active ? '<span class="tick" aria-hidden="true">✓</span>' : ''}
           </button>`;
-        const group = (label, list) =>
-          `<p class="theme-group">${label}</p>` + list.map(row).join('');
         const on = animationsOn();
-        // First, so it is reachable without scrolling a menu of twelve palettes.
         menu.innerHTML =
-          `<p class="theme-group">Motion</p>
+          `<p class="theme-group">Colours</p>${THEMES.map(row).join('')}
+           <p class="theme-group">Motion</p>
            <button type="button" role="menuitemcheckbox" aria-checked="${on}" onclick="toggleAnimations()">
              <span class="theme-switch${on ? ' on' : ''}" aria-hidden="true"></span>
              Animations${on ? '<span class="tick" aria-hidden="true">✓</span>' : ''}
-           </button>` +
-          group('Light', THEMES.filter(t => !t.dark)) +
-          group('Dark', THEMES.filter(t => t.dark));
+           </button>`;
       }
       function closeThemeMenu() {
         const menu = document.getElementById('themeMenu');
@@ -5236,7 +4906,7 @@
           if (hadFocus) btn.focus();
         }
       }
-      // Arrow keys move through the palettes, Escape hands focus back.
+      // Arrow keys move through the menu, Escape hands focus back.
       function themeMenuKeys(e) {
         const menu = document.getElementById('themeMenu');
         if (menu.hidden) return;
@@ -5285,9 +4955,9 @@
       });
       window.addEventListener('resize', closeThemeMenu);
 
-      applyTheme(currentTheme());
+      applyTheme();
 
-      // ── Section rules draw themselves once, when first reached (Folio) ──
+      // ── Section rules draw themselves once, when first reached ──
       if ('IntersectionObserver' in window) {
         const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
           if (!e.isIntersecting) return;
@@ -5508,7 +5178,7 @@
       function toggleToc(e) {
         e.stopPropagation();
         // Where the contents are a rail (assets/folio.css), the button folds it.
-        if (isFolio() && !editorActive && window.matchMedia('(min-width: 1100px)').matches) {
+        if (!editorActive && window.matchMedia('(min-width: 1100px)').matches) {
           const off = document.documentElement.toggleAttribute('data-toc-off');
           try { localStorage.setItem('toc', off ? 'off' : 'on'); } catch (_) {}
           HaTeX.layout(document.getElementById('blogPanelContent'));
@@ -5612,8 +5282,7 @@
         if (undoPrint || !shown || editorActive || !b) return;
         const root = document.documentElement;
         // Ink on paper: a dark theme would print pale text on white.
-        const theme = currentTheme();
-        if (themeByName(theme).dark) applyTheme('light');
+        if (isDark()) applyTheme(false);
         root.classList.add('print-post');
         // The date, and a link back to the post that still works in the PDF.
         const meta = document.getElementById('blogPrintMeta');
@@ -5637,7 +5306,7 @@
         undoPrint = () => {
           root.classList.remove('print-post', 'print-deck');
           if (pageStyle) pageStyle.remove();
-          if (currentTheme() !== theme) applyTheme(theme);
+          if (isDark() !== wantsDark()) applyTheme();
         };
       }
       function finishPrint() {
@@ -5645,6 +5314,9 @@
         undoPrint();
         undoPrint = null;
       }
+      // The rest of the site prints on white too.
+      window.addEventListener('beforeprint', () => { if (isDark()) applyTheme(false); });
+      window.addEventListener('afterprint', () => { if (isDark() !== wantsDark()) applyTheme(); });
       window.addEventListener('beforeprint', preparePrint);
       window.addEventListener('afterprint', finishPrint);
 
@@ -5707,7 +5379,7 @@
             host.className = 'blog-deck-host';
             box.replaceChildren(host);
           }
-          host.dataset.theme = document.documentElement.hasAttribute('data-dark') ? 'dark' : 'light';
+          host.dataset.theme = isDark() ? 'dark' : 'light';
           HaTeX.render(host, src,
             Object.assign({ tikzSvgBase: 'notes/tikz/', zoom: false, animate: false, deckBar: false, read: readImage }, options));
           applyStagedImages(host);
@@ -5739,7 +5411,7 @@
         box.dataset.paperToken = token;
         const draw = () => {
           if (box.dataset.paperToken !== token || !box.isConnected) return;
-          box.dataset.theme = document.documentElement.hasAttribute('data-dark') ? 'dark' : 'light';
+          box.dataset.theme = isDark() ? 'dark' : 'light';
           box.classList.add('hatex');
           HaTeX.enhance(box, Object.assign({}, PAPER_OPTIONS, options));
         };
@@ -6177,7 +5849,7 @@
           requestAnimationFrame(() => {
             document.getElementById("overlay").classList.add("open");
             panel.classList.add("open");
-            if (panel.id === 'blogPanel' && isFolio()) panel.classList.add('fullscreen');
+            if (panel.id === 'blogPanel') panel.classList.add('fullscreen');
             lockScroll();
           });
         });
