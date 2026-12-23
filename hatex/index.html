@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>HaTeX — LaTeX articles and slides, rendered in the browser</title>
 <meta name="description" content="HaTeX = HTML + LaTeX: it turns LaTeX articles and beamer slides into web pages in the browser. Numbered equations, tables, figures, TikZ, theorems, algorithms, citations, two-column layouts and slides. MIT licensed.">
 <script>
-  // The saved light / dark choice, applied before the page paints. No saved
-  // choice (or no storage) means following the system.
-  try { const t = localStorage.getItem('hatex-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.color = t; } catch (_) {}
+  // The light / dark choice of the whole site, applied before the page
+  // paints. No choice (or no storage) means following the system.
+  try {
+    const t = localStorage.getItem('theme'), html = document.documentElement;
+    if (t === 'light' || t === 'dark') { html.dataset.color = t; html.style.colorScheme = t; }
+  } catch (_) {}
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -618,9 +622,16 @@ A \verb|\columnbreak| sends what follows to the next column. On a narrow screen 
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   let styleChosen = false;
   // Two states: light and dark. Until the button is used, the page follows
-  // the system (no data-color); a click sets and remembers the other one.
+  // the system (no data-color); a click sets and remembers the other one, for
+  // the rest of the site too.
   const themeBtn = document.querySelector('.theme');
   const isDark = () => html.dataset.color ? html.dataset.color === 'dark' : systemDark.matches;
+  // 'light', 'dark', or anything else for the system's.
+  function setColor(choice) {
+    if (choice === 'light' || choice === 'dark') html.dataset.color = choice;
+    else delete html.dataset.color;
+    html.style.colorScheme = html.dataset.color || '';
+  }
   function showTheme() {
     const dark = isDark();
     themeBtn.dataset.mode = dark ? 'dark' : 'light';
@@ -630,13 +641,16 @@ A \verb|\columnbreak| sends what follows to the next column. On a narrow screen 
     if (!styleChosen) style.value = dark ? 'dark' : 'plain';
   }
   themeBtn.addEventListener('click', () => {
+    // Back to what the system has: follow it again.
     const next = isDark() ? 'light' : 'dark';
-    html.dataset.color = next;
-    try { localStorage.setItem('hatex-theme', next); } catch (_) {}
+    const choice = (next === 'dark') === systemDark.matches ? 'system' : next;
+    try { localStorage.setItem('theme', choice); } catch (_) {}
+    setColor(choice);
     showTheme();
     update();
   });
   systemDark.addEventListener('change', () => { showTheme(); update(); });
+  window.addEventListener('storage', (e) => { if (e.key === 'theme') { setColor(e.newValue); showTheme(); update(); } });
 
   src.value = initial;
   showTheme();
