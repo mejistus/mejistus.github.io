@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh" data-theme="folio">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gallery — Xu Chen</title>
-  <link rel="stylesheet" href="./gallery.css" />
+  <script>
+    // Follows the theme picked on the main site: Folio unless another was
+    // chosen, in which case the gallery keeps its original Paper look.
+    try {
+      const t = localStorage.getItem('theme') || sessionStorage.getItem('theme');
+      if (t && t !== 'folio') delete document.documentElement.dataset.theme;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="./gallery.css?v=2" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
 </head>
 <body>

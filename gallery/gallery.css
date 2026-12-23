@@ -277,3 +277,31 @@ footer {
   .gallery-col { gap: 0.5rem; }
   .lb-arrow { display: none; }
 }
+
+/* ── FOLIO (the main site's default theme; see assets/folio.css) ── */
+:root[data-theme="folio"] {
+  --sand: #f4f8fc;
+  --cream: #ffffff;
+  --sage: #000000;
+  --rust: #000000;
+  --ink: #000000;
+  --muted: #5d5d5d;
+  --border: #d9d9d9;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia,
+    "Times New Roman", "SimSun", serif;
+}
+[data-theme="folio"] :is(body, .nav-logo, .hero-title, .filter-btn) { font-family: var(--serif); }
+[data-theme="folio"] nav { background: #fff; backdrop-filter: none; }
+[data-theme="folio"] .nav-logo { font-size: 16px; font-weight: 700; }
+[data-theme="folio"] .hero { max-width: 1200px; padding: 7rem 0 1.4rem; margin: 0 auto 1.2rem; width: calc(100% - 2rem); border-bottom: 2px solid #000; text-align: left; }
+[data-theme="folio"] .hero-tag { font-size: 11.5px; font-weight: 700; letter-spacing: 0.2em; }
+[data-theme="folio"] .hero-title { font-size: clamp(32px, 5.2vw, 48px); font-weight: 700; }
+[data-theme="folio"] :is(.hero-title em, .hero-sub) { font-style: normal; }
+[data-theme="folio"] .gallery-section { width: calc(100% - 2rem); padding-inline: 0; }
+[data-theme="folio"] .filter-bar { justify-content: flex-start; }
+[data-theme="folio"] .filter-btn { padding: 1px 4px; border-radius: 0; font-size: 14px; }
+[data-theme="folio"] .filter-btn.active { background: #fff2a6; font-weight: 700; }
+[data-theme="folio"] :is(.card, .lb-img, .lb-video) { border-radius: 0; box-shadow: none; }
+[data-theme="folio"] .card:hover { transform: translateZ(0); box-shadow: 0 0 0 1px #000; }
+[data-theme="folio"] :is(.lb-close, .lb-arrow) { border: 1px solid #000; border-radius: 0; color: #000; }
+[data-theme="folio"] .lb-overlay { background: rgba(255, 255, 255, 0.94); backdrop-filter: none; }
