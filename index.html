@@ -4492,9 +4492,9 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=10.3.5"></script>
-    <script src="assets/latex-complete.js?v=10.3.5"></script>
-    <script src="assets/vim.js?v=10.3.5"></script>
+    <script src="hatex/core/dist/hatex.js?v=10.4.0"></script>
+    <script src="assets/latex-complete.js?v=10.4.0"></script>
+    <script src="assets/vim.js?v=10.4.0"></script>
     <script>
       let poems = [];
       let current = 0;
@@ -5547,7 +5547,16 @@
       const parsedHtmlCache = new Map();
       // Reading view: one column in the paper's Times face. The two-column,
       // fixed-page view is built separately by the paper reader below.
-      const PAPER_OPTIONS = { tikzSvgBase: 'notes/tikz/', deckBar: false, zoom: true };
+      // Images go into the page as base64; staged ones come from this browser.
+      async function readImage(path) {
+        const clean = path.replace(/^\.\//, '');
+        const entry = getStagedEntry(clean);
+        if (!entry || entry.deleted || entry.encoding !== 'base64') return fetchSite(path);
+        await hydrateStagedBlobs();
+        const data = stagedContent(entry, clean);
+        return data ? Uint8Array.from(atob(data.replace(/\s/g, '')), c => c.charCodeAt(0)) : fetch(path);
+      }
+      const PAPER_OPTIONS = { tikzSvgBase: 'notes/tikz/', deckBar: false, zoom: true, read: readImage };
       function renderPost(content) {
         return HaTeX.parse(content || '', { titleBlock: false });
       }
@@ -5595,7 +5604,7 @@
           }
           host.dataset.theme = document.documentElement.hasAttribute('data-dark') ? 'dark' : 'light';
           HaTeX.render(host, src,
-            Object.assign({ tikzSvgBase: 'notes/tikz/', zoom: false, animate: false, deckBar: false }, options));
+            Object.assign({ tikzSvgBase: 'notes/tikz/', zoom: false, animate: false, deckBar: false, read: readImage }, options));
           applyStagedImages(host);
         };
         if (hatexCssReady) { draw(); return; }
