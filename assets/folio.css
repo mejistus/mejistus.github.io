@@ -247,19 +247,9 @@
 /* About */
 [data-theme="folio"] .about-grid { grid-template-columns: 200px 1fr; gap: 32px; }
 [data-theme="folio"] .avatar-wrap img { display: block; filter: none; }
-[data-theme="folio"] .avatar-badge {
-  position: static;
-  display: block;
-  width: auto;
-  height: auto;
-  margin-top: 8px;
-  background: none;
-  color: var(--ink-2);
-  font-size: 13px;
-  text-align: left;
-}
-[data-theme="folio"] .avatar-badge br { display: none; }
-[data-theme="folio"] .avatar-badge::before { content: "Fig. 1  "; font-weight: 700; white-space: pre; }
+[data-theme="folio"] .avatar-badge { display: none; }
+/* Set like a figure caption in a paper; the other themes keep the badge. */
+[data-theme="folio"] .avatar-caption { display: block; margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
 [data-theme="folio"] .about-text p { margin-bottom: 16px; font-size: 17px; color: var(--ink); }
 [data-theme="folio"] .about-quote {
   margin: 20px 0;
