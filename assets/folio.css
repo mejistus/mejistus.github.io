@@ -265,13 +265,13 @@
 [data-theme="folio"] .skills::before { content: "Keywords: "; font-weight: 700; color: var(--ink); }
 [data-theme="folio"] .skill-tag { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
 [data-theme="folio"] .skill-tag:not(:last-child)::after { content: ","; }
-/* Beside the photo there is only room for the text. The keywords come out of
-   that column, below both, so they fit on one line. */
+/* The text runs round the photo, like a wrapped figure in a paper; the
+   keywords come below both, on one line. */
 @media (min-width: 621px) {
   [data-theme="folio"] .about-grid { display: flow-root; }
-  [data-theme="folio"] .avatar-wrap { float: left; width: 200px; }
-  [data-theme="folio"] .about-text { padding-left: 232px; }
-  [data-theme="folio"] .skills { clear: left; margin: 24px 0 0 -232px; font-size: 13px; }
+  [data-theme="folio"] .avatar-wrap { float: left; width: 200px; margin: 7px 28px 14px 0; }
+  [data-theme="folio"] .about-quote { display: flow-root; }
+  [data-theme="folio"] .skills { clear: left; margin-top: 24px; font-size: 13px; }
 }
 @media (max-width: 620px) {
   [data-theme="folio"] .about-grid { grid-template-columns: 1fr; }
