@@ -264,7 +264,15 @@
 [data-theme="folio"] .skills { display: block; margin-top: 18px; font-size: 14.5px; color: var(--ink-2); }
 [data-theme="folio"] .skills::before { content: "Keywords: "; font-weight: 700; color: var(--ink); }
 [data-theme="folio"] .skill-tag { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
-[data-theme="folio"] .skill-tag:not(:last-child)::after { content: " ·"; }
+[data-theme="folio"] .skill-tag:not(:last-child)::after { content: ","; }
+/* Beside the photo there is only room for the text. The keywords come out of
+   that column, below both, so they fit on one line. */
+@media (min-width: 621px) {
+  [data-theme="folio"] .about-grid { display: flow-root; }
+  [data-theme="folio"] .avatar-wrap { float: left; width: 200px; }
+  [data-theme="folio"] .about-text { padding-left: 232px; }
+  [data-theme="folio"] .skills { clear: left; margin: 24px 0 0 -232px; font-size: 13px; }
+}
 @media (max-width: 620px) {
   [data-theme="folio"] .about-grid { grid-template-columns: 1fr; }
   [data-theme="folio"] .avatar-wrap { max-width: 200px; }
