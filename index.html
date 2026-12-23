@@ -3968,7 +3968,7 @@
       }
     </style>
     <!-- The default theme; every rule in it is scoped to data-theme="folio". -->
-    <link rel="stylesheet" href="assets/folio.css?v=3" />
+    <link rel="stylesheet" href="assets/folio.css?v=4" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4086,6 +4086,7 @@
         </div>
       </div>
       <!-- Read mode -->
+      <div class="rail-resizer folio-only" id="tocResizer" role="separator" aria-orientation="vertical" aria-label="Width of the contents" tabindex="0" title="Drag to resize · double-click to reset"></div>
       <div class="panel-body" id="blogReadBody">
         <!-- Folio sets the title at the head of the text, where it scrolls away -->
         <header class="post-masthead folio-only" id="postMasthead"></header>
@@ -4229,6 +4230,7 @@
 
     <!-- NAV -->
     <div class="reading-progress folio-only" id="readingProgress" aria-hidden="true"><i></i></div>
+    <div class="rail-resizer folio-only" id="navResizer" role="separator" aria-orientation="vertical" aria-label="Width of the sidebar" tabindex="0" title="Drag to resize · double-click to reset"></div>
     <nav>
       <p class="rail-kicker folio-only">Personal Blog</p>
       <a href="#hero" class="nav-logo" id="navLogo" onclick="handleAuthClick(event)">Xu Chen</a>
@@ -5499,6 +5501,65 @@
         const panel = document.getElementById('blogToc');
         if (panel && !panel.hidden && !panel.contains(e.target)) panel.hidden = true;
       });
+
+      // ── Side rails: drag the edge to resize (remembered per browser) ──
+      // Only the Folio theme has rails, and only its CSS shows the handles.
+      function railResizer(id, prop, normal, min, max) {
+        const handle = document.getElementById(id), root = document.documentElement;
+        let width = normal;
+        const set = (px) => {
+          width = Math.round(Math.min(max, window.innerWidth * 0.4, Math.max(min, px)));
+          root.style.setProperty(prop, width + 'px');
+          handle.setAttribute('aria-valuenow', width);
+        };
+        // The text column has a new width: refit formulas and figures, once.
+        const done = () => {
+          try { localStorage.setItem(prop, width); } catch (_) {}
+          HaTeX.layout(document.getElementById('blogPanelContent'));
+          window.dispatchEvent(new Event('resize'));
+        };
+        handle.setAttribute('aria-valuemin', min);
+        handle.setAttribute('aria-valuemax', max);
+        handle.setAttribute('aria-valuenow', normal);
+        let saved = NaN;
+        try { saved = parseFloat(localStorage.getItem(prop)); } catch (_) {}
+        if (saved >= min && saved <= max) {
+          // As saved: the CSS holds it to 40% of a window that is smaller today.
+          width = saved;
+          root.style.setProperty(prop, saved + 'px');
+          handle.setAttribute('aria-valuenow', saved);
+        }
+        let grab = null;
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.button) return;
+          const r = handle.getBoundingClientRect();
+          grab = { off: e.clientX - r.left - 5, x: e.clientX, moved: false };
+          handle.setPointerCapture(e.pointerId);
+          handle.classList.add('dragging');
+        });
+        handle.addEventListener('pointermove', (e) => {
+          if (!grab || (!grab.moved && Math.abs(e.clientX - grab.x) < 2)) return;
+          grab.moved = true;
+          set(e.clientX - grab.off);
+        });
+        handle.addEventListener('lostpointercapture', () => {
+          const moved = grab && grab.moved;
+          grab = null;
+          handle.classList.remove('dragging');
+          if (moved) done();
+        });
+        handle.addEventListener('dblclick', () => { set(normal); done(); });
+        handle.addEventListener('keydown', (e) => {
+          const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          e.stopPropagation();   // the reader turns posts with the arrows
+          set(Math.min(width, window.innerWidth * 0.4) + step);
+          done();
+        });
+      }
+      railResizer('navResizer', '--rail-w', 300, 200, 480);
+      railResizer('tocResizer', '--toc-w', 232, 160, 480);
 
       // ── Save as PDF ──
       // The browser's own print-to-PDF: text stays text, and maths and TikZ

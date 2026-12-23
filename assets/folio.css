@@ -37,7 +37,7 @@
   --ink-2: #2b2b2b;
   --tint: #e8f1fb;
   --mark: #fff2a6;
-  --rail: 300px;
+  --rail: min(var(--rail-w, 300px), 40vw);
   --measure: 740px;
   --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia,
     "Times New Roman", "SimSun", serif;
@@ -71,6 +71,27 @@
 [data-theme="folio"] .reading-progress { display: block; position: fixed; inset: 0 0 auto; height: 2px; z-index: 310; pointer-events: none; }
 .reading-progress i { display: block; height: 100%; background: #000; transform: scaleX(0); transform-origin: 0 50%; }
 
+/* The edge of a side rail, dragged to resize it. index.html keeps the widths
+   in --rail-w and --toc-w. */
+[data-theme="folio"] .rail-resizer {
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+[data-theme="folio"] .rail-resizer::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+[data-theme="folio"] .rail-resizer:is(:hover, .dragging, :focus-visible)::after { opacity: 1; }
+:root[data-theme="folio"] .rail-resizer:focus-visible { outline: none; }
+
 /* ── Navigation: a bar on small screens, the contents rail on wide ones ── */
 [data-theme="folio"] nav { backdrop-filter: none; }
 [data-theme="folio"] .nav-logo { font-size: 16px; font-weight: 700; }
@@ -83,6 +104,7 @@
 
 @media screen and (min-width: 961px) {
   [data-theme="folio"] body { padding-left: var(--rail); }
+  [data-theme="folio"] #navResizer { display: block; position: fixed; left: calc(var(--rail) - 5px); z-index: 101; }
   [data-theme="folio"] nav {
     inset: 0 auto 0 0;
     width: var(--rail);
@@ -446,7 +468,7 @@
 [data-theme="folio"] .blog-toc-item.active { background: var(--mark); color: var(--ink); font-weight: 700; }
 [data-theme="folio"] .blog-toc-num { margin-right: 0.4em; color: var(--muted); font-weight: 400; }
 @media screen and (min-width: 1100px) {
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) { --toc: 232px; padding-left: var(--toc); }
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) { --toc: min(var(--toc-w, 232px), 40vw); padding-left: var(--toc); }
   :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogReadBody:not(.hidden)) #blogTocBtn { border-color: var(--border); background: var(--sand); }
   /* fixed to the sheet, not the window: the sheet is transformed */
   :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) .blog-toc {
@@ -460,6 +482,7 @@
     border-right: 1px solid var(--border);
     font-size: 12.5px;
   }
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) #tocResizer { display: block; position: absolute; left: calc(var(--toc) - 5px); z-index: 30; }
   [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc::before {
     content: "Contents";
     display: block;
