@@ -64,4 +64,3 @@ To change a post, edit it on the site, or unzip it, edit, and pack or zip it aga
 | `tools/items.mjs` | Makes items and the list |
 | `hatex/core`, `hatex/demo` | HaTeX and its demos (submodules) |
 | `poems/`, `projects/`, `awards/` | The other sections |
-| `notes/` | The posts as they were before items; no longer used |
