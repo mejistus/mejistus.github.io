@@ -5459,6 +5459,7 @@
       // Fills in b.paper and b.content, once.
       function openItem(b, init) {
         if (b.paper) return Promise.resolve(b.paper);
+        if (!b.file) return Promise.reject(new Error('not saved yet'));
         if (!b.opening) {
           b.opening = readItem(b, init).then(paper => {
             b.content = paper.source();
