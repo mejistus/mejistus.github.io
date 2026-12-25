@@ -1,0 +1,40 @@
+% ---
+% title: A Talk
+% date: 2026-01-01
+% tag: Slides
+% excerpt: One or two sentences for the list of posts.
+% ---
+\documentclass[aspectratio=169]{beamer}
+\title{A Talk}
+\subtitle{Where and when}
+\author{Your Name}
+\date{January 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{One idea per slide}
+  \begin{itemize}
+    \item Text, maths such as $e^{i\pi} + 1 = 0$, and \alert{emphasis}
+    \item \texttt{block}, \texttt{columns}, figures and TikZ work
+  \end{itemize}
+  \begin{block}{A block}
+    For the sentence to remember.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Two columns}
+  \begin{columns}
+    \begin{column}{0.42\textwidth}
+      What the figure shows, in one or two short points.
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{assets/example.svg}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

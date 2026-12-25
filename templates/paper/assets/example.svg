@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 0 640 260" font-family="Georgia, serif" font-size="15" fill="none">
+  <rect width="640" height="260" fill="#fbfaf6"/>
+  <path d="M60 210H600M60 210V30" stroke="#333" stroke-width="1.2"/>
+  <path d="M60 60C140 150 220 178 330 188S520 197 600 199" stroke="#1f5fad" stroke-width="2.4"/>
+  <path d="M60 60C120 120 180 140 280 146S480 150 600 151" stroke="#c0392b" stroke-width="2.4" stroke-dasharray="7 5"/>
+  <text x="330" y="244" text-anchor="middle" fill="#333">training steps</text>
+  <text x="40" y="120" text-anchor="middle" fill="#333" transform="rotate(-90 40 120)">loss</text>
+  <text x="592" y="188" text-anchor="end" fill="#1f5fad">ours</text>
+  <text x="592" y="142" text-anchor="end" fill="#c0392b">baseline</text>
+</svg>

@@ -1,0 +1,67 @@
+% ---
+% title: A clear title
+% date: 2026-01-01
+% tag: Notes
+% excerpt: One or two sentences for the list of posts.
+% ---
+% The lines above describe the post. Below is ordinary LaTeX: a blank line
+% starts a paragraph, and no \documentclass is needed.
+\newcommand{\E}{\mathbb{E}}
+
+\begin{abstract}
+What this post is about, in a few sentences. Leave the abstract out if you don't need one.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Write text with \textbf{bold}, \emph{emphasis} and \texttt{code}. Link to \href{https://arxiv.org}{a page}, add a footnote\footnote{Like this one.}, and cite a paper~\cite{ho2020}. Refer to things by their label: Section~\ref{sec:math}, Figure~\ref{fig:loss}, Table~\ref{tab:results}.
+
+\begin{itemize}
+  \item A list has items.
+  \item \texttt{enumerate} numbers them.
+\end{itemize}
+
+\section{Mathematics}\label{sec:math}
+Inline maths is $x_t \in \mathbb{R}^d$. An equation has a number and a label:
+\begin{equation}\label{eq:loss}
+  \mathcal{L} = \E_{t, x_0, \epsilon}\left[\left\| \epsilon - \epsilon_\theta(x_t, t) \right\|^2\right].
+\end{equation}
+Equation~\eqref{eq:loss} is the loss of a diffusion model.
+
+\begin{theorem}[A name]\label{thm:one}
+State what holds.
+\end{theorem}
+\begin{proof}
+Say why.
+\end{proof}
+
+\section{Figures and tables}
+Figures are in \texttt{assets/}. A figure loads when the reader gets to it.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{assets/example.svg}
+  \caption{The loss during training.}\label{fig:loss}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Results. Lower is better.}\label{tab:results}
+  \begin{tabular}{lcc}
+    \toprule
+    Method & FID & NFE \\
+    \midrule
+    Baseline & 4.21 & 50 \\
+    \textbf{Ours} & \textbf{2.97} & \textbf{10} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Code}
+\begin{lstlisting}[language=Python]
+def step(x, t):
+    return x - model(x, t)
+\end{lstlisting}
+
+\begin{thebibliography}{9}
+\bibitem{ho2020} J. Ho, A. Jain, and P. Abbeel. Denoising Diffusion Probabilistic Models. In \emph{NeurIPS}, 2020.
+\end{thebibliography}

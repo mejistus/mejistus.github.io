@@ -85,7 +85,8 @@
   .blog-search-bar input, .blog-filter-btn, .pager-btn, .auth-input,
   .editor-save-btn, .editor-cancel-btn, .section-editor-btn, .editor-ctx-menu,
   .section-editor-field input, .section-editor-field select,
-  .editor-menu button, .editor-fonts-size, .editor-compile-btn,
+  .editor-menu button, .editor-fonts-size, .editor-compile-btn, .editor-help-btn,
+  .editor-files, .editor-guide, .editor-guide button, .editor-template button, .editor-starter,
   .editor-mode-switch button, .editor-find button, .editor-mobile-tabs button,
   .btn, .panel-nav-btn, .theme-menu
 ) { font-family: var(--serif); }
@@ -628,6 +629,6 @@
 
 /* ── Dialogs and floating tools ── */
 [data-theme="folio"] :is(.auth-modal, .section-editor-card, .publish-bar) { border: 1px solid var(--ink); box-shadow: none; }
-[data-theme="folio"] :is(.editor-menu, .editor-fonts, .editor-outline, .editor-refs, .editor-problems, .editor-snippets-help, .editor-ctx-menu, .editor-ctx-submenu, .latex-complete) { border-color: var(--ink); box-shadow: none; }
+[data-theme="folio"] :is(.editor-menu, .editor-fonts, .editor-outline, .editor-refs, .editor-problems, .editor-files, .editor-snippets-help, .editor-ctx-menu, .editor-ctx-submenu, .latex-complete) { border-color: var(--ink); box-shadow: none; }
 [data-theme="folio"] :is(.editor-save-btn, .section-editor-btn.save) { background: var(--ink); }
 [data-theme="folio"] .publish-bar button.primary { color: var(--cream); }

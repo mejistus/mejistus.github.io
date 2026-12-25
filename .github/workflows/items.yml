@@ -1,0 +1,36 @@
+# When a zip in items/ is pushed (or uploaded on github.com), lay it out as an
+# item and bring items/index.json up to date. See README.md.
+name: items
+on:
+  push:
+    branches: [main]
+    paths: ['items/**.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: items
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/items.mjs index
+      - name: Commit what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add items
+          if git diff --cached --quiet; then echo 'The index is up to date.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update items/index.json'
+          git pull --rebase origin main
+          git push
+          # A push made by a workflow doesn't rebuild the site by itself.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

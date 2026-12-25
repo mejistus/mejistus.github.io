@@ -895,44 +895,6 @@
         color: var(--rust);
         border-color: var(--rust);
       }
-      .zoomable {
-        cursor: zoom-in;
-      }
-      .zoom-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 4000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
-        background: rgba(20, 18, 16, 0.86);
-        opacity: 0;
-        transition: opacity 0.2s;
-        cursor: zoom-out;
-      }
-      .zoom-overlay.open {
-        opacity: 1;
-      }
-      .zoom-overlay > * {
-        max-width: 96vw;
-        max-height: 92vh;
-        width: auto;
-        height: auto;
-        border-radius: 0.4rem;
-        background: var(--paper);
-        padding: 0.5rem;
-      }
-      /* Drawings carry a fixed pt size, so zooming scales them to the screen. */
-      .zoom-overlay > svg {
-        width: min(92vw, 1100px);
-        height: auto;
-      }
-      .zoom-overlay > img {
-        min-width: min(60vw, 700px);
-        object-fit: contain;
-      }
-
       /* Contents of the post being read */
       .panel-header-actions {
         position: relative;
@@ -1379,7 +1341,7 @@
       }
 
       /* ── Slide decks (HaTeX, with its stylesheet) ── */
-      .blog-deck-note {
+      .blog-note {
         color: var(--muted);
         font-size: 0.9rem;
       }
@@ -1462,7 +1424,7 @@
       }
       /* TikZJax's fonts claim a tiny ascent; an invisible stroke widens each
          label's paint area to the whole glyph, so no label loses its top half
-         (Safari; Chrome and Firefox also get ascent-override, loadTikzFonts). */
+         (Safari; Chrome and Firefox also get ascent-override). */
       .latex-tikz svg text { stroke: transparent; stroke-width: 1.4em; }
       /* Author-chosen backgrounds (\rowcolor, \cellcolor, \hl) are light, so
          their text turns dark to stay readable in the dark theme. */
@@ -1504,7 +1466,7 @@
         overflow-x: auto;
         margin: 1.5rem 0;
       }
-      /* \resizebox{\linewidth}: shrunk to the column width by fitLatexBoxes(). */
+      /* \resizebox{\linewidth}: shrunk to the column width by HaTeX. */
       .latex-fit {
         overflow-x: auto;
       }
@@ -2540,6 +2502,201 @@
         color: var(--muted);
         font-size: 0.78rem;
       }
+      .editor-source-actions {
+        display: flex;
+        gap: 0.4rem;
+        min-width: 0;
+      }
+      .editor-files-btn {
+        max-width: 16rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      /* The "?" stays round in every theme: it is what makes it a help button. */
+      .editor-help-btn {
+        flex-shrink: 0;
+        width: 1.55rem;
+        height: 1.55rem;
+        padding: 0;
+        border: 1px solid var(--muted);
+        border-radius: 50% !important;
+        background: var(--cream);
+        color: var(--ink);
+        font: 600 0.85rem/1 "Inter", sans-serif;
+        cursor: pointer;
+      }
+      .editor-help-btn:hover,
+      .editor-help-btn[aria-expanded="true"] {
+        border-color: var(--rust);
+        color: var(--rust);
+      }
+      .editor-files {
+        position: fixed;
+        z-index: 25;
+        width: min(22rem, calc(100vw - 1.6rem));
+        max-height: 70vh;
+        overflow-y: auto;
+        padding: 0.4rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        font-size: 0.8rem;
+      }
+      .editor-files p {
+        margin: 0.35rem 0.5rem 0.2rem;
+        color: var(--muted);
+        font-size: 0.72rem;
+      }
+      .editor-file {
+        display: flex;
+        align-items: center;
+      }
+      .editor-file:hover,
+      .editor-files-actions button:hover {
+        background: color-mix(in srgb, var(--rust) 12%, transparent);
+      }
+      .editor-files button {
+        padding: 0.3rem 0.5rem;
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .editor-file-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .editor-files .editor-file-name {
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 0.76rem;
+      }
+      .editor-file.active .editor-file-name { color: var(--rust); }
+      .editor-files .editor-file-remove { color: var(--muted); }
+      .editor-files-actions {
+        display: grid;
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid var(--border);
+      }
+      /* Lies over the preview, so the source stays in reach. */
+      .editor-guide {
+        position: absolute;
+        z-index: 22;
+        inset: 0 0 0 auto;
+        width: calc(100% - var(--editor-split, 50%));
+        overflow-y: auto;
+        padding: 0 1.4rem 2rem;
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        color: var(--ink);
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+      .editor-guide[hidden] { display: none; }
+      .editor-guide header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 -1.4rem;
+        padding: 0.6rem 1.4rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .editor-guide h3 { margin: 0; font-size: 1.05rem; }
+      .editor-guide h4 { margin: 1rem 0 0.3rem; font-size: 0.88rem; }
+      .editor-guide header button {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .editor-guide details { border-bottom: 1px solid var(--border); }
+      .editor-guide-templates { padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+      .editor-guide summary {
+        padding: 0.55rem 0;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .editor-guide details p { margin: 0 0 0.6rem; }
+      .editor-guide details > :last-child { margin-bottom: 1rem; }
+      .editor-guide a { color: var(--rust); }
+      .editor-guide :is(code, pre, kbd) {
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 0.78rem;
+      }
+      .editor-guide pre {
+        margin: 0 0 0.6rem;
+        padding: 0.6rem 0.8rem;
+        overflow-x: auto;
+        background: var(--sand);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      .editor-guide figure { margin: 0 0 0.7rem; }
+      .editor-guide figure pre { margin: 0; }
+      .editor-guide figcaption {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 0.2rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      .editor-guide td { padding: 0.15rem 1rem 0.15rem 0; vertical-align: top; }
+      .editor-guide footer { padding-top: 1rem; color: var(--muted); }
+      .editor-guide figcaption button,
+      .editor-template button {
+        flex-shrink: 0;
+        padding: 0.15rem 0.6rem;
+        border: 1px solid var(--border);
+        background: var(--cream);
+        color: var(--ink);
+        font: 500 0.75rem "Inter", sans-serif;
+        cursor: pointer;
+      }
+      .editor-guide figcaption button:hover,
+      .editor-template button:hover {
+        border-color: var(--rust);
+        color: var(--rust);
+      }
+      .editor-template {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0;
+      }
+      .editor-template > div { flex: 1; min-width: 0; }
+      .editor-template span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      .editor-starter {
+        max-width: 32rem;
+        margin: 12vh auto 0;
+        font-size: 0.9rem;
+      }
+      .editor-starter > p { color: var(--muted); }
+      .blog-note button {
+        border: none;
+        background: transparent;
+        color: var(--rust);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      #blogPdfBtn.busy { opacity: 0.4; cursor: progress; }
       .editor-outline {
         position: fixed;
         z-index: 20;
@@ -3495,6 +3652,9 @@
         .editor-find input {
           min-width: 6rem;
         }
+        .editor-guide { width: 100%; padding: 0 1rem 2rem; border-left: none; }
+        .editor-guide header { margin: 0 -1rem; padding: 0.6rem 1rem; }
+        .editor-files-btn { max-width: 9rem; }
         .editor-outline, .editor-refs, .editor-snippets-help, .editor-problems, .blog-toc {
           width: calc(100vw - 1.6rem);
           right: 0.4rem;
@@ -3664,7 +3824,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=9" />
+    <link rel="stylesheet" href="assets/folio.css?v=10" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -3801,7 +3961,12 @@
           <div class="editor-pane editor-pane-source">
             <div class="editor-pane-header">
               <!-- One menu instead of a row of buttons. -->
-              <button type="button" class="editor-compile-btn" id="editorMenuBtn" onclick="toggleMenu(event)">Menu ▾</button>
+              <div class="editor-source-actions">
+                <button type="button" class="editor-compile-btn" id="editorMenuBtn" onclick="toggleMenu(event)">Menu ▾</button>
+                <button type="button" class="editor-compile-btn editor-files-btn" id="editorFilesBtn" onclick="toggleFiles(event)" title="The files of this post">Files · main.tex ▾</button>
+              </div>
+              <button type="button" class="editor-help-btn" id="editorHelpBtn" onclick="toggleGuide()" title="Templates and how to write" aria-label="Templates and how to write" aria-expanded="false" aria-controls="editorGuide">?</button>
+              <div class="editor-files" id="editorFiles" hidden></div>
               <div class="editor-menu" id="editorMenu" hidden>
                 <button type="button" onclick="toggleOutline(event)">Outline<span class="editor-menu-hint">sections</span></button>
                 <button type="button" id="editorRefsItem" onclick="toggleRefs(event)">References<span class="editor-menu-hint">BibTeX · DOI · arXiv</span></button>
@@ -3862,6 +4027,8 @@
             </div>
             <div class="editor-preview blog-content" id="editorPreview"></div>
           </div>
+          <!-- Templates and the writing guide (assets/editor-guide.js), over the preview -->
+          <aside class="editor-guide" id="editorGuide" aria-label="How to write" hidden></aside>
         </div>
         <div class="editor-toolbar">
           <div style="display:flex;gap:0.8rem;align-items:center;">
@@ -3908,7 +4075,9 @@
             </div>
           </div>
         </div>
-        <input type="file" id="editorImageInput" accept="image/*" style="display:none;">
+        <input type="file" id="editorImageInput" accept="image/*,.pdf" multiple style="display:none;">
+        <input type="file" id="editorAddInput" multiple style="display:none;">
+        <input type="file" id="editorImportInput" accept=".zip,.tex,.gz,.tgz,.tar" style="display:none;">
       </div>
       <!-- Nav -->
       <div class="panel-nav" id="blogNavBar">
@@ -4196,7 +4365,7 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=11.1.0"></script>
+    <script src="hatex/core/dist/hatex.js?v=12.0.0"></script>
     <script src="assets/latex-complete.js?v=10.4.2"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
@@ -4547,23 +4716,14 @@
         const cached = searchTextCache.get(b.file);
         if (cached && cached.src === b.content) return cached.text;
         let t = b.content;
-        if (/\.tex$/i.test(b.file || '')) {
-          t = t.replace(/(^|[^\\])%[^\n]*/g, '$1');                       // comments
-          t = t.replace(/\\begin\{(verbatim\*?|lstlisting|minted)\}[\s\S]*?\\end\{\1\}/g, ' ');
-          t = t.replace(/\\(?:label|ref|eqref|cite\w*|usepackage|documentclass|usetikzlibrary|definecolor|newcommand|renewcommand|newtheorem|includegraphics|bibitem)\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/g, ' ');
-          t = t.replace(/\\begin\{(tikzpicture|tikzcd)\}[\s\S]*?\\end\{\1\}/g, ' ');
-          t = t.replace(/\\(?:begin|end)\s*\{[^}]*\}/g, ' ');            // environment names
-          t = t.replace(/\$[^$]*\$/g, ' ');                                // inline math
-          t = t.replace(/\\[a-zA-Z@]+\*?/g, ' ');                          // remaining commands
-          t = t.replace(/[{}~&\\]|\[[^\]]{0,20}\]/g, ' ');
-        } else {
-          t = t.replace(/^---[\s\S]*?\n---/, ' ');                        // front matter
-          t = t.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ');
-          t = t.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');                // links and images
-          t = t.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]*\$/g, ' ');
-          t = t.replace(/^[#>\-*+\s]+/gm, ' ').replace(/[*_~]/g, '');
-          t = t.replace(/\|/g, ' ').replace(/^[-: ]+$/gm, ' ');            // table pipes and rules
-        }
+        t = t.replace(/(^|[^\\])%[^\n]*/g, '$1');                       // comments
+        t = t.replace(/\\begin\{(verbatim\*?|lstlisting|minted)\}[\s\S]*?\\end\{\1\}/g, ' ');
+        t = t.replace(/\\(?:label|ref|eqref|cite\w*|usepackage|documentclass|usetikzlibrary|definecolor|newcommand|renewcommand|newtheorem|includegraphics|bibitem)\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/g, ' ');
+        t = t.replace(/\\begin\{(tikzpicture|tikzcd)\}[\s\S]*?\\end\{\1\}/g, ' ');
+        t = t.replace(/\\(?:begin|end)\s*\{[^}]*\}/g, ' ');            // environment names
+        t = t.replace(/\$[^$]*\$/g, ' ');                                // inline math
+        t = t.replace(/\\[a-zA-Z@]+\*?/g, ' ');                          // remaining commands
+        t = t.replace(/[{}~&\\]|\[[^\]]{0,20}\]/g, ' ');
         const text = t.replace(/\s+/g, ' ').trim();
         searchTextCache.set(b.file, { src: b.content, text });
         return text;
@@ -4829,7 +4989,7 @@
         renderThemeMenu();
         // TikZ sheets change size with the theme, so scaled boxes re-measure.
         // (Guarded: this also runs before the editor's own state exists.)
-        try { if (editorActive) fitLatexBoxes(document.getElementById('editorPreview')); } catch (_) {}
+        try { if (editorActive) refitPreview(); } catch (_) {}
       }
       // Private windows and blocked site data make localStorage throw on
       // write; the choice should still hold for this tab.
@@ -5034,7 +5194,7 @@
         });
       }
 
-      // ── Reading extras: copy buttons, zoomable figures, reading time ──
+      // ── Reading time ──
       // Chinese runs at roughly 350 characters a minute, English at 220 words.
       function readingTime(b) {
         const text = searchableText(b) || b.excerpt || '';
@@ -5054,59 +5214,6 @@
         }
         const stat = readingTime(b);
         if (stat && label) label.textContent += ` · ${stat.minutes} min read`;
-        // In paper mode HaTeX adds its own copy buttons and zoom handlers.
-        if (root.classList.contains('blog-paper')) return;
-
-        root.querySelectorAll('pre').forEach(pre => {
-          if (pre.querySelector('.code-copy')) return;
-          const btn = document.createElement('button');
-          btn.className = 'code-copy';
-          btn.type = 'button';
-          btn.textContent = 'copy';
-          btn.addEventListener('click', async () => {
-            const code = pre.querySelector('code') || pre;
-            try { await navigator.clipboard.writeText(code.textContent); btn.textContent = 'copied'; }
-            catch (_) { btn.textContent = 'press ⌘C'; }
-            setTimeout(() => { btn.textContent = 'copy'; }, 1400);
-          });
-          pre.appendChild(btn);
-        });
-
-        makeZoomable(root);
-      }
-
-      // TikZ pictures arrive after the post is rendered, so this also runs
-      // when one lands.
-      function makeZoomable(scope) {
-        if (!scope || !scope.querySelectorAll) return;
-        if (!scope.closest || !scope.closest('#blogPanelContent')) {
-          if (scope.id !== 'blogPanelContent') return;
-        }
-        scope.querySelectorAll('img, svg').forEach(el => {
-          if (el.dataset.zoom || el.closest('.hatex')) return;
-          el.dataset.zoom = '1';
-          el.classList.add('zoomable');
-          el.addEventListener('click', () => openZoom(el));
-        });
-      }
-
-      function openZoom(el) {
-        const overlay = document.createElement('div');
-        overlay.className = 'zoom-overlay';
-        const copy = el.cloneNode(true);
-        copy.classList.remove('zoomable');
-        copy.removeAttribute('style');
-        overlay.appendChild(copy);
-        document.body.appendChild(overlay);
-        requestAnimationFrame(() => overlay.classList.add('open'));
-        const close = () => {
-          overlay.classList.remove('open');
-          document.removeEventListener('keydown', onKey);
-          setTimeout(() => overlay.remove(), 200);
-        };
-        const onKey = (e) => { if (e.key === 'Escape') close(); };
-        overlay.addEventListener('click', close);
-        document.addEventListener('keydown', onKey);
       }
 
       // ── Contents of the post being read ──
@@ -5258,19 +5365,19 @@
       // slide's own size, like beamer's PDF.
       async function exportPdf() {
         const content = document.getElementById('blogPanelContent');
-        // Pictures below the fold are lazy and would print as blanks.
-        const imgs = [...content.querySelectorAll('img')];
-        imgs.forEach(img => { img.loading = 'eager'; });
-        const loaded = imgs.filter(img => !img.complete).map(img => new Promise(done => {
-          img.addEventListener('load', done, { once: true });
-          img.addEventListener('error', done, { once: true });
-        }));
+        // Figures below the fold have not been fetched yet and would print as blanks.
+        const label = document.getElementById('blogPdfBtn');
+        label.classList.add('busy');
+        const figures = Promise.all([...content.querySelectorAll('.hatex')].concat(content.matches('.hatex') ? [content] : [])
+          .map(root => HaTeX.embedImages(root)));
         // Prerendered TikZ pictures still on their way.
         const tikz = new Promise(done => {
           const check = () => content.querySelector('.latex-tikz[data-tikz-state="loading"]') ? setTimeout(check, 100) : done();
           check();
         });
-        await Promise.race([Promise.all([...loaded, tikz]), new Promise(done => setTimeout(done, 5000))]);
+        await Promise.race([Promise.all([figures, tikz]).catch(() => {}), new Promise(done => setTimeout(done, 20000))]);
+        await Promise.all([...content.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
+        label.classList.remove('busy');
         window.print();
       }
 
@@ -5318,24 +5425,47 @@
       window.addEventListener('beforeprint', () => { if (isDark()) applyTheme(false); });
       window.addEventListener('afterprint', () => { if (isDark() !== wantsDark()) applyTheme(); });
       window.addEventListener('beforeprint', preparePrint);
+      // ⌘P waits for the figures too.
+      document.addEventListener('keydown', (e) => {
+        if ((e.key !== 'p' && e.key !== 'P') || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || editorActive) return;
+        if (!document.getElementById('blogPanel').classList.contains('open')) return;
+        e.preventDefault();
+        exportPdf();
+      });
       window.addEventListener('afterprint', finishPrint);
 
-      // ── Parsed HTML cache ──
+      // ── Items ──
+      // Every post, paper and deck is one zip in items/: the text first, the
+      // figures after it (hatex/docs/items.html). items/index.json says how
+      // long the text part is (`head`), so one small request shows a post, and
+      // a figure is fetched when the reader gets near it. HaTeX does both.
+      const PAPER_OPTIONS = { embedImages: 'lazy', deckBar: false };
       const parsedHtmlCache = new Map();
-      // Reading view: one column in the paper's Times face. The two-column,
-      // fixed-page view is built separately by the paper reader below.
-      // Images go into the page as base64; staged ones come from this browser.
-      async function readImage(path) {
-        const clean = path.replace(/^\.\//, '');
-        const entry = getStagedEntry(clean);
-        if (!entry || entry.deleted || entry.encoding !== 'base64') return fetchSite(path);
-        await hydrateStagedBlobs();
-        const data = stagedContent(entry, clean);
-        return data ? Uint8Array.from(atob(data.replace(/\s/g, '')), c => c.charCodeAt(0)) : fetch(path);
+      const toBytes = (base64) => Uint8Array.from(atob(base64.replace(/\s/g, '')), c => c.charCodeAt(0));
+      const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+
+      // The post's file, opened: from this browser when it is staged.
+      async function readItem(b, init) {
+        const path = `items/${b.file}`;
+        const entry = getStagedEntry(path);
+        if (entry && !entry.deleted) {
+          await hydrateStagedBlobs();
+          const data = stagedContent(entry, path);
+          if (!data) throw new Error('its contents are missing from this browser');
+          return HaTeX.open(toBytes(data), PAPER_OPTIONS);
+        }
+        return HaTeX.open(`${encodePath(path)}?v=${b.v || ''}`, Object.assign({ head: b.head, fetch: init }, PAPER_OPTIONS));
       }
-      const PAPER_OPTIONS = { tikzSvgBase: 'notes/tikz/', deckBar: false, zoom: true, read: readImage };
-      function renderPost(content) {
-        return HaTeX.parse(content || '', { titleBlock: false });
+      // Fills in b.paper and b.content, once.
+      function openItem(b, init) {
+        if (b.paper) return Promise.resolve(b.paper);
+        if (!b.opening) {
+          b.opening = readItem(b, init).then(paper => {
+            b.content = paper.source();
+            return (b.paper = paper);
+          }).finally(() => { b.opening = null; });
+        }
+        return b.opening;
       }
 
       // ── Slide decks ──
@@ -5365,7 +5495,7 @@
       // gets a child element of its own, so its class and state never stay
       // on the box when the next post is an article. Synchronous once the
       // stylesheet is loaded, so the editor can keep its place.
-      function renderDeck(box, src, options) {
+      function renderDeck(box, paper, options, htmlOptions) {
         box.classList.remove('blog-content', 'blog-paper', 'hatex');
         box.classList.add('blog-deck');
         delete box.dataset.paperToken;
@@ -5380,15 +5510,14 @@
             box.replaceChildren(host);
           }
           host.dataset.theme = isDark() ? 'dark' : 'light';
-          HaTeX.render(host, src,
-            Object.assign({ tikzSvgBase: 'notes/tikz/', zoom: false, animate: false, deckBar: false, read: readImage }, options));
-          applyStagedImages(host);
+          host.innerHTML = paper.html(htmlOptions);
+          paper.enhance(host, Object.assign({ zoom: false, animate: false }, options));
         };
         if (hatexCssReady) { draw(); return; }
-        box.innerHTML = '<p class="blog-deck-note">Loading the slides…</p>';
+        box.innerHTML = '<p class="blog-note">Loading the slides…</p>';
         loadHatexCss().then(draw, () => {
           if (box.dataset.deckToken === token) {
-            box.innerHTML = '<p class="blog-deck-note">The slides could not be loaded. Reload the page to try again.</p>';
+            box.innerHTML = '<p class="blog-note">The slides could not be loaded. Reload the page to try again.</p>';
           }
         });
       }
@@ -5399,27 +5528,24 @@
         delete box.dataset.paperToken;
       }
 
-      // Renders an article as a CVPR paper: parse with the preamble, put the
-      // HTML in the box, then let HaTeX's runtime split the flow into columns
-      // and do its TikZ/box fitting. The stylesheet is shared with decks.
-      function paintPaper(box, html, options) {
+      // Renders an article: the HTML goes in the box, then HaTeX's runtime
+      // fits it, loads TikZ and fetches the figures as they come into view.
+      // The stylesheet is shared with decks.
+      function paintPaper(box, html, paper, options) {
         box.classList.remove('blog-content', 'blog-deck', 'hatex');
         box.classList.add('blog-paper');
         delete box.dataset.deckToken;
-        box.innerHTML = html;
         const token = String(Math.random());
         box.dataset.paperToken = token;
+        box.innerHTML = html;
         const draw = () => {
           if (box.dataset.paperToken !== token || !box.isConnected) return;
           box.dataset.theme = isDark() ? 'dark' : 'light';
           box.classList.add('hatex');
-          HaTeX.enhance(box, Object.assign({}, PAPER_OPTIONS, options));
+          paper.enhance(box, options);
         };
         if (hatexCssReady) draw();
         else loadHatexCss().then(draw, () => {});
-      }
-      function renderPaper(box, i, options) {
-        paintPaper(box, getParsedHtml(i), options);
       }
 
       // ── Fixed-page paper reader ──
@@ -5703,6 +5829,9 @@
         document.getElementById('paperSpread').replaceChildren();
         document.getElementById('paperViewCount').textContent = 'Setting the pages…';
         view.hidden = false;
+        const content = document.getElementById('blogPanelContent');
+        await HaTeX.embedImages(content);
+        if (!paperViewOpen || blogs[currentBlog] !== b) return;
         const token = paperBuildToken + 1;
         try {
           const pages = await buildPaperPages();
@@ -5751,7 +5880,7 @@
           parsedHtmlCache.set(i, html);
           return html;
         }
-        const html = renderPost(blogs[i].content);
+        const html = blogs[i].paper.html();
         parsedHtmlCache.set(i, html);
         while (parsedHtmlCache.size > PARSED_CACHE_MAX) {
           parsedHtmlCache.delete(parsedHtmlCache.keys().next().value);
@@ -5766,11 +5895,11 @@
       function warmParsedPosts() {
         if (!window.requestIdleCallback) return;
         const queue = blogs.map((b, i) => i)
-          .filter(i => blogs[i].content && !isDeck(blogs[i].content) && !parsedHtmlCache.has(i));
+          .filter(i => blogs[i].paper && !isDeck(blogs[i].content) && !parsedHtmlCache.has(i));
         const step = (deadline) => {
           while (queue.length && deadline.timeRemaining() > 12) {
             const i = queue.shift();
-            if (blogs[i] && blogs[i].content && !isDeck(blogs[i].content) && !parsedHtmlCache.has(i)) {
+            if (blogs[i] && blogs[i].paper && !isDeck(blogs[i].content) && !parsedHtmlCache.has(i)) {
               try { getParsedHtml(i); } catch (_) {}
             }
             if (parsedHtmlCache.size >= PARSED_CACHE_MAX) { queue.length = 0; break; }
@@ -5804,39 +5933,66 @@
           `Blog · ${i + 1} of ${blogs.length}`;
         document.getElementById("blogPanelTitle").innerHTML = renderInline(b.title);
         const content = document.getElementById("blogPanelContent");
+        document.getElementById("blogCounter").textContent =
+          `${i + 1} / ${blogs.length}`;
+        document.getElementById("blogBtnPrev").disabled = i === 0;
+        document.getElementById("blogBtnNext").disabled = i === blogs.length - 1;
+        const masthead = document.getElementById('postMasthead');
+        const paperBtn = document.getElementById('blogPaperBtn');
+        const heading = `<h1>${renderInline(b.title)}</h1>`;
+        if (!b.paper) {
+          // On its way, or not to be had.
+          leaveDeck(content);
+          masthead.innerHTML = `${heading}<p>${[formatDate(b.date), b.tag].filter(Boolean).map(escHtml).join(' · ')}</p>`;
+          content.innerHTML = b.failed
+            ? `<p class="blog-note">This post could not be loaded. <button type="button" onclick="showBlog(${i})">Try again</button></p>`
+            : '<p class="blog-note">Loading…</p>';
+          buildToc();
+          document.getElementById('blogPdfBtn').style.display = 'none';
+          paperBtn.style.display = 'none';
+          return;
+        }
         const deck = isDeck(b.content);
-        if (deck) renderDeck(content, b.content);
-        else renderPaper(content, i);
+        const html = deck ? '' : getParsedHtml(i);
+        if (deck) renderDeck(content, b.paper);
+        else paintPaper(content, html, b.paper);
         // Screen readers pick a voice from this; the page shell is English but
         // most posts are not.
         const text = (b.content || '').slice(0, 4000);
         const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
         content.lang = cjk > text.replace(/\s/g, '').length * 0.15 ? 'zh' : 'en';
-        if (!deck) {
-          applyStagedImages(content);
-          // HaTeX's runtime fits boxes and loads TikZ in paper mode.
-        }
-        const masthead = document.getElementById('postMasthead');
         const readTime = readingTime(b);
-        masthead.innerHTML = deck ? '' : `<h1>${renderInline(b.title)}</h1><p>${
+        // A paper that has \maketitle shows its own title and authors.
+        const ownTitle = html.includes('hatex-titleblock');
+        masthead.innerHTML = deck ? '' : `${ownTitle ? '' : heading}<p>${
           [formatDate(b.date), b.tag, readTime && `${readTime.minutes} min read`].filter(Boolean).map(escHtml).join(' · ')}</p>`;
         buildToc();
         enhanceReading(content, b);
         document.getElementById('blogPdfBtn').style.display = 'flex';
-        const paperBtn = document.getElementById('blogPaperBtn');
-        if (paperBtn) paperBtn.style.display = deck ? 'none' : 'flex';
-        document.getElementById("blogCounter").textContent =
-          `${i + 1} / ${blogs.length}`;
-        document.getElementById("blogBtnPrev").disabled = i === 0;
-        document.getElementById("blogBtnNext").disabled = i === blogs.length - 1;
+        paperBtn.style.display = deck ? 'none' : 'flex';
         document.querySelector(".blog-panel .panel-body").scrollTop = 0;
       };
+
+      // Shows a post now if its text is here, and otherwise when it arrives.
+      async function showBlog(i) {
+        currentBlog = i;
+        const b = blogs[i];
+        b.failed = null;
+        if (!b.paper || !hatexCssReady) {
+          if (!b.paper) renderBlog(i);
+          try { await Promise.all([openItem(b), loadHatexCss().catch(() => {})]); }
+          catch (error) { console.error(`${b.file}:`, error); b.failed = error; }
+          if (blogs[currentBlog] !== b || editorActive) return;
+          i = currentBlog;
+        }
+        renderBlog(i);
+      }
 
       function navigateBlog(dir) {
         const next = currentBlog + dir;
         if (next < 0 || next >= blogs.length) return;
-        currentBlog = next;
-        renderBlog(currentBlog);
+        setPostHash(blogs[next].file);
+        showBlog(next);
       }
 
       // ── Panel animation system ──
@@ -5886,20 +6042,17 @@
 
       async function prefetchBlog(i) {
         const b = blogs[i];
-        if (!b.content) b.content = await loadBlogContent(b.file);
-        if (b.content && !parsedHtmlCache.has(i)) getParsedHtml(i);
+        try { await Promise.all([openItem(b), loadHatexCss()]); } catch (_) { return; }
+        if (blogs[i] === b && !isDeck(b.content)) getParsedHtml(i);
       }
 
       async function openBlogPanel(i, sec) {
-        currentBlog = i;
         const b = blogs[i];
-        if (!b.content) {
-          b.content = await loadBlogContent(b.file);
-        }
-        renderBlog(i);
+        const shown = showBlog(i);
         panelOpen(document.getElementById("blogPanel"));
         setPostHash(b.file, sec);
-        if (sec) scrollToSection(sec);
+        await shown;
+        if (sec && blogs[currentBlog] === b) scrollToSection(sec);
       }
 
       // ── Links to a post, and to a section inside it ──
@@ -5914,12 +6067,13 @@
       }
       // Posts that were renamed; a link someone saved still finds them.
       const MOVED_POSTS = {
-        'ML/Untitled.tex': 'ML/Expectation-Maximization-Algorithm.tex',
+        'ML/Untitled.zip': 'ML/Expectation-Maximization-Algorithm.zip',
       };
       function parsePostHash() {
         const m = /^#post=([^&]*)(?:&sec=(.*))?$/.exec(location.hash);
         if (!m) return null;
-        const file = decodeURIComponent(m[1]);
+        // Links from before posts were zips end in .tex.
+        const file = decodeURIComponent(m[1]).replace(/\.tex$/, '.zip');
         return { file: MOVED_POSTS[file] || file, sec: m[2] ? decodeURIComponent(m[2]) : '' };
       }
       // A section is named by its \label when it has one, else by its position.
@@ -6041,7 +6195,7 @@
           tx.onerror = () => reject(tx.error);
         }));
       }
-      // Load staged bytes once, so applyStagedImages() and friends stay sync.
+      // Load staged bytes once, so that reading them stays sync.
       function hydrateStagedBlobs() {
         if (idbReady) return idbReady;
         idbReady = (!window.indexedDB ? Promise.resolve() : idbOpen().then(db => new Promise((resolve, reject) => {
@@ -6128,23 +6282,6 @@
           new Response(stagedContent(entry, clean), { status: 200 }));
       }
 
-      // Staged images are not on the server yet — show them from base64.
-      const IMAGE_MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
-      function applyStagedImages(root) {
-        const files = loadStaged().files;
-        hydrateStagedBlobs().then(() => {
-          root.querySelectorAll('img').forEach(img => {
-            const src = img.getAttribute('src');
-            const entry = files[src];
-            if (!entry || entry.encoding !== 'base64') return;
-            const data = stagedContent(entry, src);
-            if (!data) return;
-            const ext = src.split('.').pop().toLowerCase();
-            img.src = `data:${IMAGE_MIME[ext] || 'image/png'};base64,${data}`;
-          });
-        });
-      }
-
       // In-post links (\ref, \eqref, \cite, footnotes) scroll inside the panel
       // instead of touching the page URL, then flash their target.
       document.addEventListener('click', (e) => {
@@ -6165,191 +6302,30 @@
         target.classList.add('latex-flash');
       });
 
-      // LaTeX \resizebox{\linewidth}{!}{...}: scale the content down to the
-      // available width (not below 55%, after which it scrolls instead).
-      function fitLatexBoxes(root) {
-        requestAnimationFrame(() => {
-          root.querySelectorAll('.latex-fit').forEach(box => {
-            if (box.closest('.hatex')) return; // HaTeX fits its own
-            const inner = box.firstElementChild;
-            if (!inner) return;
-            inner.style.zoom = '';
-            const avail = box.clientWidth, need = inner.scrollWidth;
-            if (avail > 0 && need > avail) inner.style.zoom = Math.max(0.55, avail / need).toFixed(3);
-          });
-        });
-      }
-      // TikZ: a post's pictures are pre-rendered to notes/tikz/<hash>.svg when
-      // the author saves, so readers just load an SVG. Without one, TikZJax
-      // (real TeX in WebAssembly, ~6 MB on first use) compiles it live.
-      const TIKZJAX_BASE = 'https://cdn.jsdelivr.net/npm/@drgrice1/tikzjax@1.0.0-beta24/dist/';
-      const tikzMissing = new Set(); // hashes with no pre-rendered SVG on the server
-      let tikzFontsLoaded = false, tikzJaxLoaded = false;
-
-      // The same faces HaTeX declares: TikZJax's fonts.css with ascent-override
-      // and descent-override, since the fonts claim an ascent of 0.1em and
-      // macOS browsers then leave the top of a label unpainted.
-      function loadTikzFonts() {
-        if (tikzFontsLoaded) return;
-        tikzFontsLoaded = true;
-        const from = new URL(TIKZJAX_BASE + 'fonts.css');
-        fetch(from).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(text => {
-          const style = document.createElement('style');
-          style.textContent = text
-            .replace(/url\((['"]?)([^'")]+)\1\)/g, (m, q, u) => `url("${new URL(u, from).href}")`)
-            .replace(/@font-face\s*\{/g, '@font-face { ascent-override: 75%; descent-override: 25%; line-gap-override: 0%;');
-          document.head.appendChild(style);
-        }).catch(() => {
-          const css = document.createElement('link');
-          css.rel = 'stylesheet';
-          css.href = from.href;
-          document.head.appendChild(css);
-        });
-      }
-      function loadTikzJaxScript() {
-        loadTikzFonts();
-        if (tikzJaxLoaded) return;
-        tikzJaxLoaded = true;
-        const js = document.createElement('script');
-        js.src = TIKZJAX_BASE + 'tikzjax.js';
-        document.head.appendChild(js);
+      // The preview changed width: HaTeX fits its boxes and slides again.
+      function refitPreview() {
+        const pv = document.getElementById('editorPreview');
+        requestAnimationFrame(() => pv.querySelectorAll('.blog-deck-host').length
+          ? pv.querySelectorAll('.blog-deck-host').forEach(host => HaTeX.layout(host))
+          : pv.classList.contains('hatex') && HaTeX.layout(pv));
       }
 
-      // TeX sizes are in pt; show pictures 1.2× so their 10pt labels match the body text.
-      function scaleTikzSvg(svg) {
-        const w = parseFloat(svg && svg.getAttribute('width'));
-        if (!w) return;
-        svg.style.width = (w * 4 / 3 * 1.2).toFixed(1) + 'px';
-        svg.style.height = 'auto';
-      }
-
-      async function prerenderedTikz(hash) {
-        const path = `notes/tikz/${hash}.svg`;
-        if (!getStagedEntry(path) && tikzMissing.has(hash)) return null;
-        try {
-          const resp = await fetchSite(path);
-          const text = resp.ok ? await resp.text() : '';
-          if (text.trim().startsWith('<svg')) return text;
-        } catch (_) {}
-        tikzMissing.add(hash);
-        return null;
-      }
-
-      function loadTikzJax(root) {
-        root.querySelectorAll('.latex-tikz[data-tikz-hash]:not([data-tikz-state])').forEach(async (box) => {
-          box.dataset.tikzState = 'loading';
-          const pending = box.querySelector('script[type="text/x-tikz"]');
-          const svg = await prerenderedTikz(box.dataset.tikzHash);
-          if (!box.isConnected) return;
-          if (svg) {
-            loadTikzFonts();
-            box.innerHTML = svg;
-            scaleTikzSvg(box.querySelector('svg'));
-            box.dataset.tikzState = 'static';
-            makeZoomable(box);
-            return;
-          }
-          // A fresh <script type="text/tikz"> is what TikZJax's observer picks up.
-          box.appendChild(Object.assign(document.createElement('div'), { className: 'latex-tikz-status' }));
-          const live = document.createElement('script');
-          live.type = 'text/tikz';
-          [...pending.attributes].forEach(a => { if (a.name !== 'type') live.setAttribute(a.name, a.value); });
-          // In the editor, let TeX talk so compile errors can be reported.
-          if (root.id === 'editorPreview') { live.setAttribute('data-show-console', 'true'); watchTikzConsole(); }
-          live.textContent = pending.textContent;
-          pending.replaceWith(live);
-          box.dataset.tikzState = 'live';
-          loadTikzJaxScript();
-          updateTikzProgress();
-        });
-      }
-      // ── TikZ compile errors ──
-      // TeX prints its log to the console (data-show-console); pictures compile
-      // one at a time, so a "!" line belongs to the picture still waiting.
-      let tikzConsoleWatched = false;
-      const tikzErrors = new Map(); // hash → message
-      function watchTikzConsole() {
-        if (tikzConsoleWatched) return;
-        tikzConsoleWatched = true;
-        ['log', 'error', 'warn'].forEach(kind => {
-          const orig = console[kind].bind(console);
-          console[kind] = (...args) => {
-            try { noteTikzLog(args.map(a => (a && a.stack) || String(a)).join(' ')); } catch (_) {}
-            orig(...args);
-          };
-        });
-      }
-      function noteTikzLog(line) {
-        const failed = /^!\s?(.+)/m.exec(line);
-        const crashed = line.includes('Could not find file input.dvi');
-        if (!failed && !crashed) return;
-        const box = document.querySelector('#editorPreview .latex-tikz[data-tikz-state="live"]');
-        if (!box) return;
-        const message = failed ? failed[1].trim() : 'TeX could not produce the picture';
-        if (box.dataset.tikzError) return;
-        // TeX stops at the first "!" error, so the picture will not appear.
-        box.dataset.tikzError = message;
-        box.dataset.tikzState = 'failed';
-        tikzErrors.set(box.dataset.tikzHash, message);
-        box.innerHTML = `<div class="latex-tikz-error">TikZ: ${escHtml(message)}</div>`;
-        runLint();
-      }
-
-      // TikZJax compiles one picture at a time and only on a reader's first
-      // visit, so say how far along it is instead of showing bare spinners.
-      function updateTikzProgress() {
-        const own = (b) => !b.closest('.hatex'); // HaTeX counts its own
-        const boxes = [...document.querySelectorAll('.latex-tikz[data-tikz-state="live"]')].filter(own);
-        const done = [...document.querySelectorAll('.latex-tikz[data-tikz-state="compiled"]')].filter(own).length;
-        const total = boxes.length + done;
-        boxes.forEach((box, i) => {
-          const label = box.querySelector('.latex-tikz-status');
-          if (!label) return;
-          label.textContent = total > 1
-            ? `Compiling with TeX… ${done + 1} of ${total}${i ? ' (queued)' : ''}`
-            : 'Compiling with TeX… (first time only)';
-        });
-      }
-
-      document.addEventListener('tikzjax-load-finished', (e) => {
-        const box = e.target.closest && e.target.closest('.latex-tikz');
-        if (!box || box.closest('.hatex')) return;
-        box.dataset.tikzState = 'compiled';
-        delete box.dataset.tikzError;
-        tikzErrors.delete(box.dataset.tikzHash);
-        const label = box.querySelector('.latex-tikz-status');
-        if (label) label.remove();
-        scaleTikzSvg(e.target);
-        makeZoomable(box);
-        updateTikzProgress();
-      });
-
-      // Stage SVGs of pictures compiled in the editor preview alongside the post.
-      async function stageCompiledTikz() {
-        let staged = 0, pending = 0;
-        // HaTeX draws its pictures adjusted for the screen; it keeps TeX's own files.
-        const deckFiles = new Map();
-        document.querySelectorAll('#editorPreview .hatex').forEach(root =>
-          HaTeX.tikzSvgs(root).forEach(f => deckFiles.set(f.hash, f.svg)));
-        for (const box of document.querySelectorAll('#editorPreview .latex-tikz[data-tikz-hash]')) {
-          const state = box.dataset.tikzState;
-          if (state === 'static') continue;
-          const svg = box.querySelector('svg');
-          if (state !== 'compiled' || !svg) { pending++; continue; }
-          const file = box.closest('.hatex') ? deckFiles.get(box.dataset.tikzHash) : svg.outerHTML + '\n';
-          if (!file) { pending++; continue; }
-          const path = `notes/tikz/${box.dataset.tikzHash}.svg`;
-          if (getStagedEntry(path) || await getFileSha(path)) continue;
-          stageFile(path, file, `Add TikZ figure ${box.dataset.tikzHash}`);
-          tikzMissing.delete(box.dataset.tikzHash);
-          staged++;
+      // TikZ pictures compiled in the preview go into the item as
+      // tikz/<hash>.svg, so readers get a picture instead of a compiler.
+      // Pictures that the post no longer has are taken out.
+      async function storeCompiledTikz(paper) {
+        document.querySelectorAll('#editorPreview .hatex, #editorPreview.hatex').forEach(root =>
+          HaTeX.tikzSvgs(root).forEach(({ hash, svg }) => paper.write(`tikz/${hash}.svg`, svg)));
+        const used = new Set([...paper.html().matchAll(/data-tikz-hash="(\w+)"/g)].map(m => m[1]));
+        const there = new Set();
+        for (const name of await paper.files()) {
+          const m = /^tikz\/(\w+)\.svg$/.exec(name);
+          if (!m) continue;
+          if (used.has(m[1])) there.add(m[1]);
+          else paper.remove(name);
         }
-        return { staged, pending };
+        return [...used].filter(hash => !there.has(hash)).length; // still compiling, or failed
       }
-
-      window.addEventListener('resize', () => {
-        document.querySelectorAll('#blogPanelContent, #editorPreview').forEach(fitLatexBoxes);
-      });
 
       function updatePublishBar() {
         const bar = document.getElementById('publishBar');
@@ -6359,7 +6335,7 @@
         info.className = 'publish-bar-info';
         const bytes = Object.values(loadStaged().files).reduce((a, f) => a + (f.bytes || 0), 0);
         info.textContent = `${n} unpublished file${n === 1 ? '' : 's'}` +
-          (bytes > 250000 ? ` · ${(bytes / 1048576).toFixed(1)} MB of images` : '');
+          (bytes > 250000 ? ` · ${(bytes / 1048576).toFixed(1)} MB` : '');
       }
 
       function discardStaged() {
@@ -6410,21 +6386,6 @@
         );
       }
 
-      // Pre-rendered TikZ SVGs whose picture no longer exists (edited, deleted,
-      // or rendered by an older version) are removed with the next publish.
-      function orphanTikzFiles(remoteTree) {
-        if (!blogs.length || !blogs.every(b => b.content)) return []; // can't tell yet
-        const used = new Set();
-        blogs.forEach(b => {
-          if (!/\.tex$/i.test(b.file || '')) return;
-          const html = HaTeX.parse(b.content);
-          (html.match(/data-tikz-hash="(\w+)"/g) || []).forEach(t => used.add(t.slice(16, -1)));
-        });
-        const staged = loadStaged().files;
-        return [...remoteTree.keys()].filter(p =>
-          /^notes\/tikz\/[0-9a-f]+\.svg$/.test(p) && !used.has(p.slice(11, -4)) && !staged[p]);
-      }
-
       // Push every staged file as one commit via the Git Data API.
       async function publishStaged(_retry = 0) {
         if (!ghToken) { openAuthModal(); return; }
@@ -6450,9 +6411,7 @@
             setTimeout(updatePublishBar, 2500);
             return;
           }
-          const orphans = remoteTree ? orphanTikzFiles(remoteTree) : [];
-
-          const tree = orphans.map(path => ({ path, mode: '100644', type: 'blob', sha: null }));
+          const tree = [];
           for (const path of paths) {
             const f = data.files[path];
             if (f.deleted) {
@@ -6476,10 +6435,9 @@
           });
 
           const msgs = [...new Set(data.messages)];
-          if (orphans.length) msgs.push(`Remove ${orphans.length} unused TikZ image${orphans.length === 1 ? '' : 's'}`);
           const message = msgs.length === 1
             ? msgs[0]
-            : `Site edits (${paths.length + orphans.length} files)\n\n` + msgs.map(m => `- ${m}`).join('\n');
+            : `Site edits (${paths.length} files)\n\n` + msgs.map(m => `- ${m}`).join('\n');
           const commit = await ghApi('/git/commits', {
             method: 'POST',
             body: JSON.stringify({ message, tree: newTree.sha, parents: [parentSha] }),
@@ -6518,8 +6476,7 @@
           saveStaged(now);
           if (!Object.keys(now.files).length) {
             const bar = document.getElementById('publishBar');
-            info.textContent = 'Published ✓ — the site updates in a minute or two' +
-              (orphans.length ? ` (${orphans.length} unused image${orphans.length === 1 ? '' : 's'} removed)` : '');
+            info.textContent = 'Published ✓ — the site updates in a minute or two';
             bar.classList.add('visible');
             setTimeout(updatePublishBar, 3500);
           }
@@ -6543,67 +6500,25 @@
           renderCards();
         });
 
-      // Fetch blog list from notes/list.json
-      let blogListData = [];
-      
-      // Cache for blog content (lazy load)
-      const blogContentCache = new Map();
-      
-      // Load blog content on demand
-      async function loadBlogContent(file, init) {
-        if (blogContentCache.has(file)) {
-          return blogContentCache.get(file);
-        }
-        try {
-          const resp = await fetchSite(`notes/${file}`, init);
-          if (!resp.ok) throw new Error("Failed to load");
-          let content = await resp.text();
-          // Convert relative image paths
-          const dir = file.substring(0, file.lastIndexOf('/'));
-          if (dir) {
-            content = content.replace(/!\[([^\]]*)\]\(\.\.\/\.\.\/assets\//g, '![$1](notes/assets/');
-            content = content.replace(/!\[([^\]]*)\]\(\.\.\/assets\//g, '![$1](notes/assets/');
-            content = content.replace(/!\[([^\]]*)\]\(\.\/assets\//g, '![$1](notes/assets/');
-          }
-          blogContentCache.set(file, content);
-          return content;
-        } catch (err) {
-          console.error("Failed to load blog:", file, err);
-          return "";
-        }
-      }
-
-      // Fetch blog list and content (lazy load full content)
+      // The list of posts. Their text comes later, or when one is opened.
+      const blogOf = (entry) => ({
+        file: entry.file, title: entry.title, date: entry.date, tag: entry.tag, excerpt: entry.excerpt || '',
+        head: entry.head, v: entry.v, paper: null, content: null,
+      });
       async function loadBlogs() {
         try {
-          // Fetch list from JSON file
-          const listResp = await fetchSite("./notes/list.json");
-          if (!listResp.ok) throw new Error("Failed to load list.json");
-          const list = await listResp.json();
-          blogListData = list;
-
-          
-          // Use excerpt from list.json (no need to fetch content for excerpts)
-          blogs = list.map(item => ({
-            file: item.file,
-            title: item.title,
-            date: item.date,
-            tag: item.tag,
-            content: null,  // Lazy load
-            excerpt: item.excerpt || ""  // From list.json
-          }));
-
-          buildBlogFilters();
-          renderBlogCards();
-          applyHashRoute();
-
-          // Preload all content in background for search
-          prefetchPostContents();
+          const resp = await fetchSite('items/index.json', { cache: 'no-cache' });
+          if (!resp.ok) throw new Error(`items/index.json: HTTP ${resp.status}`);
+          blogs = (await resp.json()).map(blogOf);
         } catch (err) {
-          console.error("Blog load error:", err);
+          console.error('Blog load error:', err);
           blogs = [];
-          renderBlogCards();
         }
+        buildBlogFilters();
+        renderBlogCards();
+        if (!blogs.length) return;
+        applyHashRoute();
+        prefetchPostContents(); // for search
       }
 
       // Posts are fetched for search, not for the first screen: wait until the
@@ -6614,11 +6529,11 @@
         if (prefetchStarted) return;
         prefetchStarted = true;
         const run = async () => {
-          const queue = blogs.filter(b => !b.content);
+          const queue = blogs.filter(b => !b.paper);
           await Promise.all(Array.from({ length: 4 }, async () => {
             while (queue.length) {
               const b = queue.shift();
-              if (!b.content) b.content = await loadBlogContent(b.file, { priority: 'low' });
+              await openItem(b, { priority: 'low' }).catch(() => {}); // opening it tries again
             }
           }));
           warmParsedPosts();
@@ -6801,25 +6716,90 @@
         }
       }
 
-      function openEditor() {
+      // ── The item being edited ──
+      // The editor works on its own copy, so Cancel only has to drop it.
+      let editorPaper = null;
+      let editorFile = 'main.tex'; // the text file in the source pane
+      let editorBase = new Map();  // the text files as they were opened
+      let editorWhole = false;     // came from a template or an import, so a draft keeps every file
+      const editorText = () => document.getElementById('editorTextarea');
+      // What is typed goes into the item before anything reads the item.
+      function flushEditor() {
+        if (editorPaper) editorPaper.write(editorFile, editorText().value);
+      }
+      // main.tex as it is now, whichever file is open.
+      const mainText = () => (!editorPaper || editorFile === editorPaper.main ? editorText().value : editorPaper.text());
+
+      async function textFiles(paper) {
+        return new Map((await paper.files()).map(name => [name, paper.text(name)]).filter(([, text]) => text !== null));
+      }
+      function showSource(text) {
+        const ta = editorText();
+        ta.value = text;
+        ta.setSelectionRange(0, 0);
+        document.getElementById('editorFilesBtn').textContent = `Files · ${editorFile} ▾`;
+        const scroller = document.getElementById('editorScroll');
+        if (scroller) { scroller.scrollTop = 0; markSyncWrite(scroller); }
+      }
+      // Puts an item in the editor. whole: it replaces what the post was.
+      async function setEditorPaper(paper, whole) {
+        editorPaper = paper;
+        editorFile = paper.main;
+        editorWhole = !!whole;
+        lastCompiledPost = null;
+        showSource(paper.text());
+        syncEditorModeUI();
+        updatePreview();
+        if (!whole) {
+          addedNames = new Set();
+          editorBase = new Map([[paper.main, paper.text()]]);
+          const all = await textFiles(paper).catch(() => null);
+          if (all && editorPaper === paper) all.forEach((text, name) => { if (!editorBase.has(name)) editorBase.set(name, text); });
+        }
+      }
+      // Another text file of the item, such as a section or the .bib.
+      function editFile(name, line) {
+        if (!editorPaper) return;
+        if (name !== editorFile) {
+          flushEditor();
+          editorFile = name;
+          showSource(editorPaper.text(name) || '');
+          updateHighlight();
+          // The preview stays; its line numbers now are those of this file.
+          const pv = document.getElementById('editorPreview'), top = pv.scrollTop;
+          lastCompiledPost = null;
+          updatePreview();
+          pv.scrollTop = top;
+          markSyncWrite(pv);
+          runLint();
+        }
+        if (line) goToLine(line);
+      }
+
+      async function openEditor() {
         if (currentBlog === null) return;
-        editorActive = true;
-
         const b = blogs[currentBlog];
-        const panel = document.getElementById('blogPanel');
+        const btn = document.getElementById('blogEditBtn');
+        if (!b || btn.disabled) return;
+        btn.disabled = true;
+        let paper = null;
+        try { [paper] = await Promise.all([readItem(b), loadHatexCss().catch(() => {})]); }
+        catch (error) { alert(`This post could not be opened: ${error.message}`); }
+        btn.disabled = false;
+        if (!paper || blogs[currentBlog] !== b || editorActive) return;
+        showEditor();
+        await setEditorPaper(paper);
+        offerDraft();
+      }
 
-        // Must be fullscreen for editor
+      // The editor in place of the reading view. It needs the whole screen.
+      function showEditor() {
+        editorActive = true;
+        const panel = document.getElementById('blogPanel');
         if (!panel.classList.contains('fullscreen')) {
           panel.classList.add('fullscreen');
           isFullscreen = true;
         }
-
-        // Fill textarea with full content (including front matter)
-        document.getElementById('editorTextarea').value = b.content || '';
-        document.getElementById('editorTextarea').setSelectionRange(0, 0);
-        syncEditorModeUI();
-
-        // Show editor, hide read view
         document.getElementById('blogReadBody').classList.add('hidden');
         document.getElementById('blogNavBar').style.display = 'none';
         // It saves the post as published; closing the editor re-renders and brings it back.
@@ -6827,17 +6807,14 @@
         document.getElementById('blogPaperBtn').style.display = 'none';
         document.getElementById('editorContainer').classList.add('active');
         document.getElementById('blogEditBtn').classList.add('active');
-        document.getElementById('editorStatus').textContent = '';
-        document.getElementById('editorStatus').className = 'editor-status';
-
-        // The scroller is shared between posts, and a hidden element ignores
-        // scrollTop and keeps its old offset — so reset it once it is shown.
-        const scroller = document.getElementById('editorScroll');
-        if (scroller) { scroller.scrollTop = 0; markSyncWrite(scroller); }
-
-        // Initial preview
-        updatePreview();
-        offerDraft();
+        editorSay('');
+      }
+      // The line next to Cancel. kind: 'success' or 'error'; ms: gone after that long.
+      function editorSay(text, kind, ms) {
+        const status = document.getElementById('editorStatus');
+        status.textContent = text;
+        status.className = 'editor-status' + (kind ? ` ${kind}` : '');
+        if (ms) setTimeout(() => { if (status.textContent === text) status.textContent = ''; }, ms);
       }
 
       // Drop the in-memory placeholder of a new post that was never saved.
@@ -6862,6 +6839,9 @@
         clearDraft();
         isNewPost = false;
         editorActive = false;
+        editorPaper = null;
+        closeGuide();
+        document.getElementById('editorPreview').replaceChildren();
         document.getElementById('blogReadBody').classList.remove('hidden');
         document.getElementById('blogNavBar').style.display = '';
         document.getElementById('editorContainer').classList.remove('active');
@@ -6985,7 +6965,9 @@
       function updatePreview() {
         clearSyncKnot();
         document.getElementById('editorCompileBtn').classList.remove('stale');
-        const md = document.getElementById('editorTextarea').value;
+        if (!editorPaper) return;
+        flushEditor();
+        const md = editorText().value;
         const pv = document.getElementById('editorPreview');
         // Holding the reader's place only makes sense for the same post
         // compiled again. A different post — or the first render after
@@ -6999,11 +6981,12 @@
         // above it.
         const anchor = samePost ? previewAnchor() : null;
         const range = changedLineRange(lastCompiledSource, md);
-        if (isDeck(md)) renderDeck(pv, md, { tikzErrors: true });
-        else {
-          paintPaper(pv, renderPost(md), { tikzErrors: true });
-          applyStagedImages(pv);
-        }
+        document.getElementById('blogPanelTitle').innerHTML = renderInline(editorPaper.meta().title || 'Untitled');
+        const inMain = editorFile === editorPaper.main;
+        const lines = inMain ? undefined : { linesOf: editorFile };
+        if (inMain && !splitFrontMatter(md).body.trim()) showStarter(pv);
+        else if (isDeck(editorPaper.source())) renderDeck(pv, editorPaper, { tikzErrors: true }, lines);
+        else paintPaper(pv, editorPaper.html(lines), editorPaper, { tikzErrors: true });
         if (anchor) {
           restorePreviewAnchor(anchor);
           rememberSyncPoint();
@@ -7070,7 +7053,7 @@
             }
           }
           if (!entries.length) throw new Error('Nothing to add');
-          const added = insertBibitems(entries);
+          const added = addToBibliography(entries, text.includes('@') ? text : null);
           input.value = '';
           status.className = 'editor-refs-status success';
           status.textContent = added.added.length
@@ -7085,40 +7068,59 @@
         }
       }
 
-      // Adds the entries to thebibliography (creating it when missing) and
+      // Changes a text file of the item: through the textarea when it is the
+      // one on screen (so ⌘Z works), else directly. at: where text goes in.
+      function insertInFile(name, at, text) {
+        if (name === editorFile) { editorRangeReplace(at, at, text); return; }
+        const old = editorPaper.text(name) || '';
+        editorPaper.write(name, old.slice(0, at) + text + old.slice(at));
+      }
+      const toBibtex = (e) => `@${e.type}{${HaTeX.Bib.key(e)},\n` +
+        Object.entries(e.fields).map(([k, v]) => `  ${k} = {${v}},\n`).join('') + '}\n';
+
+      // Adds the entries to the .bib that the paper uses, or else to
+      // thebibliography in the main file (creating it when missing), and
       // optionally cites them where the caret was.
-      function insertBibitems(entries) {
-        const ta = document.getElementById('editorTextarea');
+      function addToBibliography(entries, bibtex) {
+        const ta = editorText();
+        flushEditor();
+        const source = editorPaper.source();
+        const named = /^[^%\n]*\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\])?\s*\{([^{},]+)/m.exec(source);
+        const bib = named && [named[1].trim(), `${named[1].trim()}.bib`].find(n => /\.bib$/i.test(n) && editorPaper.text(n) !== null);
+        const have = new Set(bib
+          ? HaTeX.Bib.parse(editorPaper.text(bib)).map(e => e.key)
+          : [...source.matchAll(/\\bibitem\s*(?:\[[^\]]*\])?\{([^}]*)\}/g)].map(m => m[1].trim()));
+        const keyOf = (e) => (bib && bibtex ? e.key : HaTeX.Bib.key(e));
+        const fresh = entries.filter(e => !have.has(keyOf(e)));
+        const keys = entries.map(keyOf);
+
+        // The citation first, at the caret; later offsets are read afterwards.
+        const cite = document.getElementById('editorRefsCite').checked && !/\.bib$/i.test(editorFile) ? `~\\cite{${keys.join(',')}}` : '';
         const caret = ta.selectionStart;
-        const have = new Set([...ta.value.matchAll(/\\bibitem\s*(?:\[[^\]]*\])?\{([^}]*)\}/g)].map(m => m[1].trim()));
-        const fresh = entries.filter(e => !have.has(HaTeX.Bib.key(e)));
-        const keys = entries.map(e => HaTeX.Bib.key(e));
-        const result = { added: fresh.map(e => HaTeX.Bib.key(e)), skipped: keys.filter(k => have.has(k)) };
-
-        // Where the new \bibitem lines go.
-        const endIdx = ta.value.indexOf('\\end{thebibliography}');
-        const body = fresh.map(e => '  ' + HaTeX.Bib.format(e)).join('\n');
-        const cite = document.getElementById('editorRefsCite').checked && keys.length
-          ? `~\\cite{${keys.join(',')}}` : '';
-
-        // Insert the citation first when it comes earlier, so offsets stay valid.
-        const bibAt = endIdx >= 0 ? endIdx : ta.value.length;
-        if (cite && caret <= bibAt) editorRangeReplace(caret, caret, cite);
-        const shift = cite && caret <= bibAt ? cite.length : 0;
+        if (cite) editorRangeReplace(caret, caret, cite);
+        flushEditor();
+        let pos = caret + cite.length;
         if (fresh.length) {
-          if (endIdx >= 0) {
-            editorRangeReplace(endIdx + shift, endIdx + shift, body + '\n');
+          const file = bib || editorPaper.main;
+          const old = editorPaper.text(file);
+          let at = old.length, text;
+          if (bib) {
+            text = (old && !old.endsWith('\n') ? '\n' : '') + '\n' + (bibtex && fresh.length === entries.length ? `${bibtex.trim()}\n` : fresh.map(toBibtex).join('\n'));
           } else {
-            const block = `\n\\begin{thebibliography}{9}\n${body}\n\\end{thebibliography}\n`;
-            const at = ta.value.length;
-            editorRangeReplace(at, at, block);
+            const body = fresh.map(e => '  ' + HaTeX.Bib.format(e)).join('\n') + '\n';
+            const list = old.indexOf('\\end{thebibliography}'), end = old.indexOf('\\end{document}');
+            if (list >= 0) { at = list; text = body; }
+            else {
+              if (end >= 0) at = end;
+              text = `\n\\begin{thebibliography}{9}\n${body}\\end{thebibliography}\n`;
+            }
           }
+          insertInFile(file, at, text);
+          if (file === editorFile && at < pos) pos += text.length;
         }
-        if (cite && caret > bibAt) editorRangeReplace(caret, caret, cite);
-        const pos = caret + (cite && caret <= bibAt ? cite.length : 0);
         ta.setSelectionRange(pos, pos);
         ta.focus({ preventScroll: true });
-        return result;
+        return { added: fresh.map(keyOf), skipped: keys.filter(k => have.has(k)) };
       }
 
       // ── Outline: the post's sections, numbered as they will appear ──
@@ -7174,7 +7176,7 @@
       }
       // Only one of the editor's panels is open at a time.
       function closeEditorPanels(except) {
-        ['editorMenu', 'editorOutline', 'editorRefs', 'editorSnippetsHelp', 'editorProblems', 'editorFonts'].forEach(id => {
+        ['editorMenu', 'editorFiles', 'editorOutline', 'editorRefs', 'editorSnippetsHelp', 'editorProblems', 'editorFonts'].forEach(id => {
           const el = document.getElementById(id);
           if (el && id !== except) el.hidden = true;
         });
@@ -7182,8 +7184,10 @@
       document.addEventListener('click', (e) => {
         const menu = document.getElementById('editorMenu');
         if (menu && !menu.hidden && !menu.contains(e.target)) menu.hidden = true;
-        const fonts = document.getElementById('editorFonts');
-        if (fonts && !fonts.hidden && !fonts.contains(e.target)) fonts.hidden = true;
+        for (const id of ['editorFonts', 'editorFiles']) {
+          const panel = document.getElementById(id);
+          if (!panel.hidden && !panel.contains(e.target)) panel.hidden = true;
+        }
       });
 
       function toggleOutline(e) {
@@ -7338,38 +7342,79 @@
         const b = blogs[currentBlog];
         return b ? (b.file || 'new-post') : null;
       }
+      // A draft is the text files that changed. Figures added since are kept in
+      // the browser's database, under draft:<post>:<name>.
+      const draftFigures = (id) => [...stagedBlobs.keys()].filter(k => k.startsWith(`draft:${id}:`));
       function saveDraft() {
         const id = draftId();
-        if (!id || !editorActive) return;
+        if (!id || !editorActive || !editorPaper) return;
+        flushEditor();
+        const files = {};
+        draftNames().forEach(name => {
+          const text = editorPaper.text(name);
+          if (text !== null && (editorWhole || text !== editorBase.get(name))) files[name] = text;
+        });
         // Nothing to recover when the text still matches the saved post.
-        const current = document.getElementById('editorTextarea').value;
-        if (current === (blogs[currentBlog] && blogs[currentBlog].content)) { clearDraft(); return; }
+        if (!Object.keys(files).length && !draftFigures(id).length) { clearDraft(); return; }
         const all = allDrafts();
-        all[id] = { at: Date.now(), content: current };
+        all[id] = { at: Date.now(), files, main: editorPaper.main, whole: editorWhole };
         writeDrafts(all);
+      }
+      let wholeNames = []; // the text files of an import or a template
+      const draftNames = () => new Set([...(editorWhole ? wholeNames : editorBase.keys()), ...addedNames, editorFile]);
+      let addedNames = new Set(); // text files made or added in this session
+      function keepDraftFigure(name, bytes) {
+        const id = draftId();
+        if (!id) return Promise.resolve();
+        return fileToBase64(new Blob([bytes])).then(data => {
+          stagedBlobs.set(`draft:${id}:${name}`, data);
+          if (window.indexedDB) idbRun('readwrite', store => store.put(data, `draft:${id}:${name}`)).catch(() => {});
+        });
       }
       function clearDraft() {
         clearTimeout(draftTimer);
         const id = draftId();
         if (!id) return;
+        draftFigures(id).forEach(key => {
+          stagedBlobs.delete(key);
+          if (window.indexedDB) idbRun('readwrite', store => store.delete(key)).catch(() => {});
+        });
         const all = allDrafts();
         if (all[id]) { delete all[id]; writeDrafts(all); }
       }
       function readDraft() {
-        const id = draftId();
-        return id ? allDrafts()[id] || null : null;
+        const id = draftId(), all = allDrafts();
+        if (!id) return null;
+        // Drafts from before posts were items hold the text of one .tex file.
+        const old = all[id.replace(/\.zip$/, '.tex')];
+        if (!all[id] && old && old.content !== undefined) return { at: old.at, files: { [editorPaper.main]: old.content.replace(/notes\/assets\//g, 'assets/') } };
+        return all[id] && all[id].files ? all[id] : null;
       }
-      function offerDraft() {
-        const d = readDraft();
-        const ta = document.getElementById('editorTextarea');
-        if (!d) return;
-        if (d.content === ta.value) { clearDraft(); return; }
+      async function offerDraft() {
+        const paper = editorPaper;
+        await hydrateStagedBlobs();
+        const d = readDraft(), id = draftId();
+        if (!d || editorPaper !== paper) return;
+        const figures = draftFigures(id);
+        if (!d.whole && !figures.length && Object.entries(d.files).every(([name, text]) => text === paper.text(name))) { clearDraft(); return; }
         const when = new Date(d.at).toLocaleString();
-        if (confirm(`This browser has an unsaved draft of this post from ${when}.\n\nRestore it? (Cancel keeps the published version.)`)) {
-          ta.value = d.content;
-          syncEditorModeUI();
-        } else {
+        if (!confirm(`This browser has an unsaved draft of this post from ${when}.\n\nRestore it? (Cancel keeps the published version.)`)) {
           clearDraft();
+          const old = allDrafts();
+          if (old[id.replace(/\.zip$/, '.tex')]) { delete old[id.replace(/\.zip$/, '.tex')]; writeDrafts(old); }
+          return;
+        }
+        const put = new Map(Object.entries(d.files));
+        figures.forEach(key => put.set(key.slice(`draft:${id}:`.length), toBytes(stagedBlobs.get(key))));
+        if (d.whole) {
+          wholeNames = Object.keys(d.files);
+          const made = await HaTeX.pack(put, { main: d.main });
+          await setEditorPaper(await HaTeX.open(made.bytes, PAPER_OPTIONS), true);
+        } else {
+          put.forEach((content, name) => { paper.write(name, content); if (typeof content === 'string' && !editorBase.has(name)) addedNames.add(name); });
+          showSource(paper.text());
+          syncEditorModeUI();
+          updatePreview();
         }
       }
       document.getElementById('editorTextarea').addEventListener('input', () => {
@@ -7407,7 +7452,7 @@
           try { divider.releasePointerCapture(e.pointerId); } catch (_) {}
           // Wrapping changed with the width.
           updateHighlight();
-          fitLatexBoxes(document.getElementById('editorPreview'));
+          refitPreview();
         };
         divider.addEventListener('pointerup', stop);
         divider.addEventListener('pointercancel', stop);
@@ -7555,7 +7600,7 @@
         const v = ta.value;
         for (let i = v.indexOf('\n'); i >= 0; i = v.indexOf('\n', i + 1)) starts.push(i + 1);
         const marks = new Map();
-        problems.forEach(p => {
+        problems.filter(p => p.file === editorFile).forEach(p => {
           if (p.severity === 'error' || !marks.has(p.line)) marks.set(p.line, p.severity);
         });
         const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
@@ -8049,25 +8094,8 @@
         syncPreviewToSource(e);
       }, true);
 
-      // ── Problems: lint the source, plus a repo lookup for missing images ──
+      // ── Problems: the whole item is checked, with its .bib and its figures ──
       let problems = [];
-      const imageChecked = new Map(); // path → exists
-
-      async function checkImages(list) {
-        const out = [];
-        for (const { path, line } of list) {
-          if (!imageChecked.has(path)) {
-            let ok = false;
-            try {
-              const resp = await fetchSite(path);
-              ok = resp.ok && !(resp.headers.get('content-type') || '').includes('text/html');
-            } catch (_) { ok = false; }
-            imageChecked.set(path, ok);
-          }
-          if (!imageChecked.get(path)) out.push({ line, severity: 'warning', message: `Image not found: ${path}` });
-        }
-        return out;
-      }
 
       // A failed picture reports at the source line of its \begin{tikzpicture}.
       function tikzProblems() {
@@ -8081,13 +8109,23 @@
         });
       }
 
+      let lintTurn = 0;
       async function runLint() {
-        const src = document.getElementById('editorTextarea').value;
-        problems = HaTeX.lint(src, { frontMatter: true }).concat(tikzProblems());
-        renderProblems();
-        const imgs = await checkImages(HaTeX.images(src));
-        problems = problems.concat(imgs).sort((a, b) => a.line - b.line);
-        problems = problems.filter((p, i, all) => i === all.findIndex(q => q.line === p.line && q.message === p.message));
+        const paper = editorPaper, turn = ++lintTurn;
+        if (!paper) return;
+        flushEditor();
+        const left = []; // files that are not there
+        let found;
+        try {
+          found = await paper.lint(null, { frontMatter: true, onError: (what, error) => left.push({ line: 1, file: paper.main, severity: 'warning', message: `${what}: ${error.message}` }) });
+        } catch (error) {
+          found = [{ line: 1, file: paper.main, severity: 'error', message: error.message }];
+        }
+        if (turn !== lintTurn || paper !== editorPaper) return;
+        problems = found.concat(left, tikzProblems().map(p => ({ ...p, file: editorFile })))
+          .map(p => ({ ...p, file: p.file || paper.main }))
+          .filter((p, i, all) => i === all.findIndex(q => q.file === p.file && q.line === p.line && q.message === p.message))
+          .sort((a, b) => (b.file === editorFile) - (a.file === editorFile) || (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1));
         renderProblems();
       }
 
@@ -8104,11 +8142,11 @@
           ? problems.map((p, i) =>
               `<div class="editor-problem ${p.severity}" data-i="${i}">` +
               `<span class="editor-problem-mark">${p.severity === 'error' ? '✕' : '⚠'}</span>` +
-              `<span class="editor-problem-line">L${p.line}</span>` +
+              `<span class="editor-problem-line">${p.file === editorFile ? '' : `${escHtml(p.file)} `}L${p.line}</span>` +
               `<span>${escHtml(p.message)}</span></div>`).join('')
           : '<div class="editor-problem-none">No problems found.</div>';
         panel.querySelectorAll('.editor-problem').forEach(el => {
-          el.addEventListener('click', () => goToLine(problems[+el.dataset.i].line));
+          el.addEventListener('click', () => { const { file, line } = problems[+el.dataset.i]; editFile(file, line); });
         });
       }
 
@@ -8219,7 +8257,7 @@
         document.querySelectorAll('#editorMobileTabs button').forEach(b =>
           b.classList.toggle('active', b.dataset.pane === name));
         if (name === 'source') { updateHighlight(); renderGutter(); }
-        else fitLatexBoxes(document.getElementById('editorPreview'));
+        else refitPreview();
       }
       const onPhone = () => window.matchMedia('(max-width: 768px)').matches;
 
@@ -8348,8 +8386,18 @@
         }
       }
 
+      // Where the text of the open file starts: after the front matter and,
+      // when there is one, \begin{document}.
+      function bodyStart(text) {
+        const front = /^%[ \t]*---[ \t]*\n(?:%.*\n)*?%[ \t]*---[ \t]*(?:\n|$)/.exec(text);
+        const begin = /^[^%\n]*\\begin\s*\{document\}.*(?:\n[ \t]*\\maketitle.*)?(?:\n|$)/m.exec(text);
+        return begin ? begin.index + begin[0].length : front ? front[0].length : 0;
+      }
       function editorInsertBlock(block) {
         const ta = document.getElementById('editorTextarea');
+        const from = bodyStart(ta.value);
+        // A caret that was never placed would put it above the first lines.
+        if (ta.selectionEnd < from) ta.setSelectionRange(from, from);
         const start = ta.selectionStart, end = ta.selectionEnd;
         const before = ta.value.slice(0, start);
         const needsLeadingNL = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
@@ -8417,7 +8465,7 @@
         image: () => triggerImageUpload(),
       };
 
-      // ── Image upload to notes/assets/ via GitHub API ──
+      // ── Figures: into assets/ of the item ──
       function fileToBase64(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -8432,13 +8480,16 @@
         return base.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
       }
 
-      function makeImageFilename(originalName) {
-        const safe = sanitizeImageName(originalName || 'image.png');
+      // A name in the item that is still free: plot.png, plot-2.png, …
+      async function freeName(folder, name) {
+        const safe = sanitizeImageName(name || 'image.png').toLowerCase() || 'file';
         const dot = safe.lastIndexOf('.');
-        const stem = dot > 0 ? safe.slice(0, dot) : safe;
-        const ext = dot > 0 ? safe.slice(dot) : '.png';
-        const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
-        return `${stem}-${ts}${ext}`.toLowerCase();
+        const stem = dot > 0 ? safe.slice(0, dot) : safe, ext = dot > 0 ? safe.slice(dot) : '';
+        const taken = new Set((await editorPaper.files()).map(n => n.toLowerCase()));
+        for (let n = 1; ; n++) {
+          const path = `${folder}${stem}${n > 1 ? `-${n}` : ''}${ext}`;
+          if (!taken.has(path)) return path;
+        }
       }
 
       async function commitBinaryFile(path, base64Content, message) {
@@ -8472,61 +8523,311 @@
 
       const sizeText = (n) => (n > 512000 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
 
+      const isFigure = (file) => /^image\//.test(file.type || '') || /\.(png|jpe?g|gif|webp|svg|pdf)$/i.test(file.name || '');
+      const figureCode = (path) => `\\begin{figure}[t]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{${path}}\n  \\caption{}\n\\end{figure}`;
+
+      // Puts a figure into the item. Returns its path.
+      async function addFigure(file) {
+        const paper = editorPaper;
+        editorSay('Preparing the image…');
+        const smaller = /\.pdf$/i.test(file.name || '') ? null : await compressImage(file);
+        const name = smaller ? (file.name || 'image').replace(/\.\w+$/, '') + '.webp' : file.name || 'image.png';
+        const path = await freeName('assets/', name);
+        const bytes = new Uint8Array(await (smaller ? smaller.blob : file).arrayBuffer());
+        paper.write(path, bytes);
+        await keepDraftFigure(path, bytes);
+        editorSay(smaller
+          ? `${path} added (${sizeText(file.size)} → ${sizeText(bytes.length)}, ${smaller.width}px wide)`
+          : `${path} added (${sizeText(bytes.length)})`, 'success', 3500);
+        return path;
+      }
+
       async function uploadAndInsertImage(file) {
-        if (!file || !file.type || !file.type.startsWith('image/')) return;
-        if (!ghToken) { openAuthModal(); return; }
-
-        const status = document.getElementById('editorStatus');
-        const original = file;
-        status.textContent = 'Preparing image…';
-        status.className = 'editor-status';
-        const smaller = await compressImage(file);
-        if (smaller) file = new File([smaller.blob], original.name.replace(/\.\w+$/, '') + '.webp', { type: 'image/webp' });
-        const filename = makeImageFilename(file.name);
-        const path = `notes/assets/${filename}`;
-
-        const placeholder = `% uploading ${filename}…`;
-        const ta = document.getElementById('editorTextarea');
-        const insertPos = ta.selectionStart;
-        editorInsertAtCursor(placeholder);
-
-        const replacePlaceholder = (replacement) => {
-          const idx = ta.value.indexOf(placeholder);
-          if (idx < 0) return;
-          editorRangeReplace(idx, idx + placeholder.length, replacement, { noUndo: true });
-        };
-
-        status.textContent = `Uploading ${filename}…`;
-        status.className = 'editor-status';
+        if (!editorPaper || !file || !isFigure(file)) return;
         try {
-          const b64 = await fileToBase64(file);
-          await commitBinaryFile(path, b64, `Add image: ${filename}`);
-          const ref = `\\begin{figure}\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{${path}}\n\\end{figure}`;
-          replacePlaceholder(ref);
-          const newPos = insertPos + ref.length;
-          ta.selectionStart = ta.selectionEnd = newPos;
-          const note = smaller
-            ? `Image added (${sizeText(original.size)} → ${sizeText(file.size)}, ${smaller.width}px wide)`
-            : 'Image added';
-          status.textContent = note;
-          status.className = 'editor-status success';
-          setTimeout(() => { if (status.textContent === note) status.textContent = ''; }, 2500);
+          const path = await addFigure(file);
+          editorInsertBlock(figureCode(path));
+          // The caret goes into the caption.
+          const ta = editorText(), at = ta.value.lastIndexOf('\\caption{}', ta.selectionStart);
+          if (at >= 0) ta.setSelectionRange(at + 9, at + 9);
+          saveDraft();
         } catch (err) {
-          console.error('Image upload failed:', err);
-          replacePlaceholder('');
-          status.textContent = `Upload error: ${err.message}`;
-          status.className = 'editor-status error';
+          console.error('Adding the image failed:', err);
+          editorSay(`The image could not be added: ${err.message}`, 'error');
         }
       }
 
-      function triggerImageUpload() {
-        const input = document.getElementById('editorImageInput');
+      function pickFiles(id) {
+        const input = document.getElementById(id);
         input.value = '';
         input.click();
       }
+      const triggerImageUpload = () => pickFiles('editorImageInput');
       document.getElementById('editorImageInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) uploadAndInsertImage(file);
+        insertFiles([...e.target.files]);
+      });
+      document.getElementById('editorAddInput').addEventListener('change', (e) => addFiles([...e.target.files]));
+      document.getElementById('editorImportInput').addEventListener('change', (e) => {
+        if (e.target.files[0]) importItem(e.target.files[0]);
+      });
+
+      // Dropped or picked for the caret: figures are inserted, other files added.
+      async function insertFiles(files) {
+        const packed = files.find(f => /\.(zip|tar|tgz|gz)$/i.test(f.name));
+        if (packed) { importItem(packed); return; }
+        for (const f of files.filter(isFigure)) await uploadAndInsertImage(f);
+        const rest = files.filter(f => !isFigure(f));
+        if (rest.length) addFiles(rest);
+      }
+      async function addFiles(files) {
+        if (!editorPaper || !files.length) return;
+        const added = [];
+        try {
+          for (const file of files) {
+            if (isFigure(file)) { added.push(await addFigure(file)); continue; }
+            const name = file.name.split(/[\\/]/).pop();
+            if (editorPaper.text(name) !== null && !confirm(`Replace ${name}?`)) continue;
+            const text = await file.text();
+            editorPaper.write(name, text);
+            if (editorPaper.text(name) === null) await keepDraftFigure(name, new Uint8Array(await file.arrayBuffer()));
+            else { addedNames.add(name); if (name === editorFile) showSource(text); }
+            added.push(name);
+          }
+        } catch (err) { editorSay(`A file could not be added: ${err.message}`, 'error'); }
+        if (!added.length) return;
+        editorSay(`Added ${added.join(', ')}`, 'success', 3500);
+        filesChanged();
+      }
+      function filesChanged() {
+        saveDraft();
+        updateHighlight();
+        updatePreview();
+        runLint();
+        if (!document.getElementById('editorFiles').hidden) renderFiles();
+      }
+
+      // ── The files of the item ──
+      function toggleFiles(e) {
+        e.stopPropagation();
+        const panel = document.getElementById('editorFiles');
+        const wasOpen = !panel.hidden;
+        closeEditorPanels();
+        if (wasOpen || !editorPaper) return;
+        panel.hidden = false;
+        renderFiles();
+        placeUnder(panel, document.getElementById('editorFilesBtn'));
+      }
+      async function renderFiles() {
+        const panel = document.getElementById('editorFiles');
+        const paper = editorPaper;
+        const names = await paper.files();
+        if (paper !== editorPaper) return;
+        const texts = names.filter(n => paper.text(n) !== null).sort((a, b) => (b === paper.main) - (a === paper.main));
+        const others = names.filter(n => paper.text(n) === null && !/^tikz\//.test(n));
+        const row = (name, act, title) => `<div class="editor-file${name === editorFile ? ' active' : ''}" data-name="${escHtml(name)}">` +
+          `<button type="button" class="editor-file-name" data-act="${act}" title="${title}">${escHtml(name)}</button>` +
+          (name === paper.main ? '' : `<button type="button" class="editor-file-remove" data-act="remove" title="Remove ${escHtml(name)}" aria-label="Remove ${escHtml(name)}">✕</button>`) + '</div>';
+        panel.innerHTML =
+          `<p>Text</p>${texts.map(n => row(n, 'edit', 'Edit')).join('')}` +
+          (others.length ? `<p>Figures and other files</p>${others.map(n => row(n, 'insert', 'Insert at the caret')).join('')}` : '') +
+          '<div class="editor-files-actions">' +
+          '<button type="button" data-act="add">Add files…</button><button type="button" data-act="new">New text file…</button>' +
+          '<button type="button" data-act="import">Import a zip or arXiv source…</button><button type="button" data-act="download">Download this item</button></div>';
+        placeUnder(panel, document.getElementById('editorFilesBtn'));
+      }
+      document.getElementById('editorFiles').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act, row = btn.closest('.editor-file'), name = row && row.dataset.name;
+        if (act === 'remove') { removeFile(name); return; }
+        closeEditorPanels();
+        if (act === 'edit') { editFile(name); if (onPhone()) setEditorPane('source'); }
+        else if (act === 'insert') editorInsertBlock(isFigure({ name }) ? figureCode(name) : `\\input{${name}}`);
+        else if (act === 'add') pickFiles('editorAddInput');
+        else if (act === 'import') pickFiles('editorImportInput');
+        else if (act === 'download') downloadItem();
+        else if (act === 'new') newTextFile();
+      });
+      function newTextFile() {
+        const typed = prompt('Name of the file, for example sections/method.tex or references.bib');
+        let name = (typed || '').trim().replace(/^[./\\]+/, '').replace(/\\/g, '/');
+        if (!name || !editorPaper) return;
+        if (!/\.\w+$/.test(name)) name += '.tex';
+        if (editorPaper.text(name) === null) { editorPaper.write(name, ''); addedNames.add(name); }
+        if (editorPaper.text(name) === null) { editorPaper.remove(name); editorSay(`${name} is not a text file`, 'error', 3500); return; }
+        // A new section is of no use until the main file reads it.
+        const isTex = /\.tex$/i.test(name), line = `\\input{${name.replace(/\.tex$/i, '')}}`;
+        if (isTex && editorFile === editorPaper.main && !editorText().value.includes(line)) {
+          // Where the caret is, or else after the last section.
+          const ta = editorText(), text = ta.value;
+          if (ta.selectionEnd < bodyStart(text)) {
+            const end = text.search(/^[^%\n]*\\(?:bibliography(?:style)?\s*\{|begin\s*\{thebibliography\}|appendix\b|end\s*\{document\})/m);
+            const at = end < 0 ? text.length : end;
+            ta.setSelectionRange(at, at);
+          }
+          editorInsertBlock(line);
+        }
+        editFile(name);
+      }
+      function removeFile(name) {
+        if (!confirm(`Remove ${name} from this post?`)) return;
+        if (name === editorFile) editFile(editorPaper.main);
+        editorPaper.remove(name);
+        addedNames.delete(name);
+        const key = `draft:${draftId()}:${name}`;
+        stagedBlobs.delete(key);
+        if (window.indexedDB) idbRun('readwrite', store => store.delete(key)).catch(() => {});
+        filesChanged();
+      }
+
+      function downloadBytes(bytes, name) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      async function downloadItem() {
+        flushEditor();
+        editorSay('Packing…');
+        try {
+          const { bytes } = await editorPaper.pack();
+          downloadBytes(bytes, `${titleToFilename(editorPaper.meta().title)}.zip`);
+          editorSay(`Downloaded (${sizeText(bytes.length)})`, 'success', 3000);
+        } catch (err) { editorSay(`The item could not be packed: ${err.message}`, 'error'); }
+      }
+
+      // ── Import and templates ──
+      // What LaTeX leaves next to a paper is not part of it.
+      const LATEX_LEFTOVER = /\.(?:aux|log|out|toc|lof|lot|fls|fdb_latexmk|blg|bcf|run\.xml|synctex\.gz|nav|snm|vrb)$/i;
+      const editorIsEmpty = () => !splitFrontMatter(mainText()).body.trim();
+
+      // Everything in the editor is replaced by another paper.
+      async function replaceItem(paper, about) {
+        const { fields } = splitFrontMatter(mainText());
+        const before = (key) => (fields.find(([k]) => k === key) || [])[1] || '';
+        for (const name of await paper.files()) {
+          const compiled = name === paper.main.replace(/tex$/i, 'pdf');
+          if (LATEX_LEFTOVER.test(name) || compiled) paper.remove(name);
+        }
+        // A paper from elsewhere has no first lines for the list of posts.
+        const text = paper.text();
+        const own = splitFrontMatter(text);
+        const has = (key) => (own.fields.find(([k]) => k === key) || [])[1];
+        const meta = paper.meta();
+        const line = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+        const value = {
+          title: line(has('title') || meta.title || before('title') || 'Untitled'),
+          date: has('date') || (/^\d{4}-\d\d-\d\d$/.test(meta.date || '') ? meta.date : before('date')) || today(),
+          tag: line(has('tag') || meta.tag || before('tag') || 'Notes'),
+          excerpt: line(has('excerpt') || meta.excerpt),
+        };
+        const rest = own.fields.filter(([k]) => !(k in value));
+        paper.write(paper.main, buildFrontMatter([...Object.entries(value), ...rest]) + (own.fields.length ? own.body : text));
+        clearDraft();
+        addedNames = new Set();
+        wholeNames = [...(await textFiles(paper)).keys()];
+        closeGuide();
+        await setEditorPaper(paper, true);
+        for (const name of await paper.files()) if (paper.text(name) === null) await keepDraftFigure(name, await paper.bytes(name));
+        saveDraft();
+        editorSay(about, 'success', 4000);
+        if (onPhone()) setEditorPane('preview');
+      }
+      async function importItem(file) {
+        if (!editorPaper) return;
+        if (!editorIsEmpty() && !confirm(`Replace everything in this post with ${file.name}?`)) return;
+        editorSay(`Reading ${file.name}…`);
+        try {
+          const paper = await HaTeX.open(new Uint8Array(await file.arrayBuffer()), PAPER_OPTIONS);
+          await replaceItem(paper, `Imported ${file.name}. Check the title, tag and excerpt at the top.`);
+        } catch (err) {
+          console.error('Import failed:', err);
+          editorSay(err.code === 'no-source' ? `${file.name} has no .tex file in it` : `${file.name} could not be read: ${err.message}`, 'error');
+        }
+      }
+
+      let guideModule = null;
+      const loadGuide = () => (guideModule = guideModule || import('./assets/editor-guide.js?v=12.0.0').catch(err => { guideModule = null; throw err; }));
+      // templates/<kind>/, zipped here.
+      async function templateItem(kind) {
+        const { TEMPLATES } = await loadGuide();
+        const files = {};
+        await Promise.all(TEMPLATES[kind].files.map(async name => {
+          const resp = await fetch(`templates/${kind}/${name}?v=12.0.0`);
+          if (!resp.ok) throw new Error(`templates/${kind}/${name}: HTTP ${resp.status}`);
+          files[name] = new Uint8Array(await resp.arrayBuffer());
+        }));
+        files['main.tex'] = new TextDecoder().decode(files['main.tex']).replace(/^% date: .*$/m, `% date: ${today()}`);
+        return HaTeX.pack(files);
+      }
+      async function downloadTemplate(kind) {
+        try { downloadBytes((await templateItem(kind)).bytes, `${kind}-template.zip`); }
+        catch (err) { editorSay(`The template could not be loaded: ${err.message}`, 'error'); }
+      }
+      async function useTemplate(kind) {
+        if (!editorIsEmpty() && !confirm('Replace everything in this post with the template?')) return;
+        try {
+          const { bytes } = await templateItem(kind);
+          await replaceItem(await HaTeX.open(bytes, PAPER_OPTIONS), 'Template ready. Change the title at the top first.');
+        } catch (err) { editorSay(`The template could not be loaded: ${err.message}`, 'error'); }
+      }
+      const templateRows = (templates) => Object.entries(templates).map(([kind, t]) =>
+        `<div class="editor-template"><div><b>${t.label}</b><span>${escHtml(t.about)}</span></div>` +
+        `<button type="button" onclick="useTemplate('${kind}')">Use here</button>` +
+        `<button type="button" onclick="downloadTemplate('${kind}')">Download .zip</button></div>`).join('');
+
+      // An empty post offers somewhere to start, where its preview will be.
+      function showStarter(pv) {
+        leaveDeck(pv);
+        const mark = pv.dataset.paperToken = `start-${Math.random()}`;
+        pv.innerHTML = '<div class="editor-starter"><p>Nothing here yet. Write on the left, or start from:</p></div>';
+        loadGuide().then(({ TEMPLATES }) => {
+          if (pv.dataset.paperToken !== mark) return;
+          pv.firstChild.insertAdjacentHTML('beforeend', templateRows(TEMPLATES) +
+            '<div class="editor-template"><div><b>A paper you have</b><span>The zip of Overleaf, or the source from arXiv</span></div>' +
+            `<button type="button" onclick="pickFiles('editorImportInput')">Import…</button></div>`);
+        }, () => {});
+      }
+
+      // ── The "?" guide ──
+      async function toggleGuide() {
+        const panel = document.getElementById('editorGuide');
+        if (!panel.hidden) { closeGuide(); return; }
+        closeEditorPanels();
+        panel.hidden = false;
+        document.getElementById('editorHelpBtn').setAttribute('aria-expanded', 'true');
+        if (panel.querySelector('details')) return;
+        let guide;
+        try { guide = await loadGuide(); }
+        catch (_) { panel.innerHTML = '<p class="blog-note">The guide could not be loaded.</p>'; return; }
+        panel.innerHTML =
+          '<header><h3>How to write</h3><button type="button" onclick="closeGuide()" title="Close (Esc)" aria-label="Close">✕</button></header>' +
+          `<div class="editor-guide-templates"><h4>Start from a template</h4>${templateRows(guide.TEMPLATES)}</div>` +
+          guide.GUIDE.map((g, i) => `<details${i ? '' : ' open'}><summary>${escHtml(g.title)}</summary>${g.text}` +
+            (g.examples || []).map((x, k) => `<figure><figcaption><span>${escHtml(x.label || '')}</span>` +
+              (x.insert === false ? '' : `<button type="button" data-example="${i}.${k}">Insert</button>`) +
+              `</figcaption><pre>${escHtml(x.code)}</pre></figure>`).join('') + '</details>').join('') +
+          `<footer>Everything HaTeX understands: <a href="${guide.MANUAL}syntax.html" target="_blank" rel="noopener">cheat sheet</a> · <a href="${guide.MANUAL}" target="_blank" rel="noopener">manual</a></footer>`;
+        panel.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-example]');
+          if (!btn) return;
+          const [i, k] = btn.dataset.example.split('.');
+          if (onPhone()) { closeGuide(); setEditorPane('source'); }
+          editorInsertBlock(guide.GUIDE[i].examples[k].code);
+          btn.textContent = 'Inserted';
+          setTimeout(() => { btn.textContent = 'Insert'; }, 1400);
+        });
+      }
+      function closeGuide() {
+        const panel = document.getElementById('editorGuide');
+        if (panel.hidden) return;
+        panel.hidden = true;
+        document.getElementById('editorHelpBtn').setAttribute('aria-expanded', 'false');
+      }
+      document.getElementById('editorGuide').addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); closeGuide(); document.getElementById('editorHelpBtn').focus(); }
       });
 
       // ── Context menu open/close ──
@@ -8610,7 +8911,7 @@
         }
       });
 
-      // ── Drag & drop image onto textarea ──
+      // ── Drop figures, other files, or a whole item on the source ──
       (function () {
         const ta = document.getElementById('editorTextarea');
         ta.addEventListener('dragover', (e) => {
@@ -8624,12 +8925,8 @@
           ta.classList.remove('drag-over');
           const files = e.dataTransfer && e.dataTransfer.files;
           if (!files || !files.length) return;
-          const imgs = Array.from(files).filter(f => f.type && f.type.startsWith('image/'));
-          if (!imgs.length) return;
           e.preventDefault();
-          (async () => {
-            for (const f of imgs) await uploadAndInsertImage(f);
-          })();
+          insertFiles([...files]);
         });
       })();
 
@@ -8649,22 +8946,7 @@
         return ['% ---', ...fields.map(([k, v]) => `% ${k}: ${v}`.trimEnd()), '% ---'].join('\n') + '\n';
       }
 
-      function parseFrontMatterField(content, field) {
-        const f = splitFrontMatter(content).fields.find(([k]) => k === field);
-        return f && f[1] ? f[1] : null;
-      }
-
-      // Port of Python extract_excerpt — matches add_blog.py logic
-      function extractExcerpt(content) {
-        const fmExcerpt = parseFrontMatterField(content, 'excerpt');
-        if (fmExcerpt) return fmExcerpt;
-        // Otherwise the first rendered paragraph, without its maths.
-        const div = document.createElement('div');
-        div.innerHTML = HaTeX.parse(content);
-        div.querySelectorAll('.katex, .latex-fn-ref').forEach(el => el.remove());
-        const p = [...div.querySelectorAll('p')].map(el => el.textContent.replace(/\s+/g, ' ').trim()).find(Boolean) || '';
-        return p.length > 100 ? p.slice(0, 100) + '...' : p;
-      }
+      const today = () => new Date().toLocaleDateString('sv'); // 2026-01-31, here and not in Greenwich
 
       // ── Save to GitHub ──
       // Encode path for GitHub API (encode each segment, preserve slashes)
@@ -8730,23 +9012,23 @@
         return folder || 'Notes';
       }
 
-      async function makeUniqueBlogFilePath(tag, title, currentFile, ext) {
-        const folder = tagToFolder(tag);
-        const stem = titleToFilename(title);
-        let candidate = `${folder}/${stem}${ext}`;
-        if (candidate === currentFile) return candidate;
-
-        let suffix = 2;
-        while (await getFileSha(`notes/${candidate}`)) {
-          candidate = `${folder}/${stem}-${suffix}${ext}`;
-          if (candidate === currentFile) return candidate;
-          suffix += 1;
+      async function freeItemPath(tag, title, currentFile) {
+        const stem = `${tagToFolder(tag)}/${titleToFilename(title)}`;
+        for (let n = 1; ; n++) {
+          const path = `${stem}${n > 1 ? `-${n}` : ''}.zip`;
+          if (path === currentFile || !await getFileSha(`items/${path}`)) return path;
         }
-        return candidate;
+      }
+      // The same as tools/items.mjs writes, so its Action leaves the entry alone.
+      async function versionOf(bytes) {
+        if (!window.crypto || !crypto.subtle) return Date.now().toString(16);
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        return [...hash].map(n => n.toString(16).padStart(2, '0')).join('').slice(0, 10);
       }
 
+      // Packs the item and stages it, together with its line in items/index.json.
       async function saveToGitHub() {
-        if (!ghToken || currentBlog === null) return;
+        if (!ghToken || currentBlog === null || !editorPaper) return;
 
         // Saving compiles first, so TikZ pictures match what is being saved.
         if (document.getElementById('editorCompileBtn').classList.contains('stale')) {
@@ -8761,73 +9043,51 @@
 
         try {
           const b = blogs[currentBlog];
-          const fullContent = document.getElementById('editorTextarea').value;
-          const newTitle = parseFrontMatterField(fullContent, 'title') || 'Untitled';
-          const newTag = parseFrontMatterField(fullContent, 'tag') || 'Notes';
-          const newDate = parseFrontMatterField(fullContent, 'date') || new Date().toISOString().split('T')[0];
-          const newExcerpt = extractExcerpt(fullContent);
-
+          const paper = editorPaper;
+          flushEditor();
+          const pending = await storeCompiledTikz(paper);
+          const meta = paper.meta();
+          const { bytes, head } = await paper.pack();
+          if (bytes.length > 50e6) throw new Error(`the post is ${sizeText(bytes.length)}; GitHub warns from 50 MB, so make its figures smaller`);
+          const title = meta.title || 'Untitled', tag = meta.tag || 'Notes';
           const oldFile = b.file;
-          const newFile = await makeUniqueBlogFilePath(newTag, newTitle, oldFile, '.tex');
-          const fileMoved = !!oldFile && oldFile !== newFile;
+          const file = await freeItemPath(tag, title, oldFile);
+          const moved = !!oldFile && oldFile !== file;
+          const entry = {
+            file, title, date: meta.date || today(), tag, excerpt: meta.excerpt || '',
+            type: meta.slides ? 'slides' : 'post', head, size: bytes.length, v: await versionOf(bytes),
+          };
 
-          // 1. Commit the post
-          const mdPath = `notes/${newFile}`;
-          const commitMsg = isNewPost ? `New blog: ${newTitle}` : (fileMoved ? `Move blog: ${newTitle}` : `Update blog: ${newTitle}`);
-          await commitFile(mdPath, fullContent, commitMsg);
+          const list = JSON.parse(await readRepoText('items/index.json'));
+          const at = list.findIndex(e => e.file === (oldFile || file));
+          if (at >= 0) list[at] = entry; else list.unshift(entry);
 
-          // 2. Update list.json
-          const listContent = JSON.parse(await readRepoText('notes/list.json'));
-
-          if (isNewPost) {
-            // Insert new entry at the top
-            listContent.unshift({ file: newFile, title: newTitle, date: newDate, tag: newTag, excerpt: newExcerpt });
-          } else {
-            // Update existing entry
-            const entry = listContent.find(e => e.file === oldFile);
-            if (entry) {
-              entry.file = newFile;
-              entry.title = newTitle;
-              entry.tag = newTag;
-              entry.date = newDate;
-              entry.excerpt = newExcerpt;
-            }
-          }
-
-          await commitFile('notes/list.json', JSON.stringify(listContent, null, 2) + '\n',
-            isNewPost ? `Add to list.json: ${newTitle}` : `Update list.json: ${newTitle}`);
-
-          if (fileMoved) {
-            await deleteGitHubFile(`notes/${oldFile}`, `Remove old blog path: ${oldFile}`);
-          }
-
-          const tikz = await stageCompiledTikz();
-
-          // 3. Update local state immediately
-          b.file = newFile;
-          b.title = newTitle;
-          b.tag = newTag;
-          b.date = newDate;
-          b.excerpt = newExcerpt;
-          b.content = fullContent;
-          isNewPost = false;
+          await commitBinaryFile(`items/${file}`, await fileToBase64(new Blob([bytes])),
+            `${isNewPost ? 'New post' : moved ? 'Move post' : 'Update post'}: ${title}`);
+          await commitFile('items/index.json', JSON.stringify(list, null, 2) + '\n',
+            `${isNewPost ? 'New post' : moved ? 'Move post' : 'Update post'}: ${title}`);
+          if (moved) await deleteGitHubFile(`items/${oldFile}`, `Move post: ${title}`);
 
           clearDraft();
-
-          // Invalidate caches
+          // From here on this browser reads the staged file, as readers will.
+          Object.assign(b, blogOf(entry), { opening: null, failed: null });
+          b.paper = await HaTeX.open(bytes, PAPER_OPTIONS);
+          b.content = b.paper.source();
+          isNewPost = false;
+          editorWhole = false;
+          editorBase = await textFiles(paper);
+          addedNames = new Set();
           parsedHtmlCache.clear();
-          if (oldFile) blogContentCache.delete(oldFile);
-          blogContentCache.delete(newFile);
-
-          // Re-render everything
-          renderBlog(currentBlog);
           buildBlogFilters();
           renderBlogCards();
 
-          status.textContent = 'Saved locally — Publish to push' +
-            (tikz.pending ? ` (${tikz.pending} TikZ picture${tikz.pending > 1 ? 's' : ''} still compiling: save again once done to pre-render)` : '');
-          status.className = 'editor-status success';
-          if (!tikz.pending) setTimeout(() => closeEditor(), 800);
+          const size = sizeText(bytes.length);
+          if (pending) {
+            editorSay(`Saved in this browser (${size}). ${pending} TikZ picture${pending > 1 ? 's are' : ' is'} not compiled yet: save again when done.`, 'success');
+          } else {
+            editorSay(`Saved in this browser (${size}). Publish to push it.`, 'success');
+            setTimeout(() => { if (editorPaper === paper) closeEditor(); }, 800);
+          }
 
         } catch (err) {
           console.error('Save failed:', err);
@@ -9340,53 +9600,41 @@
       // ── Create new post ──
       let isNewPost = false; // flag: current editor session is a new post
 
-      function createNewPost() {
+      async function createNewPost() {
         if (!ghToken) { openAuthModal(); return; }
 
         // Tag = current filter, or Notes if "all"
         const tag = blogFilter !== 'all' ? blogFilter : 'Notes';
-        const today = new Date().toISOString().split('T')[0];
-        const fields = [['title', 'Untitled'], ['date', today], ['tag', tag], ['excerpt', '']];
-        const template = buildFrontMatter(fields) + '\n\\section{Introduction}\n\n';
+        const source = buildFrontMatter([['title', 'Untitled'], ['date', today()], ['tag', tag], ['excerpt', '']]) + '\n';
 
-        // Create a placeholder blog entry in local state
-        const placeholder = { file: null, title: 'Untitled', date: today, tag, excerpt: '', content: template };
-        blogs.unshift(placeholder);
+        // A placeholder in the list until it is saved.
+        blogs.unshift({ file: null, title: 'Untitled', date: today(), tag, excerpt: '', paper: null, content: source });
+        parsedHtmlCache.clear();
         displayBlogs = [];
         buildBlogFilters();
         renderBlogCards();
-
-        // Open the panel + editor immediately
         currentBlog = 0;
         isNewPost = true;
-        const panel = document.getElementById('blogPanel');
         document.getElementById('blogPanelLabel').textContent = 'Blog · New post';
         document.getElementById('blogPanelTitle').textContent = 'Untitled';
+        document.getElementById('blogPanelContent').replaceChildren();
+        document.getElementById('postMasthead').replaceChildren();
 
-        // Go fullscreen + editor
+        const [made] = await Promise.all([HaTeX.pack({ 'main.tex': source }), loadHatexCss().catch(() => {})]);
+        const paper = await HaTeX.open(made.bytes, PAPER_OPTIONS);
+        const panel = document.getElementById('blogPanel');
         panel.classList.remove('open', 'fullscreen');
-        requestAnimationFrame(() => { requestAnimationFrame(() => {
+        requestAnimationFrame(() => { requestAnimationFrame(async () => {
           document.getElementById('overlay').classList.add('open');
           panel.classList.add('open');
           lockScroll();
-          panel.classList.add('fullscreen');
-          isFullscreen = true;
-
-          // Activate editor
-          editorActive = true;
-          document.getElementById('blogReadBody').classList.add('hidden');
-          document.getElementById('blogNavBar').style.display = 'none';
-          document.getElementById('editorContainer').classList.add('active');
-          document.getElementById('blogEditBtn').classList.add('active');
-          document.getElementById('editorTextarea').value = template;
-          const scroller = document.getElementById('editorScroll');
-          if (scroller) { scroller.scrollTop = 0; markSyncWrite(scroller); }
-          syncEditorModeUI();
+          showEditor();
+          addedNames = new Set();
+          await setEditorPaper(paper);
+          const ta = editorText();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+          ta.focus({ preventScroll: true });
           offerDraft();
-          document.getElementById('editorStatus').textContent = '';
-          document.getElementById('editorStatus').className = 'editor-status';
-          updatePreview();
-          document.getElementById('editorTextarea').focus({ preventScroll: true });
         }); });
       }
 
@@ -9402,20 +9650,12 @@
           closeEditor();
           return;
         }
-        if (!confirm(`Delete "${b.title}"?\n\nThis will remove the file and list.json entry when you publish.`)) return;
+        if (!confirm(`Delete "${b.title}"?\n\nIt goes from the site when you publish.`)) return;
 
         try {
-          // 1. Remove from list.json first, so the site never points at a deleted file.
-          let listContent = JSON.parse(await readRepoText('notes/list.json'));
-          listContent = listContent.filter(e => e.file !== b.file);
-          await commitFile('notes/list.json', JSON.stringify(listContent, null, 2) + '\n',
-            `Remove from list.json: ${b.title}`);
-
-          // 2. Delete the post
-          await deleteGitHubFile(`notes/${b.file}`, `Delete blog: ${b.title}`);
-
-          // 3. Update local state immediately
-          blogContentCache.delete(b.file);
+          const list = JSON.parse(await readRepoText('items/index.json')).filter(e => e.file !== b.file);
+          await commitFile('items/index.json', JSON.stringify(list, null, 2) + '\n', `Delete post: ${b.title}`);
+          await deleteGitHubFile(`items/${b.file}`, `Delete post: ${b.title}`);
           parsedHtmlCache.clear();
           blogs.splice(currentBlog, 1);
           displayBlogs = [];

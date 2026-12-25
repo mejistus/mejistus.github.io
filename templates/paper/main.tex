@@ -1,0 +1,70 @@
+% ---
+% title: A Two-Column Paper
+% date: 2026-01-01
+% tag: Papers
+% excerpt: One or two sentences for the list of posts.
+% ---
+% A paper as you would submit it. The templates of NeurIPS, ICML, ICLR, CVPR,
+% ACL, AAAI, IEEE, ACM and others work as they are: put the whole folder of the
+% paper here instead, with its .sty, .bib and figures.
+\documentclass[twocolumn]{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx,natbib}
+\newcommand{\method}{\textsc{Method}}
+
+\title{A Two-Column Paper}
+\author{First Author \\ Some University \\ \texttt{first@example.com} \and Second Author \\ Some Lab \\ \texttt{second@example.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \method{}. State the problem, the idea and the main result.
+\end{abstract}
+
+\input{sections/introduction}
+
+\section{Method}\label{sec:method}
+Let $x \in \mathbb{R}^d$. We minimise
+\begin{equation}\label{eq:objective}
+  \min_\theta \; \mathbb{E}_{x \sim p}\left[\ell(f_\theta(x))\right].
+\end{equation}
+
+\begin{algorithm}[t]
+  \caption{Training}\label{alg:train}
+  \begin{algorithmic}[1]
+    \Require data $p$, step size $\eta$
+    \While{not converged}
+      \State $x \sim p$
+      \State $\theta \gets \theta - \eta \nabla_\theta \ell(f_\theta(x))$ \Comment{Eq.~\eqref{eq:objective}}
+    \EndWhile
+  \end{algorithmic}
+\end{algorithm}
+
+\section{Experiments}
+Table~\ref{tab:main} and Figure~\ref{fig:loss} compare \method{} with the baseline.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{assets/example.svg}
+  \caption{The loss during training.}\label{fig:loss}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Main results.}\label{tab:main}
+  \begin{tabular}{lcc}
+    \toprule
+    & FID $\downarrow$ & IS $\uparrow$ \\
+    \midrule
+    Baseline & 4.21 & 201 \\
+    \method{} & \textbf{2.97} & \textbf{248} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+What was learned, and what is still open.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

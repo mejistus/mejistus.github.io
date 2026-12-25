@@ -19,7 +19,7 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<link rel="stylesheet" href="core/dist/hatex.css?v=2.1.0">
+<link rel="stylesheet" href="core/dist/hatex.css?v=3.0.0">
 <style>
   :root {
     color-scheme: light;
@@ -267,7 +267,7 @@
     <a class="button" href="core/dist/hatex.css" download>hatex.css</a>
     <a class="button" href="https://github.com/mejistus/hatex">GitHub</a>
   </div>
-  <p class="version">Version 2.1.0 · about 190&nbsp;KB, no dependencies besides KaTeX · MIT License</p>
+  <p class="version">Version 3.0.0 · about 295&nbsp;KB, no dependencies besides KaTeX · MIT License</p>
 </header>
 
 <section id="about" class="text">
@@ -497,6 +497,16 @@ const html  = await paper.parse(latex);</code></pre>
   KaTeX and the stylesheets are loaded if the page doesn't have them.
   The same code works in Node, where the folder is a directory on disk.
 </p>
+<p>
+  A paper can also be one file: the zip you upload to a conference, or an arXiv <code>.tar.gz</code>.
+  From a zip, the text is fetched first and shown at once, and each figure when the reader gets to it (<a href="docs/items.html">items</a>):
+</p>
+<pre class="language-javascript"><code class="language-javascript">const paper = await HaTeX.open('paper.zip', { embedImages: 'lazy' });
+await paper.render('#paper');</code></pre>
+<p>
+  Papers from the templates of NeurIPS, ICML, ICLR, CVPR, ACL, AAAI, ACM, IEEE and others work as they are.
+  A missing figure leaves an empty frame and a missing <code>\input</code> is skipped; only a paper that can't be read at all throws an error.
+</p>
 <p>In Python, with Node.js installed (<code>pip install git+https://github.com/mejistus/hatex</code>):</p>
 <pre class="language-python"><code class="language-python">import hatex
 
@@ -573,7 +583,7 @@ html = paper.parse(latex)</code></pre>
 </div>
 
 <footer>
-  HaTeX 2.1.0 · MIT License · by Mejistus · <a href="https://github.com/mejistus/hatex">source on GitHub</a> ·
+  HaTeX 3.0.0 · MIT License · by Mejistus · <a href="https://github.com/mejistus/hatex">source on GitHub</a> ·
   <a href="demo/">demos</a>: a two-column paper, a slide deck, and a classical Chinese text set like an old book
 </footer>
 
@@ -582,7 +592,7 @@ html = paper.parse(latex)</code></pre>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
-<script src="core/dist/hatex.js?v=2.1.0"></script>
+<script src="core/dist/hatex.js?v=3.0.0"></script>
 <script>
   const src = document.getElementById('src');
   const out = document.getElementById('out');
