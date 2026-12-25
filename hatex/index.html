@@ -19,7 +19,7 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<link rel="stylesheet" href="core/dist/hatex.css?v=2.0.0">
+<link rel="stylesheet" href="core/dist/hatex.css?v=2.1.0">
 <style>
   :root {
     color-scheme: light;
@@ -267,7 +267,7 @@
     <a class="button" href="core/dist/hatex.css" download>hatex.css</a>
     <a class="button" href="https://github.com/mejistus/hatex">GitHub</a>
   </div>
-  <p class="version">Version 2.0.0 · about 190&nbsp;KB, no dependencies besides KaTeX · MIT License</p>
+  <p class="version">Version 2.1.0 · about 190&nbsp;KB, no dependencies besides KaTeX · MIT License</p>
 </header>
 
 <section id="about" class="text">
@@ -497,6 +497,12 @@ const html  = await paper.parse(latex);</code></pre>
   KaTeX and the stylesheets are loaded if the page doesn't have them.
   The same code works in Node, where the folder is a directory on disk.
 </p>
+<p>In Python, with Node.js installed (<code>pip install git+https://github.com/mejistus/hatex</code>):</p>
+<pre class="language-python"><code class="language-python">import hatex
+
+paper = hatex.create(workdir="/path/")
+latex = paper.read("demo.tex")
+html = paper.parse(latex)</code></pre>
 <p>
   The source can be a whole document (<code>\documentclass</code> … <code>\begin{document}</code>) or just its body.
   The preamble is read for <code>\newcommand</code>, <code>\definecolor</code>, <code>\newtheorem</code> and
@@ -567,7 +573,7 @@ const html  = await paper.parse(latex);</code></pre>
 </div>
 
 <footer>
-  HaTeX 2.0.0 · MIT License · by Mejistus · <a href="https://github.com/mejistus/hatex">source on GitHub</a> ·
+  HaTeX 2.1.0 · MIT License · by Mejistus · <a href="https://github.com/mejistus/hatex">source on GitHub</a> ·
   <a href="demo/">demos</a>: a two-column paper, a slide deck, and a classical Chinese text set like an old book
 </footer>
 
@@ -576,7 +582,7 @@ const html  = await paper.parse(latex);</code></pre>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
-<script src="core/dist/hatex.js?v=2.0.0"></script>
+<script src="core/dist/hatex.js?v=2.1.0"></script>
 <script>
   const src = document.getElementById('src');
   const out = document.getElementById('out');
