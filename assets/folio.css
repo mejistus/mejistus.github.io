@@ -604,6 +604,14 @@
   font-size: clamp(17px, 1.2vw, 19px);
   line-height: 1.85;
 }
+/* A two-column paper keeps its columns from tablet width up, so it is set
+   smaller, as on paper, and may use the whole sheet. */
+:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex:has(> .hatex-twocolumn) {
+  --hx-cols-min: 36;
+  max-width: min(1080px, 100%);
+  font-size: 15px;
+  line-height: 1.65;
+}
 :root[data-theme="folio"] .blog-paper.hatex h2 { font-size: 23px; line-height: 1.45; padding-bottom: 9px; border-bottom: 1px solid var(--ink); }
 :root[data-theme="folio"] .blog-paper.hatex h3 { font-size: 18.5px; line-height: 1.5; }
 :root[data-theme="folio"] .blog-paper.hatex h4 { font-size: 17px; }

@@ -3129,7 +3129,8 @@
       }
       .editor-highlight {
         position: absolute;
-        z-index: 1;
+        /* Above the textarea: its selection is painted behind these letters. */
+        z-index: 3;
         top: 0;
         left: 0;
         width: 100%;
@@ -3824,7 +3825,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=10" />
+    <link rel="stylesheet" href="assets/folio.css?v=11" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4009,7 +4010,7 @@
                   <div class="editor-gutter" id="editorGutter" aria-hidden="true"></div>
                   <div class="editor-active-line" id="editorActiveLine" aria-hidden="true"></div>
                   <div class="editor-caret" id="editorCaret" aria-hidden="true"></div>
-                  <!-- Highlighted copy of the source, drawn under the (transparent-text) textarea. -->
+                  <!-- Highlighted copy of the source, drawn over the (transparent-text) textarea. -->
                   <pre class="editor-highlight" id="editorHighlight" aria-hidden="true"><code></code></pre>
                   <textarea class="editor-textarea" id="editorTextarea" aria-label="LaTeX source" spellcheck="false" placeholder="% ---&#10;% title: ...&#10;% date: ...&#10;% tag: ...&#10;% ---&#10;&#10;Your content here..."></textarea>
                 </div>
@@ -4368,7 +4369,7 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=12.1.0"></script>
+    <script src="hatex/core/dist/hatex.js?v=12.2.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
@@ -5580,8 +5581,9 @@
       function paperSourceNodes() {
         const content = document.getElementById('blogPanelContent');
         let nodes = [...content.children];
-        if (nodes.length === 1 && nodes[0].classList.contains('hatex-cols-flow')) {
-          nodes = [...nodes[0].children];
+        // A two-column paper: its blocks, out of the columns on screen.
+        for (let wrap = '.hatex-twocolumn, .hatex-twocolumn > .hatex-cols-flow, .hatex-cols-chunk, .hatex-cols-chunk > .hatex-col'; nodes.some(n => n.matches(wrap));) {
+          nodes = nodes.flatMap(n => (n.matches(wrap) ? [...n.children] : [n]));
         }
         return nodes.map(node => {
           const copy = node.cloneNode(true);
@@ -5834,7 +5836,8 @@
         document.getElementById('paperViewCount').textContent = 'Setting the pages…';
         view.hidden = false;
         const content = document.getElementById('blogPanelContent');
-        await HaTeX.embedImages(content);
+        // A figure that takes very long to draw leaves its place empty.
+        await Promise.race([HaTeX.embedImages(content), new Promise(done => setTimeout(done, 12000))]);
         if (!paperViewOpen || blogs[currentBlog] !== b) return;
         const token = paperBuildToken + 1;
         try {
