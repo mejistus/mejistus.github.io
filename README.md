@@ -31,7 +31,7 @@ A figure or `\input` file that is missing doesn't stop a post: the figure shows 
 
 ## Writing on the site
 
-Log in from the site's name in the top left corner, with a GitHub token that can write to this repository. **New post** opens the editor.
+Writing needs a GitHub token that can write to this repository. **New post** opens the editor, and **Import** next to it starts a post from a zip or an arXiv source.
 
 - **?** has the templates (post, paper, slides) to use or download, and a guide with examples to insert.
 - **Files** lists what is in the item. It adds figures and text files, imports a zip or an arXiv source, and downloads the item.

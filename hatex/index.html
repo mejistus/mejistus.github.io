@@ -19,7 +19,7 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<link rel="stylesheet" href="core/dist/hatex.css?v=3.0.0">
+<link rel="stylesheet" href="core/dist/hatex.css?v=3.1.0">
 <style>
   :root {
     color-scheme: light;
@@ -267,7 +267,7 @@
     <a class="button" href="core/dist/hatex.css" download>hatex.css</a>
     <a class="button" href="https://github.com/mejistus/hatex">GitHub</a>
   </div>
-  <p class="version">Version 3.0.0 · about 295&nbsp;KB, no dependencies besides KaTeX · MIT License</p>
+  <p class="version">Version 3.1.0 · about 300&nbsp;KB (the core alone is 190&nbsp;KB), no dependencies besides KaTeX · MIT License</p>
 </header>
 
 <section id="about" class="text">
@@ -481,7 +481,13 @@ A \verb|\columnbreak| sends what follows to the next column. On a narrow screen 
 <div class="text">
 
 <h2 id="start">Quick start</h2>
-<p>Point HaTeX at the folder of your paper, then parse:</p>
+<p>LaTeX in, HTML out. It fetches nothing, and the same input always gives the same HTML:</p>
+<pre class="language-javascript"><code class="language-javascript">const html = HaTeX.toHTML(latex, { files: { 'intro.tex': intro, 'refs.bib': bib } });</code></pre>
+<p>
+  <code>files</code> is optional and holds the rest of the paper, for example what came out of a zip.
+  If this is all you need, load <a href="docs/api.html#hatextohtml"><code>hatex.core.js</code></a>, the core by itself.
+  To have the files found for you, point HaTeX at the folder of your paper:
+</p>
 <pre class="language-javascript"><code class="language-javascript">const paper = HaTeX.create({ workdir: 'paper/' });
 const latex = await paper.read('demo.tex');
 const html  = await paper.parse(latex);</code></pre>
@@ -583,7 +589,7 @@ html = paper.parse(latex)</code></pre>
 </div>
 
 <footer>
-  HaTeX 3.0.0 · MIT License · by Mejistus · <a href="https://github.com/mejistus/hatex">source on GitHub</a> ·
+  HaTeX 3.1.0 · MIT License · by Mejistus · <a href="https://github.com/mejistus/hatex">source on GitHub</a> ·
   <a href="demo/">demos</a>: a two-column paper, a slide deck, and a classical Chinese text set like an old book
 </footer>
 
@@ -592,7 +598,7 @@ html = paper.parse(latex)</code></pre>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
-<script src="core/dist/hatex.js?v=3.0.0"></script>
+<script src="core/dist/hatex.js?v=3.1.0"></script>
 <script>
   const src = document.getElementById('src');
   const out = document.getElementById('out');
