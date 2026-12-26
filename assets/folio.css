@@ -534,10 +534,10 @@
 [data-theme="folio"] .blog-toc-item.active { background: var(--mark); color: var(--ink); font-weight: 700; }
 [data-theme="folio"] .blog-toc-num { margin-right: 0.4em; color: var(--muted); font-weight: 400; }
 @media screen and (min-width: 1100px) {
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) { --toc: min(var(--toc-w, 232px), 40vw); padding-left: var(--toc); }
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc]:has(#blogReadBody:not(.hidden)) { --toc: min(var(--toc-w, 232px), 40vw); padding-left: var(--toc); }
   :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogReadBody:not(.hidden)) #blogTocBtn { border-color: var(--border); background: var(--sand); }
   /* fixed to the sheet, not the window: the sheet is transformed */
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) .blog-toc {
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc]:has(#blogReadBody:not(.hidden)) .blog-toc {
     display: block;
     position: fixed;
     inset: 0 auto 0 0;
@@ -548,7 +548,7 @@
     border-right: 1px solid var(--border);
     font-size: 12.5px;
   }
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogTocBtn[style*="flex"]):has(#blogReadBody:not(.hidden)) #tocResizer { display: block; position: absolute; left: calc(var(--toc) - 5px); z-index: 30; }
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc]:has(#blogReadBody:not(.hidden)) #tocResizer { display: block; position: absolute; left: calc(var(--toc) - 5px); z-index: 30; }
   [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc::before {
     content: "Contents";
     display: block;
@@ -634,6 +634,52 @@
 :root[data-theme="folio"] .blog-paper.hatex .latex-thm p { font-style: normal; }
 :root[data-theme="folio"] .blog-paper.hatex .latex-thm > :last-child { margin-bottom: 0; }
 :root[data-theme="folio"] .blog-paper.hatex .latex-thm .latex-thm-head { font-weight: 700; }
+
+/* ── The editor's preview as A4 sheets (assets/pages.js) ──
+   A sheet is 794 × 1123 px, 210 × 297 mm; the stack is scaled as one to the
+   pane, so a line breaks in the same place at any width. */
+:root[data-theme="folio"] #editorPreview.a4 { max-width: none; margin: 0; padding: 12px 14px; background: var(--sand); }
+#editorPreview.a4 .a4-host { margin: 0 auto; overflow: hidden; }
+#editorPreview.a4 .a4-stack { width: 794px; transform-origin: 0 0; }
+#editorPreview.a4 .a4-sheet {
+  box-sizing: border-box; position: relative; width: 794px; min-height: 1123px; margin: 0 0 18px; padding: 86px 96px 92px;
+  background: var(--cream); border: 1px solid var(--border); font-size: 16px; line-height: 1.6;
+}
+#editorPreview.a4 .a4-sheet:last-of-type { margin-bottom: 0; }
+#editorPreview.a4 .a4-body { height: 943px; }
+#editorPreview.a4 .a4-flow { width: 600px; font-size: 16px; line-height: 1.6; }
+#editorPreview.a4 :is(.a4-top, .a4-col, .a4-flow) { display: flow-root; min-width: 0; }
+#editorPreview.a4 .a4-flow[hidden] { display: none; }
+#editorPreview.a4 .a4-cols { display: flex; align-items: flex-start; gap: 26px; }
+#editorPreview.a4 .a4-col { flex: 0 0 600px; }
+#editorPreview.a4 .two .a4-col { flex-basis: 323px; }
+#editorPreview.a4 .a4-num { position: absolute; inset: auto 0 44px; text-align: center; font-size: 13px; line-height: 1; color: var(--muted); }
+#editorPreview.a4 .two .a4-sheet { padding: 70px 60px 78px; font-size: 13px; line-height: 1.5; }
+#editorPreview.a4 .two .a4-body { height: 973px; }
+#editorPreview.a4 .two .a4-num { bottom: 36px; font-size: 12px; }
+#editorPreview.a4 .two .a4-flow { width: 672px; font-size: 13px; line-height: 1.5; }
+#editorPreview.a4 .two .a4-flow > :not(.hatex-span) { width: 323px; box-sizing: border-box; }
+#editorPreview.a4 :is(.a4-col, .a4-top) > :first-child { margin-top: 0 !important; }
+#editorPreview.a4 .hatex-split-after > :first-child { margin-top: 0 !important; }
+#editorPreview.a4 .a4-col > :last-child { margin-bottom: 0 !important; }
+:root[data-theme="folio"] #editorPreview.a4 h2 { font-size: 1.32em; line-height: 1.35; margin: 1.3em 0 0.6em; padding-bottom: 6px; }
+:root[data-theme="folio"] #editorPreview.a4 h3 { font-size: 1.12em; line-height: 1.4; margin: 1.1em 0 0.45em; }
+:root[data-theme="folio"] #editorPreview.a4 h4 { font-size: 1.02em; line-height: 1.4; margin: 1em 0 0.4em; }
+:root[data-theme="folio"] #editorPreview.a4 .latex-abstract { padding: 14px 16px; margin: 0 0 1.2em; font-size: 0.96em; }
+#editorPreview.a4 p { margin: 0 0 0.75em; }
+#editorPreview.a4 :is(.latex-float, .hatex-span) { margin-block: 1.1em; }
+#editorPreview.a4 .hatex-span > .latex-float { margin-block: 0; }
+#editorPreview.a4 :is(figcaption, .latex-caption) { font-size: 0.88em; line-height: 1.45; }
+#editorPreview.a4 .two :is(.latex-table-wrap table, pre, code, .latex-bib, .latex-footnotes) { font-size: 0.92em; }
+#editorPreview.a4 .latex-table-wrap { overflow: visible; }
+#editorPreview.a4 a { overflow-wrap: anywhere; }
+#editorPreview.a4 ol > li.hatex-split-after, #editorPreview.a4 ul > li.hatex-split-after { list-style: none; }
+#editorPreview.a4 li.hatex-split-after::marker { content: ""; }
+.editor-pager { display: flex; align-items: center; gap: 0.15rem; font: 500 0.7rem "Inter", sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.editor-pager[hidden] { display: none; }
+.editor-pager button { padding: 0.1rem 0.45rem; border: 0; background: none; color: inherit; font-size: 0.95rem; line-height: 1.2; cursor: pointer; }
+.editor-pager button:hover { color: var(--ink); }
+.editor-pages-btn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 
 /* ── Dialogs and floating tools ── */
 [data-theme="folio"] :is(.auth-modal, .section-editor-card, .publish-bar) { border: 1px solid var(--ink); box-shadow: none; }

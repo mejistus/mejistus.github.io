@@ -1429,7 +1429,7 @@
       /* Author-chosen backgrounds (\rowcolor, \cellcolor, \hl) are light, so
          their text turns dark to stay readable in the dark theme. */
       :root[data-dark] .latex-table [style*="background"],
-      :root[data-dark] .latex-table tr[style*="background"] > *,
+      :root[data-dark] .latex-table tr[style*="background"] > :is(td, th),
       :root[data-dark] .latex-colorbox,
       :root[data-dark] .blog-content mark {
         color: #1d1b19;
@@ -3825,7 +3825,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=11" />
+    <link rel="stylesheet" href="assets/folio.css?v=12" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4022,6 +4022,12 @@
               <span class="editor-pane-label">Preview</span>
               <div class="editor-problems" id="editorProblems" hidden></div>
               <div class="editor-preview-actions" id="editorPreviewActions">
+                <div class="editor-pager" id="editorPager" hidden>
+                  <button type="button" onclick="turnPreviewPage(-1)" title="Previous page" aria-label="Previous page">‹</button>
+                  <span id="editorPagerCount"></span>
+                  <button type="button" onclick="turnPreviewPage(1)" title="Next page" aria-label="Next page">›</button>
+                </div>
+                <button type="button" class="editor-compile-btn editor-pages-btn" id="editorPagesBtn" onclick="togglePages()" title="A4 pages, or one long page">Pages</button>
                 <button type="button" class="editor-compile-btn" id="editorProblemsBtn" onclick="toggleProblems(event)" hidden>Problems</button>
                 <button type="button" class="editor-compile-btn" id="editorCompileBtn" onclick="compileLatex()">Compile</button>
               </div>
@@ -4369,8 +4375,9 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=12.2.1"></script>
+    <script src="hatex/core/dist/hatex.js?v=12.3.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
+    <script src="assets/pages.js?v=12.3.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -5225,11 +5232,18 @@
         const content = document.getElementById('blogPanelContent');
         const panel = document.getElementById('blogToc');
         const btn = document.getElementById('blogTocBtn');
+        // The stylesheet goes by data-toc. It must not look at the button's
+        // style: then every inline style set in a post (each formula that is
+        // fitted, say) restyles the whole post.
+        const showBtn = (on) => {
+          btn.style.display = on ? 'flex' : 'none';
+          btn.closest('.blog-panel').toggleAttribute('data-toc', on);
+        };
         panel.hidden = true;
         markEnvironments(content);
         queueReadingPosition();
         if (content.classList.contains('blog-deck')) {
-          btn.style.display = 'none';
+          showBtn(false);
           panel.innerHTML = '';
           return;
         }
@@ -5248,7 +5262,7 @@
             h.appendChild(a);
           }
         });
-        btn.style.display = heads.length >= 3 ? 'flex' : 'none';
+        showBtn(heads.length >= 3);
         panel.innerHTML = heads.map(h => {
           // Keep the section number in its own column (LaTeX posts have one).
           const numEl = h.querySelector('.latex-secnum');
@@ -5543,11 +5557,20 @@
         const token = String(Math.random());
         box.dataset.paperToken = token;
         box.innerHTML = html;
+        const { a4, ...rest } = options || {};
+        if (a4) A4Pages.prepare(box);
         const draw = () => {
           if (box.dataset.paperToken !== token || !box.isConnected) return;
           box.dataset.theme = isDark() ? 'dark' : 'light';
           box.classList.add('hatex');
-          paper.enhance(box, options);
+          paper.enhance(box, rest);
+          // After HaTeX's own layout, in the same frame: nothing is painted
+          // before the pages are set.
+          if (a4) requestAnimationFrame(() => {
+            if (box.dataset.paperToken !== token) return;
+            layoutPreviewPages();
+            loadPreviewFigures(token);
+          });
         };
         if (hatexCssReady) draw();
         else loadHatexCss().then(draw, () => {});
@@ -6309,9 +6332,93 @@
         target.classList.add('latex-flash');
       });
 
+      // ── A4 pages in the preview (assets/pages.js) ──
+      // On by default; on a phone a whole sheet is too small to read, so there
+      // the text runs on unless the switch says otherwise.
+      const PAGES_KEY = 'editor_pages';
+      const pagesOn = () => {
+        const saved = localStorage.getItem(PAGES_KEY);
+        return saved === null ? !onPhone() : saved === '1';
+      };
+      function togglePages() {
+        localStorage.setItem(PAGES_KEY, pagesOn() ? '0' : '1');
+        updatePreview();
+      }
+      function layoutPreviewPages() {
+        const pv = document.getElementById('editorPreview');
+        const t = performance.now();
+        A4Pages.paginate(pv);
+        pagesCost = performance.now() - t;
+        updatePager();
+      }
+      // A figure, a font or a picture arrived and changed a height: set the
+      // pages again, with the reader's place kept.
+      let pagesTimer = 0, pagesCost = 0;
+      A4Pages.onchange = () => {
+        clearTimeout(pagesTimer);
+        pagesTimer = setTimeout(() => {
+          const pv = document.getElementById('editorPreview');
+          if (!editorActive || !pv.classList.contains('a4')) return;
+          const anchor = pv.scrollTop > 0 ? previewAnchor() : null;
+          layoutPreviewPages();
+          restorePreviewAnchor(anchor);
+          rememberSyncPoint();
+        }, Math.max(120, 3 * pagesCost)); // a very long paper less often
+      };
+      // All figures are read, one after another, so that the page count is
+      // that of the whole paper and not only of what has been looked at.
+      async function loadPreviewFigures(token) {
+        const pv = document.getElementById('editorPreview');
+        for (const img of [...pv.querySelectorAll('img.hatex-waiting')]) {
+          await new Promise(done => (window.requestIdleCallback || setTimeout)(done));
+          if (pv.dataset.paperToken !== token || !editorActive) return;
+          if (!img.classList.contains('hatex-waiting')) continue;
+          await HaTeX.embedImages(pv, { only: [img] }).catch(() => {});
+          img.classList.remove('hatex-waiting');
+        }
+      }
+      function updatePager() {
+        const pv = document.getElementById('editorPreview');
+        const total = A4Pages.sheets(pv).length;
+        const deck = pv.classList.contains('blog-deck');
+        document.getElementById('editorPager').hidden = !total;
+        document.getElementById('editorPagerCount').textContent = total ? `${A4Pages.page(pv)} / ${total}` : '';
+        const btn = document.getElementById('editorPagesBtn');
+        btn.hidden = deck;
+        btn.setAttribute('aria-pressed', String(pagesOn()));
+      }
+      function turnPreviewPage(dir) {
+        const pv = document.getElementById('editorPreview');
+        const all = A4Pages.sheets(pv);
+        const to = all[Math.max(0, Math.min(all.length - 1, A4Pages.page(pv) - 1 + dir))];
+        if (!to) return;
+        cancelAnchorHold();
+        pv.scrollTo({ top: pv.scrollTop + to.getBoundingClientRect().top - pv.getBoundingClientRect().top - 12, behavior: motionOff() ? 'auto' : 'smooth' });
+      }
+      (function () {
+        const pv = document.getElementById('editorPreview');
+        let queued = false;
+        pv.addEventListener('scroll', () => {
+          if (queued || !pv.classList.contains('a4')) return;
+          queued = true;
+          requestAnimationFrame(() => { queued = false; updatePager(); });
+        }, { passive: true });
+        // The pane changed width: the sheets are scaled, nothing is set again.
+        new ResizeObserver(() => {
+          if (!pv.classList.contains('a4') || !pv.clientWidth) return;
+          if (!A4Pages.sheets(pv).length) { layoutPreviewPages(); return; }
+          const at = pv.scrollTop / Math.max(1, pv.scrollHeight);
+          A4Pages.fit(pv);
+          pv.scrollTop = at * pv.scrollHeight;
+          markSyncWrite(pv);
+          updatePager();
+        }).observe(pv);
+      })();
+
       // The preview changed width: HaTeX fits its boxes and slides again.
       function refitPreview() {
         const pv = document.getElementById('editorPreview');
+        if (pv.classList.contains('a4')) return;
         requestAnimationFrame(() => pv.querySelectorAll('.blog-deck-host').length
           ? pv.querySelectorAll('.blog-deck-host').forEach(host => HaTeX.layout(host))
           : pv.classList.contains('hatex') && HaTeX.layout(pv));
@@ -6849,6 +6956,7 @@
         editorActive = false;
         editorPaper = null;
         closeGuide();
+        A4Pages.leave(document.getElementById('editorPreview'));
         document.getElementById('editorPreview').replaceChildren();
         document.getElementById('blogReadBody').classList.remove('hidden');
         document.getElementById('blogNavBar').style.display = '';
@@ -6989,12 +7097,21 @@
         // above it.
         const anchor = samePost ? previewAnchor() : null;
         const range = changedLineRange(lastCompiledSource, md);
+        // Lines added or taken out above it have moved that line.
+        if (anchor && lastCompiledSource) {
+          const was = lastCompiledSource.split('\n'), now = md.split('\n');
+          let head = 0;
+          while (head < was.length && was[head] === now[head]) head++;
+          if (head < anchor.line - 1) anchor.line = Math.max(1, anchor.line + now.length - was.length);
+        }
         document.getElementById('blogPanelTitle').innerHTML = renderInline(editorPaper.meta().title || 'Untitled');
         const inMain = editorFile === editorPaper.main;
         const lines = inMain ? undefined : { linesOf: editorFile };
+        A4Pages.leave(pv);
         if (inMain && !splitFrontMatter(md).body.trim()) showStarter(pv);
         else if (isDeck(editorPaper.source())) renderDeck(pv, editorPaper, { tikzErrors: true }, lines);
-        else paintPaper(pv, editorPaper.html(lines), editorPaper, { tikzErrors: true });
+        else paintPaper(pv, editorPaper.html(lines), editorPaper, { tikzErrors: true, a4: pagesOn() });
+        updatePager();
         if (anchor) {
           restorePreviewAnchor(anchor);
           rememberSyncPoint();
