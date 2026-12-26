@@ -1064,53 +1064,17 @@
         line-height: 1.65;
         padding: 0;
       }
-      #blogPanelContent.blog-paper.hatex,
-      #editorPreview.blog-paper.hatex:not(.a4) {
-        --hx-font-body: "Times New Roman", "Nimbus Roman", "TeX Gyre Termes",
-          "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-        --hx-font-heading: var(--hx-font-body);
+      :is(#blogPanelContent, #editorPreview, #paperSpread).blog-paper.hatex {
         --hx-ink: var(--ink);
         --hx-text: var(--ink);
         --hx-muted: var(--muted);
         --hx-accent: var(--rust);
-        --hx-accent-2: var(--sage);
         --hx-border: var(--border);
-        --hx-code-bg: var(--sand);
         --hx-surface: var(--surface);
         --hx-paper: var(--paper);
-        max-width: 46rem;
-        margin: 0 auto;
-        line-height: 1.65;
-      }
-      #blogPanelContent.blog-paper.hatex p,
-      #editorPreview.blog-paper.hatex:not(.a4) p {
-        text-align: justify;
-        hyphens: auto;
-      }
-      /* A picture is not prose: the wrapper centres it, but an explicit
-         justify on the paragraph would pin it to the left margin. */
-      #blogPanelContent.blog-paper.hatex .latex-float p,
-      #blogPanelContent.blog-paper.hatex .latex-center p,
-      #blogPanelContent.blog-paper.hatex .latex-subfloat p,
-      #blogPanelContent.blog-paper.hatex .latex-centered p,
-      #editorPreview.blog-paper.hatex:not(.a4) .latex-float p,
-      #editorPreview.blog-paper.hatex:not(.a4) .latex-center p,
-      #editorPreview.blog-paper.hatex:not(.a4) .latex-subfloat p,
-      #editorPreview.blog-paper.hatex:not(.a4) .latex-centered p,
-      #paperView .paper-page .latex-float p,
-      #paperView .paper-page .latex-center p,
-      #paperView .paper-page .latex-subfloat p,
-      #paperView .paper-page .latex-centered p {
-        text-align: center;
-      }
-      #blogPanelContent.blog-paper.hatex h2,
-      #editorPreview.blog-paper.hatex:not(.a4) h2 {
-        margin-top: 1.6em;
       }
 
-      /* ── Fixed-page paper reader ──
-         A page is US Letter at 96 dpi (816 × 1056) with two 332px columns.
-         The spread is scaled as one unit so the type stays crisp. */
+      /* ── Open as paper: the pages of the post, two by two ── */
       .paper-view {
         position: fixed;
         inset: 0;
@@ -1174,142 +1138,6 @@
         transform-origin: center center;
         will-change: transform;
       }
-      .paper-page {
-        width: 816px;
-        height: 1056px;
-        flex: 0 0 auto;
-        position: relative;
-        overflow: hidden;
-        background: #fff;
-        color: #111;
-        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
-      }
-      .paper-page.hatex {
-        --hx-font-body: "Times New Roman", "Nimbus Roman", "TeX Gyre Termes",
-          "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-        --hx-font-heading: var(--hx-font-body);
-        font-family: var(--hx-font-body);
-        font-size: 15px;
-        line-height: 1.45;
-        color: #111;
-      }
-      /* The page is always paper-white, even inside a dark site theme. The
-         id beats hatex.css's [data-theme="dark"] .hatex palette. */
-      #paperView .paper-page.hatex {
-        --hx-ink: #111;
-        --hx-text: #111;
-        --hx-muted: #555;
-        --hx-accent: #111;
-        --hx-accent-2: #111;
-        --hx-border: #999;
-        --hx-code-bg: #f4f4f4;
-        --hx-surface: #fff;
-        --hx-paper: #fff;
-        --hx-cite: transparent;
-        --hx-tikz-filter: none;
-        --hx-color-keep: 100%;
-        --hx-mark-bg: #ffe066;
-        --hx-on-highlight: #111;
-        --hx-tok-comment: #a0a1a7;
-        --hx-tok-command: #4078f2;
-        --hx-tok-env: #a626a4;
-        --hx-tok-math: #0184bc;
-        --hx-tok-regex: #e45649;
-        --hx-tok-punct: #383a42;
-        --hx-tok-verbatim: #50a14f;
-      }
-      .paper-page-body {
-        position: absolute;
-        left: 64px;
-        right: 64px;
-        top: 64px;
-        bottom: 56px;
-        display: flex;
-        gap: 24px;
-      }
-      .paper-col {
-        width: 332px;
-        height: 100%;
-        overflow: hidden;
-        position: relative;
-      }
-      .paper-page-num {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 22px;
-        text-align: center;
-        font-family: "Times New Roman", "Songti SC", serif;
-        font-size: 11px;
-        color: #444;
-        font-variant-numeric: tabular-nums;
-      }
-      .paper-page-run {
-        position: absolute;
-        left: 64px;
-        right: 64px;
-        top: 28px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-family: "Times New Roman", "Songti SC", serif;
-        font-size: 9px;
-        letter-spacing: 0.04em;
-        color: #777;
-      }
-      .paper-page h2,
-      .paper-page h3,
-      .paper-page h4 {
-        color: #111;
-        font-family: var(--hx-font-heading);
-        break-after: avoid;
-      }
-      .paper-page h2 { font-size: 1.15rem; margin: 1.1em 0 0.45em; }
-      .paper-page h3 { font-size: 1rem; margin: 0.9em 0 0.35em; }
-      .paper-page h4 { font-size: 0.92rem; margin: 0.8em 0 0.3em; }
-      /* Doubled class: these beat hatex.css's roomier article margins, and
-         apply to the off-screen measuring pages too. */
-      .paper-page.paper-page h2 { margin: 0.9em 0 0.35em; }
-      .paper-page.paper-page .latex-center { margin: 0.25em 0; }
-      .paper-page.paper-page .latex-table-wrap { margin: 0.3em 0; }
-      .paper-page.paper-page .latex-float { margin: 0.7em 0; }
-      .paper-page p {
-        margin: 0 0 0.55em;
-        text-align: justify;
-        hyphens: auto;
-        orphans: 2;
-        widows: 2;
-      }
-      .paper-page ul,
-      .paper-page ol { margin: 0.35em 0 0.6em; padding-left: 1.2em; }
-      .paper-page li { margin: 0 0 0.2em; }
-      .paper-page blockquote { margin: 0.5em 0; padding-left: 0.8em; border-left: 2px solid #999; color: #333; }
-      .paper-page pre {
-        font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
-        font-size: 9.5px;
-        line-height: 1.35;
-        background: #f5f5f5;
-        border: 1px solid #ddd;
-        padding: 0.5em 0.6em;
-        margin: 0.5em 0;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-      }
-      .paper-page code { font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace; font-size: 0.85em; }
-      .paper-page .latex-table-wrap { overflow: hidden; }
-      .paper-page table.latex-table { font-size: 10.5px; line-height: 1.3; }
-      .paper-page .latex-table th,
-      .paper-page .latex-table td { padding: 0.25em 0.4em; }
-      .paper-page .latex-center { margin: 0.45em 0; }
-      .paper-page .katex-display { margin: 0.45em 0; }
-      .paper-page .katex { font-size: 0.98em; }
-      .paper-page a { color: inherit; text-decoration: none; }
-      .paper-page img,
-      .paper-page svg { max-width: 100%; height: auto; }
-      .paper-page .latex-tikz { overflow: hidden; }
-      .paper-page .hatex-copy,
-      .paper-page .code-copy,
-      .paper-page .heading-anchor { display: none !important; }
       .paper-view-nav {
         position: absolute;
         top: 50%;
@@ -3811,6 +3639,22 @@
            and what it would scroll to is cut off. */
         html.print-post :is(.blog-content, .blog-paper) :is(pre, .latex-table-wrap, .latex-tikz) { overflow: visible !important; }
         html.print-post :is(.blog-content, .blog-paper) pre { white-space: pre-wrap; }
+        /* Papers: the sheet is the page, as pdfLaTeX would print it. */
+        html.print-paper .blog-panel .panel-header,
+        html.print-paper .post-masthead { display: none !important; }
+        html.print-paper .blog-paper { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+        html.print-paper .a4-host { width: auto !important; height: auto !important; margin: 0 !important; overflow: visible !important; }
+        html.print-paper .a4-stack { transform: none !important; }
+        html.print-paper .a4-sheet {
+          margin: 0 !important;
+          min-height: 0 !important;
+          height: calc(var(--a4-h) - 1px) !important;
+          border-color: transparent !important;
+          overflow: hidden;
+          break-after: page;
+          break-inside: avoid;
+        }
+        html.print-paper .a4-sheet:last-of-type { break-after: auto; }
         /* Decks: the slide is the page (its size comes from preparePrint). */
         html.print-deck .blog-panel .panel-header { display: none !important; }
         html.print-deck .blog-deck,
@@ -3829,7 +3673,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=12.6.0" />
+    <link rel="stylesheet" href="assets/folio.css?v=13.0.0" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -3921,7 +3765,7 @@
     </div>
 
     <!-- BLOG BOTTOM SHEET -->
-    <div class="blog-panel" id="blogPanel">
+    <div class="blog-panel reading" id="blogPanel">
       <div class="panel-handle" id="blogHandle"></div>
       <div class="panel-header">
         <div class="panel-header-left">
@@ -3930,6 +3774,11 @@
           <p class="blog-print-meta" id="blogPrintMeta"></p>
         </div>
         <div class="panel-header-actions">
+          <div class="editor-pager" id="readerPager" hidden>
+            <button type="button" onclick="turnPage(-1)" title="Previous page" aria-label="Previous page">‹</button>
+            <span id="readerPagerCount"></span>
+            <button type="button" onclick="turnPage(1)" title="Next page" aria-label="Next page">›</button>
+          </div>
           <button class="editor-btn theme-flip" type="button" onclick="flipTheme()" title="Light or dark" aria-label="Light or dark">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           </button>
@@ -4033,11 +3882,10 @@
               <div class="editor-problems" id="editorProblems" hidden></div>
               <div class="editor-preview-actions" id="editorPreviewActions">
                 <div class="editor-pager" id="editorPager" hidden>
-                  <button type="button" onclick="turnPreviewPage(-1)" title="Previous page" aria-label="Previous page">‹</button>
+                  <button type="button" onclick="turnPage(-1, true)" title="Previous page" aria-label="Previous page">‹</button>
                   <span id="editorPagerCount"></span>
-                  <button type="button" onclick="turnPreviewPage(1)" title="Next page" aria-label="Next page">›</button>
+                  <button type="button" onclick="turnPage(1, true)" title="Next page" aria-label="Next page">›</button>
                 </div>
-                <button type="button" class="editor-compile-btn editor-pages-btn" id="editorPagesBtn" onclick="togglePages()" title="A4 pages, or one long page">Pages</button>
                 <button type="button" class="editor-compile-btn editor-pages-btn" id="editorSkinBtn" onclick="togglePreviewSkin()"></button>
                 <button type="button" class="editor-compile-btn" id="editorProblemsBtn" onclick="toggleProblems(event)" hidden>Problems</button>
                 <button type="button" class="editor-compile-btn" id="editorCompileBtn" onclick="compileLatex()">Compile</button>
@@ -4359,8 +4207,7 @@
       <p>© 2025 Mejistus · East China University of Science and Technology</p>
     </footer>
 
-    <!-- Fixed-page paper reader. Pages are Letter-size and set in two
-         columns; a wide screen shows a two-page spread. -->
+    <!-- Open as paper: the same pages, side by side on a wide screen. -->
     <div class="paper-view" id="paperView" hidden>
       <div class="paper-view-bar">
         <div class="paper-view-title" id="paperViewTitle"></div>
@@ -4386,9 +4233,10 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=12.6.0"></script>
+    <script src="hatex/core/dist/hatex.js?v=13.0.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
-    <script src="assets/pages.js?v=12.6.0"></script>
+    <script src="assets/typeset.js?v=13.0.0"></script>
+    <script src="assets/pages.js?v=13.0.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -5460,9 +5308,17 @@
           const link = Object.assign(document.createElement('a'), { href: base + postHash(b.file), textContent: `${base}#post=${b.file}` });
           meta.append(b.date ? ' · ' : '', link);
         }
+        // A paper's pages are its sheets.
+        const sheet = A4Pages.sheets(document.getElementById('blogPanelContent'))[0];
+        let pageStyle = null;
+        if (sheet) {
+          root.classList.add('print-paper');
+          pageStyle = document.createElement('style');
+          pageStyle.textContent = `@page { size: ${sheet.offsetWidth}px ${sheet.offsetHeight}px; margin: 0; }`;
+          document.head.appendChild(pageStyle);
+        }
         // A deck's pages are its slides.
         const deck = document.querySelector('#blogPanelContent .hatex-deck');
-        let pageStyle = null;
         if (deck && +deck.dataset.w && +deck.dataset.h) {
           const W = +deck.dataset.w, H = +deck.dataset.h;
           root.classList.add('print-deck');
@@ -5472,7 +5328,7 @@
           document.head.appendChild(pageStyle);
         }
         undoPrint = () => {
-          root.classList.remove('print-post', 'print-deck');
+          root.classList.remove('print-post', 'print-deck', 'print-paper');
           if (pageStyle) pageStyle.remove();
           if (isDark() !== wantsDark()) applyTheme();
         };
@@ -5590,354 +5446,120 @@
         delete box.dataset.paperToken;
       }
 
-      // Renders an article: the HTML goes in the box, then HaTeX's runtime
-      // fits it, loads TikZ and fetches the figures as they come into view.
-      // The stylesheet is shared with decks.
-      function paintPaper(box, html, paper, options) {
-        box.classList.remove('blog-content', 'blog-deck', 'hatex');
-        box.classList.add('blog-paper');
+      // Renders an article as printed pages (assets/pages.js), in the reading
+      // panel and in the editor alike. What the box shows stays until the
+      // stylesheet and the fonts are there and the new pages are set, so
+      // nothing half done is seen. True once the pages stand.
+      async function paintPaper(box, html, paper, options) {
         delete box.dataset.deckToken;
         const token = String(Math.random());
         box.dataset.paperToken = token;
-        box.innerHTML = html;
-        const { a4, ...rest } = options || {};
-        if (a4) A4Pages.prepare(box, (columns) => paper.pageSetup({ columns }));
-        const draw = () => {
-          if (box.dataset.paperToken !== token || !box.isConnected) return;
-          box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
-          box.classList.add('hatex');
-          paper.enhance(box, rest);
-          // After HaTeX's own layout, in the same frame: nothing is painted
-          // before the pages are set.
-          if (a4) requestAnimationFrame(() => {
-            if (box.dataset.paperToken !== token) return;
-            layoutPreviewPages();
-            loadPreviewFigures(token);
-          });
-        };
-        if (hatexCssReady) draw();
-        else loadHatexCss().then(draw, () => {});
-      }
-
-      // ── Fixed-page paper reader ──
-      // A page is US Letter at 96 dpi: 816 × 1056, two 332px columns with a
-      // 24px gutter. Content is placed column by column and page by page;
-      // a block that does not fit is moved, a too-tall paragraph is split at
-      // a word boundary, and a too-tall table or listing is scaled to fit.
-      const PAPER_W = 816, PAPER_H = 1056;
-      const PAPER_COL_W = 332, PAPER_COL_H = 940, PAPER_GUTTER = 24;
-      let paperPages = null, paperPageStart = 0, paperPerView = 2;
-      let paperBuildToken = 0, paperViewOpen = false;
-      let paperRunningTitle = '';
-      const paperViewEl = () => document.getElementById('paperView');
-      const paperStageEl = () => document.getElementById('paperViewStage');
-      const paperSpreadEl = () => document.getElementById('paperSpread');
-
-      function makePaperPage(n) {
-        const page = document.createElement('article');
-        page.className = 'paper-page hatex';
-        page.innerHTML =
-          `<div class="paper-page-run"></div>` +
-          `<div class="paper-page-body"><div class="paper-col"></div><div class="paper-col"></div></div>` +
-          `<div class="paper-page-num">${n}</div>`;
-        page.querySelector('.paper-page-run').textContent = paperRunningTitle;
-        return page;
-      }
-
-      function paperSourceNodes() {
-        const content = document.getElementById('blogPanelContent');
-        let nodes = [...content.children];
-        // A two-column paper: its blocks, out of the columns on screen.
-        for (let wrap = '.hatex-twocolumn, .hatex-twocolumn > .hatex-cols-flow, .hatex-cols-chunk, .hatex-cols-chunk > .hatex-col'; nodes.some(n => n.matches(wrap));) {
-          nodes = nodes.flatMap(n => (n.matches(wrap) ? [...n.children] : [n]));
+        const page = paper.pageSetup({ columns: html.includes('hatex-twocolumn') ? 2 : 1 });
+        // The figures' sizes too, so that the pages are right before the
+        // figures are drawn; a slow connection is not waited for.
+        const [sized] = await Promise.all([paper.measure(html, 1500), loadHatexCss().catch(() => {}), A4Pages.fonts(page, html.includes('class="katex'))]);
+        const stale = () => box.dataset.paperToken !== token || !box.isConnected;
+        if (stale()) return false;
+        A4Pages.leave(box);
+        box.classList.remove('blog-content', 'blog-deck');
+        box.classList.add('blog-paper', 'hatex');
+        box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
+        box.innerHTML = sized.html;
+        A4Pages.prepare(box, page);
+        paper.enhance(box, options);
+        // After HaTeX's own layout, in the same frame: nothing is painted
+        // before the pages are set.
+        await new Promise(requestAnimationFrame);
+        if (stale()) return false;
+        // Drawings that are kept as SVG arrive in a moment; pages set without
+        // them would jump.
+        const drawing = () => box.querySelector('.latex-tikz[data-tikz-state="loading"]');
+        if (box.id === 'blogPanelContent' && drawing()) {
+          box.style.visibility = 'hidden';
+          for (let i = 0; i < 40 && drawing() && !stale(); i++) await new Promise(r => setTimeout(r, 20));
+          box.style.visibility = '';
+          if (stale()) return false;
         }
-        return nodes.map(node => {
-          const copy = node.cloneNode(true);
-          copy.querySelectorAll('.heading-anchor, .hatex-copy, .code-copy, .latex-tikz-status').forEach(el => el.remove());
-          copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-          copy.querySelectorAll('a[href^="#"]').forEach(a => a.removeAttribute('href'));
-          return copy;
+        pagesSettled = false;
+        layoutPages(box);
+        if (sized.rest) sized.rest.then(({ html: whole }) => { if (!stale()) takeSizes(box, whole); });
+        loadFigures(box, token);
+        return true;
+      }
+      // The sizes that came late, onto the figures that still wait.
+      function takeSizes(box, html) {
+        const tags = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('img.latex-img');
+        const now = new Map([...box.querySelectorAll('img.latex-img.hatex-waiting')].map(img => [img.dataset.src, img]));
+        tags.forEach(t => {
+          const img = now.get(new URL(t.getAttribute('src'), document.baseURI).href) || now.get(t.getAttribute('src'));
+          if (!img || img.hasAttribute('width') || !t.hasAttribute('width')) return;
+          for (const k of ['width', 'height', 'style']) if (t.hasAttribute(k)) img.setAttribute(k, t.getAttribute(k));
+          img.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${t.getAttribute('width')}' height='${t.getAttribute('height')}'/%3E`;
         });
+        A4Pages.onchange(box);
+      }
+      // A post without \maketitle has its title from the front matter, set as
+      // \maketitle would set it.
+      function withTitle(html, title, date) {
+        if (!title || html.includes('hatex-titleblock')) return html;
+        return `<div class="hatex-span hatex-titleblock"><div class="hatex-title" role="heading" aria-level="1">${renderInline(title)}</div>` +
+          `${date ? `<div class="hatex-date">${escHtml(date)}</div>` : ''}</div>${html}`;
       }
 
-      const paperHeading = (node) => /^H[2-4]$/.test(node.tagName);
-      const paperColumnOf = (page, i) => page.querySelectorAll('.paper-col')[i];
-      const paperBottom = (c) => c.lastElementChild
-        ? c.lastElementChild.offsetTop + c.lastElementChild.offsetHeight : 0;
-      const paperScalable = (node) => node.matches(
-        'pre, table, .latex-center, .latex-float, .latex-table-wrap, figure, .latex-tikz');
-
-      // The paragraph splitter works on word boundaries outside maths and
-      // code, so a cut never lands inside a KaTeX atom.
-      function paperCandidates(p) {
-        const out = [];
-        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-        for (let t; (t = walker.nextNode());) {
-          if (!t.data.trim()) continue;
-          if (t.parentElement.closest('.katex, svg, .latex-tikz, pre, code, .latex-tt')) continue;
-          for (let i = 1; i < t.data.length; i++) {
-            if (/\s/.test(t.data[i - 1])) out.push({ node: t, offset: i });
-          }
-        }
-        return out;
-      }
-      function paperPrefix(p, at) {
-        const range = document.createRange();
-        range.setStart(p, 0);
-        range.setEnd(at.node, at.offset);
-        const frag = range.cloneContents();
-        const clone = p.cloneNode(false);
-        clone.appendChild(frag);
-        return clone;
-      }
-      function splitPaperParagraph(p, col) {
-        const at = paperCandidates(p);
-        if (!at.length) return null;
-        let lo = 0, hi = at.length - 1, best = -1;
-        while (lo <= hi) {
-          const mid = (lo + hi) >> 1;
-          const test = paperPrefix(p, at[mid]);
-          col.appendChild(test);
-          const h = test.getBoundingClientRect().height;
-          col.removeChild(test);
-          if (h <= col.clientHeight) { best = mid; lo = mid + 1; } else hi = mid - 1;
-        }
-        if (best < 0) return null;
-        const range = document.createRange();
-        range.setStart(p, 0);
-        range.setEnd(at[best].node, at[best].offset);
-        const prefix = p.cloneNode(false);
-        prefix.appendChild(range.cloneContents());
-        range.deleteContents();
-        const first = p.firstChild;
-        if (first && first.nodeType === 3) first.data = first.data.replace(/^\s+/, '');
-        return { prefix, rest: p };
-      }
-
-      function fitPaperBlock(node, col) {
-        node.style.zoom = '';
-        col.appendChild(node);
-        const h = node.getBoundingClientRect().height;
-        const w = Math.max(node.scrollWidth || 0, node.getBoundingClientRect().width);
-        if (!h) { col.removeChild(node); return; }
-        let zoom = 1;
-        if (w > col.clientWidth) zoom = Math.min(zoom, col.clientWidth / w);
-        if (h > col.clientHeight) zoom = Math.min(zoom, col.clientHeight / h);
-        if (zoom < 0.999) node.style.zoom = Math.max(0.45, zoom).toFixed(3);
-        col.removeChild(node);
-      }
-
-      async function buildPaperPages() {
-        const token = ++paperBuildToken;
-        paperRunningTitle = (blogs[currentBlog] || {}).title || '';
-        if (document.fonts && document.fonts.ready) {
-          try { await document.fonts.ready; } catch (_) {}
-        }
-        const nodes = paperSourceNodes();
-        if (!nodes.length) return [];
-
-        const build = document.createElement('div');
-        build.style.cssText = 'position:fixed;left:-12000px;top:0;visibility:hidden;pointer-events:none;';
-        document.body.appendChild(build);
-        const pages = [];
-        let page = null, colIndex = 0;
-        const newPage = () => {
-          page = makePaperPage(pages.length + 1);
-          build.appendChild(page);
-          pages.push(page);
-          colIndex = 0;
-        };
-        const col = () => paperColumnOf(page, colIndex);
-        const nextColumn = () => {
-          if (colIndex === 0) colIndex = 1;
-          else newPage();
-        };
-        const fits = (c) => c.scrollHeight <= c.clientHeight + 1;
-        // A display wider than the measure is shrunk a little rather than
-        // pushed to a new column, which is what leaves half-empty pages.
-        const fitWidth = (node) => {
-          node.style.zoom = '';
-          const c = col();
-          c.appendChild(node);
-          const w = node.scrollWidth;
-          if (w > c.clientWidth) {
-            node.style.zoom = Math.max(0.7, c.clientWidth / w).toFixed(3);
-          }
-          c.removeChild(node);
-        };
-
-        newPage();
-        for (let i = 0; i < nodes.length; i++) {
-          let node = nodes[i];
-          fitWidth(node);
-          if (paperHeading(node) && nodes[i + 1]) fitWidth(nodes[i + 1]);
-          let placed = false;
-          for (let guard = 0; guard < 200 && !placed; guard++) {
-            const c = col();
-            const empty = !c.firstChild;
-            // Headings stay with the block that follows them. If the pair
-            // overflows by a little and the next block is a table or figure,
-            // shrink that block a few percent rather than leave a gap.
-            if (!empty && paperHeading(node) && nodes[i + 1]) {
-              const next = nodes[i + 1];
-              const used = paperBottom(c);
-              c.appendChild(node);
-              c.appendChild(next);
-              const ok = fits(c);
-              if (ok) {
-                c.removeChild(next);
-                c.removeChild(node);
-              } else {
-                const hHead = node.getBoundingClientRect().height;
-                const hNext = next.getBoundingClientRect().height;
-                const wNext = next.scrollWidth;
-                c.removeChild(next);
-                c.removeChild(node);
-                const avail = c.clientHeight - used - 2;
-                const zoomH = hNext > 0 ? (avail - hHead) / hNext : 1;
-                const zoomW = wNext > c.clientWidth ? c.clientWidth / wNext : 1;
-                const zoom = Math.min(1, zoomH, zoomW);
-                if (paperScalable(next) && zoom >= 0.8) {
-                  next.style.zoom = zoom.toFixed(3);
-                  c.appendChild(node);
-                  c.appendChild(next);
-                  if (fits(c)) { placed = true; i++; break; }
-                  c.removeChild(next);
-                  c.removeChild(node);
-                  next.style.zoom = '';
-                }
-                nextColumn();
-                continue;
-              }
-            }
-            if (!empty) {
-              c.appendChild(node);
-              if (fits(c)) { placed = true; break; }
-              c.removeChild(node);
-              nextColumn();
-              continue;
-            }
-            // A block is alone in a fresh column: it either fits, is split,
-            // or is scaled.
-            c.appendChild(node);
-            if (fits(c)) { placed = true; break; }
-            c.removeChild(node);
-            if (node.tagName === 'P') {
-              const split = splitPaperParagraph(node, c);
-              if (split) {
-                c.appendChild(split.prefix);
-                node = split.rest;
-                continue; // the remainder stays in this column/page flow
-              }
-            }
-            fitPaperBlock(node, c);
-            c.appendChild(node);
-            placed = true;
-            nextColumn();
-          }
-          if (!placed) {
-            // Last resort: keep the block rather than dropping it.
-            col().appendChild(node);
-            nextColumn();
-          }
-        }
-
-        // Remove a trailing empty page, then let images settle once.
-        if (pages.length > 1 && !pages[pages.length - 1].textContent.trim()) pages.pop();
-        const images = pages.flatMap(p => [...p.querySelectorAll('img')]).filter(img => !img.complete);
-        if (images.length) {
-          await Promise.all(images.map(img => new Promise(resolve => {
-            img.addEventListener('load', resolve, { once: true });
-            img.addEventListener('error', resolve, { once: true });
-          })));
-        }
-        if (token !== paperBuildToken) { build.remove(); return []; }
-        build.remove();
-        return pages;
-      }
-
-      function paperLayoutSpread() {
-        const stage = paperStageEl(), spread = paperSpreadEl();
-        if (!stage || !spread) return;
-        const n = spread.children.length || 1;
-        const w = n * PAPER_W + (n - 1) * PAPER_GUTTER;
-        const h = PAPER_H;
-        const aw = Math.max(200, stage.clientWidth - 88);
-        const ah = Math.max(200, stage.clientHeight - 56);
-        const scale = Math.min(aw / w, ah / h, 1.15);
-        spread.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
-      }
-
+      // ── Open as paper ──
+      // The pages of the post as they stand in the reading view, side by side
+      // where the window is wide enough.
+      let paperViewOpen = false, paperPageStart = 0, paperPerView = 2;
+      const paperViewEl = () => document.getElementById('paperView');
       function renderPaperSpread() {
-        const spread = paperSpreadEl();
-        const count = document.getElementById('paperViewCount');
-        const prev = document.getElementById('paperViewPrev');
-        const next = document.getElementById('paperViewNext');
-        if (!spread || !paperPages) return;
-        const stage = paperStageEl();
-        paperPerView = stage && stage.clientWidth >= 1180 ? 2 : 1;
+        const content = document.getElementById('blogPanelContent'), spread = document.getElementById('paperSpread');
+        const sheets = A4Pages.sheets(content);
+        if (!sheets.length) return;
+        const stage = document.getElementById('paperViewStage').getBoundingClientRect();
+        const stack = sheets[0].parentNode, w = sheets[0].offsetWidth, h = sheets[0].offsetHeight, gap = 24;
+        const side = stage.width > 700 ? 64 : 8, scaleFor = (n) => Math.min((stage.width - 2 * side) / (n * w + (n - 1) * gap), (stage.height - 32) / h, 1.6);
+        paperPerView = sheets.length > 1 && scaleFor(2) > 0.62 * scaleFor(1) ? 2 : 1;
         if (paperPerView === 2) paperPageStart -= paperPageStart % 2;
-        paperPageStart = Math.max(0, Math.min(paperPageStart, Math.max(0, paperPages.length - 1)));
-        spread.replaceChildren();
-        const end = Math.min(paperPages.length, paperPageStart + paperPerView);
-        for (let i = paperPageStart; i < end; i++) spread.appendChild(paperPages[i]);
-        if (count) count.textContent = paperPages.length
-          ? `${paperPageStart + 1}${end > paperPageStart + 1 ? '–' + end : ''} / ${paperPages.length}`
-          : '';
-        if (prev) prev.disabled = paperPageStart <= 0;
-        if (next) next.disabled = end >= paperPages.length;
-        paperLayoutSpread();
+        paperPageStart = Math.max(0, Math.min(paperPageStart, sheets.length - 1));
+        const shown = sheets.slice(paperPageStart, paperPageStart + paperPerView);
+        const frame = stack.cloneNode(false);
+        frame.style.transform = 'none';
+        frame.append(...shown.map(s => s.cloneNode(true)));
+        frame.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        frame.querySelectorAll('.hatex-copy, .heading-anchor').forEach(el => el.remove());
+        spread.className = 'paper-spread blog-paper hatex a4';
+        spread.dataset.theme = content.dataset.theme;
+        spread.lang = content.lang;
+        spread.replaceChildren(frame);
+        const scale = scaleFor(shown.length);
+        spread.style.transform = `translate(-50%, -50%) scale(${scale})`;
+        const end = paperPageStart + shown.length;
+        document.getElementById('paperViewCount').textContent = `${paperPageStart + 1}${shown.length > 1 ? `–${end}` : ''} / ${sheets.length}`;
+        document.getElementById('paperViewPrev').disabled = paperPageStart === 0;
+        document.getElementById('paperViewNext').disabled = end >= sheets.length;
       }
 
-      async function openPaperView() {
-        const b = blogs[currentBlog];
-        if (!b || !b.content || isDeck(b.content)) return;
-        const view = paperViewEl();
-        if (!view) return;
+      function openPaperView() {
+        const b = blogs[currentBlog], content = document.getElementById('blogPanelContent');
+        if (!b || !A4Pages.sheets(content).length) return;
         paperViewOpen = true;
-        paperPageStart = 0;
-        paperPages = null;
+        paperPageStart = Math.max(0, A4Pages.page(content, scrollerOf(content)) - 1);
         document.getElementById('paperViewTitle').textContent = b.title || '';
-        document.getElementById('paperSpread').replaceChildren();
-        document.getElementById('paperViewCount').textContent = 'Setting the pages…';
-        view.hidden = false;
-        const content = document.getElementById('blogPanelContent');
-        // A figure that takes very long to draw leaves its place empty.
-        await Promise.race([HaTeX.embedImages(content), new Promise(done => setTimeout(done, 12000))]);
-        if (!paperViewOpen || blogs[currentBlog] !== b) return;
-        const token = paperBuildToken + 1;
-        try {
-          const pages = await buildPaperPages();
-          if (!paperViewOpen || token !== paperBuildToken) return;
-          paperPages = pages;
-          if (!pages.length) {
-            document.getElementById('paperViewCount').textContent = 'No content';
-            return;
-          }
-          renderPaperSpread();
-        } catch (err) {
-          document.getElementById('paperViewCount').textContent = 'Could not set the pages';
-        }
+        paperViewEl().hidden = false;
+        renderPaperSpread();
       }
 
       function closePaperView() {
-        const view = paperViewEl();
-        if (!view) return;
         paperViewOpen = false;
-        paperBuildToken++;
-        paperPages = null;
-        view.hidden = true;
+        paperViewEl().hidden = true;
         document.getElementById('paperSpread').replaceChildren();
         const btn = document.getElementById('blogPaperBtn');
         if (btn) btn.focus({ preventScroll: true });
       }
 
       function turnPaperSpread(dir) {
-        if (!paperPages || !paperPages.length) return;
-        const step = paperPerView;
-        let next = paperPageStart + dir * step;
-        if (step === 2) next -= next % 2;
-        next = Math.max(0, Math.min(next, paperPages.length - 1));
+        const last = A4Pages.sheets(document.getElementById('blogPanelContent')).length - 1;
+        const next = Math.max(0, Math.min(paperPageStart + dir * paperPerView, last));
         if (next === paperPageStart) return;
         paperPageStart = next;
         renderPaperSpread();
@@ -5953,7 +5575,7 @@
           parsedHtmlCache.set(i, html);
           return html;
         }
-        const html = blogs[i].paper.html();
+        const b = blogs[i], html = isDeck(b.content) ? b.paper.html() : withTitle(b.paper.html(), b.title, formatDate(b.date));
         parsedHtmlCache.set(i, html);
         while (parsedHtmlCache.size > PARSED_CACHE_MAX) {
           parsedHtmlCache.delete(parsedHtmlCache.keys().next().value);
@@ -6006,6 +5628,7 @@
           `Blog · ${i + 1} of ${blogs.length}`;
         document.getElementById("blogPanelTitle").innerHTML = renderInline(b.title);
         const content = document.getElementById("blogPanelContent");
+        const panel = document.getElementById('blogPanel');
         document.getElementById("blogCounter").textContent =
           `${i + 1} / ${blogs.length}`;
         document.getElementById("blogBtnPrev").disabled = i === 0;
@@ -6015,7 +5638,10 @@
         const heading = `<h1>${renderInline(b.title)}</h1>`;
         if (!b.paper) {
           // On its way, or not to be had.
+          A4Pages.leave(content);
           leaveDeck(content);
+          panel.classList.remove('paged', 'has-deck');
+          updatePager(content);
           masthead.innerHTML = `${heading}<p>${[formatDate(b.date), b.tag].filter(Boolean).map(escHtml).join(' · ')}</p>`;
           content.innerHTML = b.failed
             ? `<p class="blog-note">This post could not be loaded. <button type="button" onclick="showBlog(${i})">Try again</button></p>`
@@ -6027,23 +5653,29 @@
         }
         const deck = isDeck(b.content);
         const html = deck ? '' : getParsedHtml(i);
+        panel.classList.toggle('paged', !deck);
+        panel.classList.toggle('has-deck', deck);
+        A4Pages.leave(content);
+        content.replaceChildren();
+        let set = Promise.resolve(true);
         if (deck) renderDeck(content, b.paper);
-        else paintPaper(content, html, b.paper);
+        else set = paintPaper(content, html, b.paper);
+        updatePager(content);
         // Screen readers pick a voice from this; the page shell is English but
         // most posts are not.
         const text = (b.content || '').slice(0, 4000);
         const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
         content.lang = cjk > text.replace(/\s/g, '').length * 0.15 ? 'zh' : 'en';
         const readTime = readingTime(b);
-        // A paper that has \maketitle shows its own title and authors.
-        const ownTitle = html.includes('hatex-titleblock');
-        masthead.innerHTML = deck ? '' : `${ownTitle ? '' : heading}<p>${
+        masthead.innerHTML = deck ? '' : `<p>${
           [formatDate(b.date), b.tag, readTime && `${readTime.minutes} min read`].filter(Boolean).map(escHtml).join(' · ')}</p>`;
-        buildToc();
         enhanceReading(content, b);
+        buildToc();
+        if (!deck) set = set.then((ok) => { if (ok) buildToc(); return ok; });
         document.getElementById('blogPdfBtn').style.display = 'flex';
         paperBtn.style.display = deck ? 'none' : 'flex';
         document.querySelector(".blog-panel .panel-body").scrollTop = 0;
+        return set;
       };
 
       // Shows a post now if its text is here, and otherwise when it arrives.
@@ -6058,7 +5690,7 @@
           if (blogs[currentBlog] !== b || editorActive) return;
           i = currentBlog;
         }
-        renderBlog(i);
+        await renderBlog(i);
       }
 
       function navigateBlog(dir) {
@@ -6216,7 +5848,7 @@
         // Don't intercept keys when editor is active
         if (editorActive) return;
         // Nor while a slide deck is being presented: its keys change slides.
-        if (document.querySelector('.hatex-presenting')) return;
+        if (document.querySelector('.hatex-presenting') || paperViewOpen) return;
 
         const poemPanelOpen = document.getElementById("poemPanel").classList.contains("open");
         const blogPanelOpen = document.getElementById("blogPanel").classList.contains("open");
@@ -6375,89 +6007,77 @@
         target.classList.add('latex-flash');
       });
 
-      // ── A4 pages in the preview (assets/pages.js) ──
-      // On by default; on a phone a whole sheet is too small to read, so there
-      // the text runs on unless the switch says otherwise.
-      const PAGES_KEY = 'editor_pages';
-      const pagesOn = () => {
-        const saved = localStorage.getItem(PAGES_KEY);
-        return saved === null ? !onPhone() : saved === '1';
-      };
-      function togglePages() {
-        localStorage.setItem(PAGES_KEY, pagesOn() ? '0' : '1');
-        updatePreview();
-      }
-      function layoutPreviewPages() {
-        const pv = document.getElementById('editorPreview');
+      // ── Pages, in the reading view and the preview (assets/pages.js) ──
+      // What scrolls them: the preview itself, and the body of the reading panel.
+      const scrollerOf = (box) => (box.id === 'blogPanelContent' ? document.getElementById('blogReadBody') : box);
+      const readingBox = () => document.getElementById(editorActive ? 'editorPreview' : 'blogPanelContent');
+      let pagesTimer = 0, pagesCost = 0, pagesSettled = false;
+      function layoutPages(box) {
         const t = performance.now();
-        A4Pages.paginate(pv);
+        A4Pages.paginate(box);
         pagesCost = performance.now() - t;
-        updatePager();
+        updatePager(box);
+        if (paperViewOpen && box.id === 'blogPanelContent') renderPaperSpread();
       }
       // A figure, a font or a picture arrived and changed a height: set the
       // pages again, with the reader's place kept.
-      let pagesTimer = 0, pagesCost = 0;
-      A4Pages.onchange = () => {
+      A4Pages.onchange = (box) => {
         clearTimeout(pagesTimer);
         pagesTimer = setTimeout(() => {
-          const pv = document.getElementById('editorPreview');
-          if (!editorActive || !pv.classList.contains('a4')) return;
-          const anchor = pv.scrollTop > 0 ? previewAnchor() : null;
-          layoutPreviewPages();
-          restorePreviewAnchor(anchor);
-          rememberSyncPoint();
-        }, Math.max(120, 3 * pagesCost)); // a very long paper less often
+          if (box !== readingBox() || !box.classList.contains('a4')) return;
+          const anchor = scrollerOf(box).scrollTop > 0 ? previewAnchor(box) : null;
+          pagesSettled = true;
+          layoutPages(box);
+          restorePreviewAnchor(anchor, box);
+          if (editorActive) rememberSyncPoint(); else queueReadingPosition();
+        }, pagesSettled ? Math.max(120, 3 * pagesCost) : 80); // a very long paper less often
       };
       // All figures are read, one after another, so that the page count is
       // that of the whole paper and not only of what has been looked at.
-      async function loadPreviewFigures(token) {
-        const pv = document.getElementById('editorPreview');
-        for (const img of [...pv.querySelectorAll('img.hatex-waiting')]) {
+      async function loadFigures(box, token) {
+        for (const img of [...box.querySelectorAll('img.hatex-waiting')]) {
           await new Promise(done => (window.requestIdleCallback || setTimeout)(done));
-          if (pv.dataset.paperToken !== token || !editorActive) return;
+          if (box.dataset.paperToken !== token || box !== readingBox()) return;
           if (!img.classList.contains('hatex-waiting')) continue;
-          await HaTeX.embedImages(pv, { only: [img] }).catch(() => {});
+          await HaTeX.embedImages(box, { only: [img] }).catch(() => {});
           img.classList.remove('hatex-waiting');
         }
       }
-      function updatePager() {
-        const pv = document.getElementById('editorPreview');
-        const total = A4Pages.sheets(pv).length;
-        const deck = pv.classList.contains('blog-deck');
-        document.getElementById('editorPager').hidden = !total;
-        document.getElementById('editorPagerCount').textContent = total ? `${A4Pages.page(pv)} / ${total}` : '';
-        const btn = document.getElementById('editorPagesBtn');
-        btn.hidden = deck;
-        btn.setAttribute('aria-pressed', String(pagesOn()));
-        updateSkinButton();
+      function updatePager(box = document.getElementById('editorPreview')) {
+        const total = A4Pages.sheets(box).length, id = box.id === 'editorPreview' ? 'editorPager' : 'readerPager';
+        document.getElementById(id).hidden = !total;
+        document.getElementById(`${id}Count`).textContent = total ? `${A4Pages.page(box, scrollerOf(box))} / ${total}` : '';
+        if (box.id === 'editorPreview') updateSkinButton();
       }
-      function turnPreviewPage(dir) {
-        const pv = document.getElementById('editorPreview');
-        const all = A4Pages.sheets(pv);
-        const to = all[Math.max(0, Math.min(all.length - 1, A4Pages.page(pv) - 1 + dir))];
+      function turnPage(dir) {
+        const box = readingBox(), scroller = scrollerOf(box), all = A4Pages.sheets(box);
+        const to = all[Math.max(0, Math.min(all.length - 1, A4Pages.page(box, scroller) - 1 + dir))];
         if (!to) return;
         cancelAnchorHold();
-        pv.scrollTo({ top: pv.scrollTop + to.getBoundingClientRect().top - pv.getBoundingClientRect().top - 12, behavior: motionOff() ? 'auto' : 'smooth' });
+        scroller.scrollTo({ top: scroller.scrollTop + to.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12, behavior: motionOff() ? 'auto' : 'smooth' });
       }
-      (function () {
-        const pv = document.getElementById('editorPreview');
+      ['editorPreview', 'blogPanelContent'].forEach((id) => {
+        const box = document.getElementById(id), scroller = scrollerOf(box);
         let queued = false;
-        pv.addEventListener('scroll', () => {
-          if (queued || !pv.classList.contains('a4')) return;
+        scroller.addEventListener('scroll', () => {
+          if (queued || !box.classList.contains('a4')) return;
           queued = true;
-          requestAnimationFrame(() => { queued = false; updatePager(); });
+          requestAnimationFrame(() => { queued = false; updatePager(box); });
         }, { passive: true });
         // The pane changed width: the sheets are scaled, nothing is set again.
+        let width = 0;
         new ResizeObserver(() => {
-          if (!pv.classList.contains('a4') || !pv.clientWidth) return;
-          if (!A4Pages.sheets(pv).length) { layoutPreviewPages(); return; }
-          const at = pv.scrollTop / Math.max(1, pv.scrollHeight);
-          A4Pages.fit(pv);
-          pv.scrollTop = at * pv.scrollHeight;
-          markSyncWrite(pv);
-          updatePager();
-        }).observe(pv);
-      })();
+          if (!box.classList.contains('a4') || !box.clientWidth) return;
+          if (!A4Pages.sheets(box).length) { layoutPages(box); return; }
+          if (box.clientWidth === width) return;
+          width = box.clientWidth;
+          const at = scroller.scrollTop / Math.max(1, scroller.scrollHeight);
+          A4Pages.fit(box);
+          scroller.scrollTop = at * scroller.scrollHeight;
+          if (scroller === box) markSyncWrite(box);
+          updatePager(box);
+        }).observe(box);
+      });
 
       // The preview changed width: HaTeX fits its boxes and slides again.
       function refitPreview() {
@@ -6927,10 +6547,10 @@
           // The preview stays; its line numbers now are those of this file.
           const pv = document.getElementById('editorPreview'), top = pv.scrollTop;
           lastCompiledPost = null;
-          updatePreview();
-          pv.scrollTop = top;
-          markSyncWrite(pv);
+          const set = updatePreview();
           runLint();
+          if (set) set.then(() => { if (editorFile === name) { pv.scrollTop = top; markSyncWrite(pv); if (line) goToLine(line); } });
+          return;
         }
         if (line) goToLine(line);
       }
@@ -6960,6 +6580,7 @@
           isFullscreen = true;
         }
         document.getElementById('blogReadBody').classList.add('hidden');
+        panel.classList.remove('reading');
         document.getElementById('blogNavBar').style.display = 'none';
         // It saves the post as published; closing the editor re-renders and brings it back.
         document.getElementById('blogPdfBtn').style.display = 'none';
@@ -7004,6 +6625,7 @@
         document.getElementById('editorPreview').replaceChildren();
         setPreviewSkin(null);
         document.getElementById('blogReadBody').classList.remove('hidden');
+        document.getElementById('blogPanel').classList.add('reading');
         document.getElementById('blogNavBar').style.display = '';
         document.getElementById('editorContainer').classList.remove('active');
         document.getElementById('blogEditBtn').classList.remove('active');
@@ -7021,9 +6643,8 @@
 
       // What the preview is showing, named by the source line it came from, so
       // the same thing can be put back at the same height after a re-render.
-      function previewAnchor() {
-        const pv = document.getElementById('editorPreview');
-        const top = pv.getBoundingClientRect().top;
+      function previewAnchor(pv = document.getElementById('editorPreview')) {
+        const top = scrollerOf(pv).getBoundingClientRect().top;
         const seen = new Map();
         for (const el of pv.querySelectorAll('[data-line]')) {
           const line = +el.dataset.line;
@@ -7035,9 +6656,9 @@
         }
         return null;
       }
-      function restorePreviewAnchor(anchor) {
+      function restorePreviewAnchor(anchor, pv = document.getElementById('editorPreview')) {
         if (!anchor) return;
-        const pv = document.getElementById('editorPreview');
+        const scroller = scrollerOf(pv);
         let target = null, bestLine = -Infinity;
         const seen = new Map();
         pv.querySelectorAll('[data-line]').forEach(el => {
@@ -7048,8 +6669,8 @@
           if (bestLine !== Infinity && n <= anchor.line && n > bestLine) { bestLine = n; target = el; }
         });
         if (!target) return;
-        pv.scrollTop += (target.getBoundingClientRect().top - pv.getBoundingClientRect().top) - anchor.offset;
-        markSyncWrite(pv);                 // putting it back is not navigation
+        scroller.scrollTop += (target.getBoundingClientRect().top - scroller.getBoundingClientRect().top) - anchor.offset;
+        if (scroller === pv) markSyncWrite(pv);                 // putting it back is not navigation
       }
       // The lines that actually changed, as a range in the new text.
       function changedLineRange(before, after) {
@@ -7152,22 +6773,31 @@
         document.getElementById('blogPanelTitle').innerHTML = renderInline(editorPaper.meta().title || 'Untitled');
         const inMain = editorFile === editorPaper.main;
         const lines = inMain ? undefined : { linesOf: editorFile };
-        A4Pages.leave(pv);
-        if (inMain && !splitFrontMatter(md).body.trim()) showStarter(pv);
-        else if (isDeck(editorPaper.source())) renderDeck(pv, editorPaper, { tikzErrors: true }, lines);
-        else paintPaper(pv, editorPaper.html(lines), editorPaper, { tikzErrors: true, a4: pagesOn() });
-        updatePager();
-        if (anchor) {
-          restorePreviewAnchor(anchor);
-          rememberSyncPoint();
-          animatePreviewRange(range);
-          holdPreviewAnchor(anchor, 420);
-        } else {
-          pv.scrollTop = 0;
-          markSyncWrite(pv);
-        }
         lastCompiledSource = md;
         lastCompiledPost = post;
+        let set = Promise.resolve(true);
+        if (inMain && !splitFrontMatter(md).body.trim()) { A4Pages.leave(pv); showStarter(pv); }
+        else if (isDeck(editorPaper.source())) { A4Pages.leave(pv); renderDeck(pv, editorPaper, { tikzErrors: true }, lines); }
+        else {
+          const meta = editorPaper.meta();
+          set = paintPaper(pv, withTitle(editorPaper.html(lines), meta.title, formatDate(meta.date)), editorPaper, { tikzErrors: true });
+        }
+        const done = (ok) => {
+          if (!ok || !editorActive) return;
+          updatePager();
+          if (anchor) {
+            restorePreviewAnchor(anchor);
+            rememberSyncPoint();
+            animatePreviewRange(range);
+            holdPreviewAnchor(anchor, 420);
+          } else {
+            pv.scrollTop = 0;
+            markSyncWrite(pv);
+          }
+        };
+        if (pv.dataset.paperToken) return set.then(done);
+        done(true);
+        return set;
       }
 
       function toggleSnippetHelp(e) {
@@ -9204,7 +8834,7 @@
 
         // Saving compiles first, so TikZ pictures match what is being saved.
         if (document.getElementById('editorCompileBtn').classList.contains('stale')) {
-          updatePreview();
+          await updatePreview();
         }
 
         const saveBtn = document.getElementById('editorSaveBtn');
@@ -9849,6 +9479,18 @@
       document.getElementById('blogPanelContent').addEventListener('dblclick', (e) => {
         if (e.target.closest('a, button, pre, .hatex-copy, .code-copy, .katex')) return;
         openPaperView();
+      });
+      // A reference leads to the page it points to.
+      document.getElementById('paperSpread').addEventListener('click', (e) => {
+        const a = e.target.closest('a[href^="#"]');
+        if (!a) return;
+        e.preventDefault();
+        const content = document.getElementById('blogPanelContent');
+        const target = content.querySelector('#' + CSS.escape(decodeURIComponent(a.getAttribute('href').slice(1))));
+        const at = target ? A4Pages.sheets(content).findIndex(s => s.contains(target)) : -1;
+        if (at < 0) return;
+        paperPageStart = at;
+        renderPaperSpread();
       });
       window.addEventListener('resize', () => { if (paperViewOpen) renderPaperSpread(); });
       document.addEventListener('keydown', (e) => {

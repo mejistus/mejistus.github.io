@@ -93,7 +93,9 @@
   .btn, .panel-nav-btn, .theme-menu
 ) { font-family: var(--serif); }
 :root[data-theme="folio"] body *:not(.hatex, .hatex *, .paper-view *, .editor-caret) { border-radius: 0; }
-:root[data-theme="folio"] ::selection { background: var(--mark); color: var(--ink); }
+/* On the root only: the rest inherits it. A rule for every element made each
+   page break of a long paper twice as slow. */
+:root[data-theme="folio"]::selection, :root[data-theme="folio"] :is(body, input, textarea)::selection { background: var(--mark); color: var(--ink); }
 :root[data-theme="folio"] .editor-textarea::selection { background: var(--mark); color: transparent; }
 :root[data-theme="folio"] :focus-visible { outline: 2px dotted var(--ink); outline-offset: 3px; }
 :root[data-theme="folio"] .editor-textarea:focus-visible { outline: none; }
@@ -498,7 +500,7 @@
 [data-theme="folio"] .blog-panel .panel-header-actions { gap: 2px; margin-left: 10px; }
 [data-theme="folio"] .blog-panel :is(.editor-btn, .panel-close) { width: 32px; height: 32px; margin: 0; }
 @media screen {
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)):not(.past-title) .panel-title { opacity: 0; }
+  [data-theme="folio"] .blog-panel.reading:not(.past-title) .panel-title { opacity: 0; }
   /* Previous and next sit at the left end of the bar. */
   [data-theme="folio"] .blog-panel .panel-nav {
     position: absolute;
@@ -509,7 +511,7 @@
     border: 0;
     gap: 2px;
   }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .panel-header-left { padding-left: 134px; }
+  [data-theme="folio"] .blog-panel.reading .panel-header-left { padding-left: 134px; }
   [data-theme="folio"] .blog-panel .panel-nav-btn { width: 30px; height: 32px; padding: 0; justify-content: center; border-color: transparent; font-size: 0; }
   [data-theme="folio"] .blog-panel .panel-nav-btn:hover:not(:disabled) { border-color: var(--ink); }
   [data-theme="folio"] .blog-panel .panel-nav-btn::before { content: "←"; font-size: 16px; }
@@ -527,7 +529,9 @@
 [data-theme="folio"] .post-masthead h1 { font-size: clamp(25px, 2.6vw, 36px); line-height: 1.3; text-wrap: balance; }
 [data-theme="folio"] .post-masthead p { margin-top: 6px; font-size: 13.5px; color: var(--muted); }
 [data-theme="folio"] .blog-panel .panel-body { padding: 26px 32px 64px; }
-[data-theme="folio"] .blog-panel .panel-body:has(> .blog-deck) { padding-block: 16px; }
+[data-theme="folio"] .blog-panel.has-deck .panel-body { padding-block: 16px; }
+[data-theme="folio"] .blog-panel.paged .panel-body { background: var(--sand); }
+[data-theme="folio"] #readerPager { margin-right: 6px; }
 
 /* The post's contents: a menu on small screens, a rail that folds on wide ones. */
 [data-theme="folio"] .blog-toc { box-shadow: none; border-color: var(--ink); }
@@ -536,10 +540,10 @@
 [data-theme="folio"] .blog-toc-item.active { background: var(--mark); color: var(--ink); font-weight: 700; }
 [data-theme="folio"] .blog-toc-num { margin-right: 0.4em; color: var(--muted); font-weight: 400; }
 @media screen and (min-width: 1100px) {
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc]:has(#blogReadBody:not(.hidden)) { --toc: min(var(--toc-w, 232px), 40vw); padding-left: var(--toc); }
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel:has(#blogReadBody:not(.hidden)) #blogTocBtn { border-color: var(--border); background: var(--sand); }
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc].reading { --toc: min(var(--toc-w, 232px), 40vw); padding-left: var(--toc); }
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel.reading #blogTocBtn { border-color: var(--border); background: var(--sand); }
   /* fixed to the sheet, not the window: the sheet is transformed */
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc]:has(#blogReadBody:not(.hidden)) .blog-toc {
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc].reading .blog-toc {
     display: block;
     position: fixed;
     inset: 0 auto 0 0;
@@ -550,8 +554,8 @@
     border-right: 1px solid var(--border);
     font-size: 12.5px;
   }
-  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc]:has(#blogReadBody:not(.hidden)) #tocResizer { display: block; position: absolute; left: calc(var(--toc) - 5px); z-index: 30; }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc::before {
+  :root[data-theme="folio"]:not([data-toc-off]) .blog-panel[data-toc].reading #tocResizer { display: block; position: absolute; left: calc(var(--toc) - 5px); z-index: 30; }
+  [data-theme="folio"] .blog-panel.reading .blog-toc::before {
     content: "Contents";
     display: block;
     margin-bottom: 12px;
@@ -560,15 +564,15 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc-item { padding: 2px 0; font-size: 12.5px; }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc-item.h3 { padding-left: 12px; }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc-item.h4 { padding-left: 24px; font-size: 12px; }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .blog-toc-num { min-width: 1.4em; }
+  [data-theme="folio"] .blog-panel.reading .blog-toc-item { padding: 2px 0; font-size: 12.5px; }
+  [data-theme="folio"] .blog-panel.reading .blog-toc-item.h3 { padding-left: 12px; }
+  [data-theme="folio"] .blog-panel.reading .blog-toc-item.h4 { padding-left: 24px; font-size: 12px; }
+  [data-theme="folio"] .blog-panel.reading .blog-toc-num { min-width: 1.4em; }
 }
 @media (max-width: 768px) {
   [data-theme="folio"] .blog-panel .panel-body { padding: 20px 18px 48px; }
   [data-theme="folio"] .blog-panel .panel-nav-counter { display: none; }
-  [data-theme="folio"] .blog-panel:has(#blogReadBody:not(.hidden)) .panel-header-left { padding-left: 66px; }
+  [data-theme="folio"] .blog-panel.reading .panel-header-left { padding-left: 66px; }
   [data-theme="folio"] .blog-panel .panel-header { padding-right: 8px; }
 }
 
@@ -585,7 +589,7 @@
 [data-theme="folio"] .blog-content th { border-block: 1px solid var(--ink); background: var(--tint); font-weight: 700; }
 
 /* LaTeX posts, drawn by HaTeX from these variables */
-:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex {
+:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview, #paperSpread).blog-paper.hatex {
   --hx-font-body: var(--serif);
   --hx-font-heading: var(--serif);
   --hx-font-mono: var(--mono);
@@ -602,80 +606,65 @@
   --hx-tok-punct: var(--tok-punct);
   --hx-tok-verbatim: var(--tok-verbatim);
 }
-:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex:not(.a4) {
-  max-width: min(var(--reader, 740px), 100%);
-  font-family: var(--serif);
-  font-size: clamp(17px, 1.2vw, 19px);
-  line-height: 1.85;
-}
-/* A two-column paper keeps its columns from tablet width up, so it is set
-   smaller, as on paper, and may use the whole sheet. */
-:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex:not(.a4):has(> .hatex-twocolumn) {
-  --hx-cols-min: 36;
-  max-width: min(1080px, 100%);
-  font-size: 15px;
-  line-height: 1.65;
-}
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) h2 { font-size: 23px; line-height: 1.45; padding-bottom: 9px; border-bottom: 1px solid var(--ink); }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) h3 { font-size: 18.5px; line-height: 1.5; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) h4 { font-size: 17px; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-secnum { color: var(--muted); }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) pre { border: 0; border-left: 2px solid var(--ink); border-radius: 0; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) :not(pre) > code { background: var(--tint); border-radius: 0; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) blockquote { padding: 14px 18px; border: 0; background: var(--tint); font-style: normal; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-abstract { max-width: none; padding: 22px 24px; background: var(--tint); font-size: 16px; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-abstract-title { text-align: left; }
-/* Ragged right, like the notes this follows: justified text at this measure
-   opens wide gaps around formulas. */
-:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex:not(.a4) :is(p, li):not(:is(.latex-float, .latex-center, .latex-subfloat, .latex-centered) *) { text-align: left; hyphens: manual; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) :is(blockquote, .latex-abstract) > :last-child { margin-bottom: 0; }
-/* Theorems carry a bar, definitions the tint, examples the paler tint,
-   remarks a dashed bar. markEnvironments() in index.html adds env-*. */
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm { padding: 2px 0 2px 16px; border-left: 2px solid var(--ink); }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm.env-def { padding: 16px 18px; border: 0; background: var(--tint); }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm.env-exa { padding: 14px 18px; border: 0; background: var(--sand); }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm.env-rmk { border-left: 1px dashed #9a9a9a; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm p { font-style: normal; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm > :last-child { margin-bottom: 0; }
-:root[data-theme="folio"] .blog-paper.hatex:not(.a4) .latex-thm .latex-thm-head { font-weight: 700; }
 
-/* ── The editor's preview as printed pages (assets/pages.js) ──
+/* ── Articles as printed pages, wherever they show (assets/pages.js) ──
    Size, margins and columns come from the document class as --a4-*; the look
    of the text is HaTeX's (.latex-page in hatex.css). The stack is scaled as
    one to the pane, so a line breaks in the same place at any width. */
 :root[data-theme="folio"] #editorPreview.a4 { max-width: none; margin: 0; padding: 12px 14px; background: var(--sand); }
-#editorPreview.a4 .a4-host { margin: 0 auto; overflow: hidden; }
-#editorPreview.a4 .a4-stack { width: var(--a4-w); transform-origin: 0 0; }
-#editorPreview.a4 .a4-sheet {
+:root[data-theme="folio"] :is(#blogPanelContent, #paperSpread).a4 { max-width: none; margin: 0; padding: 0; background: none; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-host { margin: 0 auto; overflow: hidden; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-stack { width: var(--a4-w); transform-origin: 0 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-sheet {
   box-sizing: border-box; position: relative; width: var(--a4-w); min-height: var(--a4-h); margin: 0 0 18px;
   padding: calc(var(--a4-top) - 1px) 0 0 calc(var(--a4-left) - 1px); background: var(--cream); border: 1px solid var(--border);
 }
-#editorPreview.a4 .a4-sheet:last-of-type { margin-bottom: 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-sheet:last-of-type { margin-bottom: 0; }
 /* TeX's first baseline is a type size below the top; a line box is higher. */
-#editorPreview.a4 .a4-body { width: var(--a4-tw); height: calc(var(--a4-h) - var(--a4-top) - var(--a4-low) + var(--pg-line) - var(--pg-size)); }
-#editorPreview.a4 .a4-flow { width: var(--a4-tw); }
-#editorPreview.a4 :is(.a4-top, .a4-col, .a4-flow) { display: flow-root; min-width: 0; }
-#editorPreview.a4 :is(.a4-flow, .latex-footnotes)[hidden] { display: none; }
-#editorPreview.a4 .a4-cols { display: flex; align-items: flex-start; gap: var(--a4-sep); }
-#editorPreview.a4 .a4-col { position: relative; flex: 0 0 var(--a4-cw); width: var(--a4-cw); }
-#editorPreview.a4 .a4-notes { position: absolute; inset-inline: 0; }
-#editorPreview.a4 .a4-num { position: absolute; inset: auto 0 var(--a4-foot); text-align: center; line-height: 1; text-indent: 0; }
-#editorPreview.a4 .two .a4-flow { width: var(--a4-cw); }
-#editorPreview.a4 .two .a4-flow > .hatex-span { width: var(--a4-tw); }
-#editorPreview.a4 :is(.a4-col, .a4-top) > :first-child { margin-top: 0 !important; }
-#editorPreview.a4 :is(.a4-col, .a4-top) > .latex-vskip:first-child { display: none; }
-#editorPreview.a4 .hatex-split-after > :first-child { margin-top: 0 !important; }
-#editorPreview.a4 .two .latex-float.latex-wrap { float: none; margin-inline: auto; }
-#editorPreview.a4 a { overflow-wrap: anywhere; }
-#editorPreview.a4 ol > li.hatex-split-after, #editorPreview.a4 ul > li.hatex-split-after { list-style: none; }
-#editorPreview.a4 li.hatex-split-after::marker { content: ""; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-body { width: var(--a4-tw); height: calc(var(--a4-h) - var(--a4-top) - var(--a4-low) + var(--pg-line) - var(--pg-size)); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-flow { width: var(--a4-tw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-top, .a4-col, .a4-flow) { display: flow-root; min-width: 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-flow, .latex-footnotes)[hidden] { display: none; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-cols { display: flex; align-items: flex-start; gap: var(--a4-sep); }
+/* A page or a column of floats alone: \@fptop, \@fpsep and \@fpbot are 1, 2 and 1 parts of what is free. */
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .pg-fp { display: flex; flex-direction: column; justify-content: space-around; gap: 10.6px; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .pg-fp > * { margin-block: 0 !important; flex: none; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-col { position: relative; flex: 0 0 var(--a4-cw); width: var(--a4-cw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-notes { position: absolute; inset-inline: 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-num { position: absolute; inset: auto auto var(--a4-foot) var(--a4-left); text-align: center; line-height: 1; text-indent: 0; }
+/* The running heads: their baseline stands at --a4-head, the line under them below it. */
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-head { position: absolute; top: 0; left: var(--a4-left); font: var(--a4-head-font); text-indent: 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-head, .a4-num) { display: flex; align-items: baseline; width: var(--a4-tw); white-space: nowrap; font-kerning: normal; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-head, .a4-num).mid > :is(:first-of-type, :last-of-type) { flex: 1 1 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-head, .a4-num) > :last-of-type { margin-left: auto; text-align: right; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-num:not(.mid) { white-space: normal; text-align: left; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-head::before { content: ''; width: 0; height: var(--a4-head); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-head.ruled::after { content: ''; position: absolute; inset-inline: 0; top: calc(var(--a4-head) + var(--a4-rule-gap)); height: var(--a4-rule); background: currentColor; }
+/* The notice of the conference at the foot of the first column. */
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-low { border: 0; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-low .pg-low-short { border-top: 0.53px solid; border-image: linear-gradient(to right, currentColor 5pc, transparent 5pc) 1; padding-top: 4px; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-low .pg-low-full { border-top: 0.53px solid; padding-top: 3px; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .pg-venue { margin-top: 10px; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .two .a4-flow { width: var(--a4-cw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .two .a4-flow > .hatex-span { width: var(--a4-tw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-col, .a4-top) > :first-child { margin-top: 0 !important; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-col, .a4-top) > .latex-vskip:first-child { display: none; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .hatex-split-after > :first-child { margin-top: 0 !important; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .two .latex-float.latex-wrap { float: none; margin-inline: auto; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 a { overflow-wrap: anywhere; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .latex-table a { overflow-wrap: normal; }
+.a4 .heading-anchor { position: absolute; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 ol > li.hatex-split-after, :is(#editorPreview, #blogPanelContent, #paperSpread).a4 ul > li.hatex-split-after { list-style: none; }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 li.hatex-split-after::marker { content: ""; }
+#paperSpread.a4 .a4-stack { display: flex; gap: 24px; width: max-content; }
+#paperSpread.a4 .a4-stack > .a4-sheet { flex: none; margin: 0; border-color: transparent; }
+@media (max-width: 768px) { #readerPager { display: none; } }
 .editor-pager { display: flex; align-items: center; gap: 0.15rem; font: 500 0.7rem "Inter", sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .editor-pager[hidden] { display: none; }
 .editor-pager button { padding: 0.1rem 0.45rem; border: 0; background: none; color: inherit; font-size: 0.95rem; line-height: 1.2; cursor: pointer; }
 .editor-pager button:hover { color: var(--ink); }
 /* The paper on the other ground for now: the pane takes its colours along. */
 #editorPreview[data-skin] { color: var(--ink); background: var(--cream); }
-.editor-pages-btn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 
 /* ── Dialogs and floating tools ── */
 [data-theme="folio"] :is(.auth-modal, .section-editor-card, .publish-bar) { border: 1px solid var(--ink); box-shadow: none; }
