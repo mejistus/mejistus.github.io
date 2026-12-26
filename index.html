@@ -1065,7 +1065,7 @@
         padding: 0;
       }
       #blogPanelContent.blog-paper.hatex,
-      #editorPreview.blog-paper.hatex {
+      #editorPreview.blog-paper.hatex:not(.a4) {
         --hx-font-body: "Times New Roman", "Nimbus Roman", "TeX Gyre Termes",
           "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
         --hx-font-heading: var(--hx-font-body);
@@ -1083,7 +1083,7 @@
         line-height: 1.65;
       }
       #blogPanelContent.blog-paper.hatex p,
-      #editorPreview.blog-paper.hatex p {
+      #editorPreview.blog-paper.hatex:not(.a4) p {
         text-align: justify;
         hyphens: auto;
       }
@@ -1093,10 +1093,10 @@
       #blogPanelContent.blog-paper.hatex .latex-center p,
       #blogPanelContent.blog-paper.hatex .latex-subfloat p,
       #blogPanelContent.blog-paper.hatex .latex-centered p,
-      #editorPreview.blog-paper.hatex .latex-float p,
-      #editorPreview.blog-paper.hatex .latex-center p,
-      #editorPreview.blog-paper.hatex .latex-subfloat p,
-      #editorPreview.blog-paper.hatex .latex-centered p,
+      #editorPreview.blog-paper.hatex:not(.a4) .latex-float p,
+      #editorPreview.blog-paper.hatex:not(.a4) .latex-center p,
+      #editorPreview.blog-paper.hatex:not(.a4) .latex-subfloat p,
+      #editorPreview.blog-paper.hatex:not(.a4) .latex-centered p,
       #paperView .paper-page .latex-float p,
       #paperView .paper-page .latex-center p,
       #paperView .paper-page .latex-subfloat p,
@@ -1104,7 +1104,7 @@
         text-align: center;
       }
       #blogPanelContent.blog-paper.hatex h2,
-      #editorPreview.blog-paper.hatex h2 {
+      #editorPreview.blog-paper.hatex:not(.a4) h2 {
         margin-top: 1.6em;
       }
 
@@ -3829,7 +3829,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=12.5.0" />
+    <link rel="stylesheet" href="assets/folio.css?v=12.6.0" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4386,9 +4386,9 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=12.5.1"></script>
+    <script src="hatex/core/dist/hatex.js?v=12.6.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
-    <script src="assets/pages.js?v=12.4.0"></script>
+    <script src="assets/pages.js?v=12.6.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -5601,7 +5601,7 @@
         box.dataset.paperToken = token;
         box.innerHTML = html;
         const { a4, ...rest } = options || {};
-        if (a4) A4Pages.prepare(box);
+        if (a4) A4Pages.prepare(box, (columns) => paper.pageSetup({ columns }));
         const draw = () => {
           if (box.dataset.paperToken !== token || !box.isConnected) return;
           box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
