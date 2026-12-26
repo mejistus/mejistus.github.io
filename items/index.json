@@ -1,5 +1,16 @@
 [
   {
+    "file": "Example/REPR-Representation-Reconstruction-for-End-to-End-Tuning-with-Latent-Diffusion-M.zip",
+    "title": "REPR: Representation Reconstruction for End-to-End Tuning with Latent Diffusion Models",
+    "date": "2026-12-27",
+    "tag": "Example",
+    "excerpt": "Representation alignment has emerged as an effective approach for end-to-end training of latent diffusion models. However, semantic supervision from pretrained visual representations in existing end-to-end methods is confined to specific…",
+    "type": "post",
+    "head": 45523,
+    "size": 39537453,
+    "v": "623bb3e4d9"
+  },
+  {
     "file": "Slides/Recent-Image-Compression.zip",
     "title": "Recent Image Compression: Four Branches, 2025–2026",
     "date": "2026-10-13",
