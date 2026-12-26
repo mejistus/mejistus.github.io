@@ -1090,15 +1090,15 @@
       #blogPanelContent.blog-paper.hatex .latex-float p,
       #blogPanelContent.blog-paper.hatex .latex-center p,
       #blogPanelContent.blog-paper.hatex .latex-subfloat p,
-      #blogPanelContent.blog-paper.hatex .latex-minipage p,
+      #blogPanelContent.blog-paper.hatex .latex-centered p,
       #editorPreview.blog-paper.hatex .latex-float p,
       #editorPreview.blog-paper.hatex .latex-center p,
       #editorPreview.blog-paper.hatex .latex-subfloat p,
-      #editorPreview.blog-paper.hatex .latex-minipage p,
+      #editorPreview.blog-paper.hatex .latex-centered p,
       #paperView .paper-page .latex-float p,
       #paperView .paper-page .latex-center p,
       #paperView .paper-page .latex-subfloat p,
-      #paperView .paper-page .latex-minipage p {
+      #paperView .paper-page .latex-centered p {
         text-align: center;
       }
       #blogPanelContent.blog-paper.hatex h2,
@@ -1494,7 +1494,6 @@
       .blog-content .latex-table th,
       .blog-content .latex-table td {
         border: none;
-        padding: 0.45rem 1rem;
         text-align: left;
         color: var(--ink);
         background: transparent;
@@ -1532,11 +1531,7 @@
       /* hyperref-style citation: a green frame around the cited number. */
       .latex-cite-link {
         display: inline-block;
-        padding: 0 0.2em;
         line-height: 1.25;
-        border: 1px solid var(--cite-frame);
-        border-radius: 2px;
-        color: inherit !important;
         text-decoration: none !important;
       }
       .latex-cite-link:hover {
@@ -3832,7 +3827,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=12.4.1" />
+    <link rel="stylesheet" href="assets/folio.css?v=12.5.0" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4383,7 +4378,7 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=12.4.1"></script>
+    <script src="hatex/core/dist/hatex.js?v=12.5.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
     <script src="assets/pages.js?v=12.4.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>

@@ -625,7 +625,7 @@
 :root[data-theme="folio"] .blog-paper.hatex .latex-abstract-title { text-align: left; }
 /* Ragged right, like the notes this follows: justified text at this measure
    opens wide gaps around formulas. */
-:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex :is(p, li):not(:is(.latex-float, .latex-center, .latex-subfloat, .latex-minipage) *) { text-align: left; hyphens: manual; }
+:root[data-theme="folio"] :is(#blogPanelContent, #editorPreview).blog-paper.hatex :is(p, li):not(:is(.latex-float, .latex-center, .latex-subfloat, .latex-centered) *) { text-align: left; hyphens: manual; }
 :root[data-theme="folio"] .blog-paper.hatex :is(blockquote, .latex-abstract) > :last-child { margin-bottom: 0; }
 /* Theorems carry a bar, definitions the tint, examples the paler tint,
    remarks a dashed bar. markEnvironments() in index.html adds env-*. */
