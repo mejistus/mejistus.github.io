@@ -171,6 +171,8 @@
       .nav-logo.authed {
         color: var(--sage);
       }
+      /* Shows where a press leads: the sun in the dark, the moon in the light. */
+      html:not([data-dark]) .theme-flip .sun, html[data-dark] .theme-flip .moon { display: none; }
       .theme-toggle {
         border: none;
         background: transparent;
@@ -3885,6 +3887,9 @@
           <p class="panel-title-en" id="panelTitleEn"></p>
         </div>
         <div class="panel-header-actions">
+          <button class="editor-btn theme-flip" type="button" onclick="flipTheme()" title="Light or dark" aria-label="Light or dark">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
           <button class="editor-btn" id="poemEditBtn" onclick="editCurrentPoem()" title="Edit this poem" style="display:none;">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
@@ -3925,6 +3930,9 @@
           <p class="blog-print-meta" id="blogPrintMeta"></p>
         </div>
         <div class="panel-header-actions">
+          <button class="editor-btn theme-flip" type="button" onclick="flipTheme()" title="Light or dark" aria-label="Light or dark">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
           <button class="editor-btn" id="blogPaperBtn" onclick="openPaperView()" title="Open as paper (or double-click the article)" aria-label="Open as paper" style="display:none;">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7M9 8h2"/></svg>
           </button>
@@ -5010,6 +5018,8 @@
         btn.textContent = other === 'light' ? 'Light' : 'Dark';
         btn.title = `Show the paper on ${other === 'light' ? 'white' : 'black'} for now; the site keeps its colours`;
       }
+      // The button in every panel's bar: one press, the other ground.
+      function flipTheme() { setTheme(isDark() ? 'light' : 'dark'); }
       function applyTheme(dark = wantsDark()) {
         const root = document.documentElement;
         root.toggleAttribute('data-dark', dark);
@@ -5026,6 +5036,10 @@
         updateSkinButton();
         const meta = document.getElementById('themeColorMeta');
         if (meta) meta.setAttribute('content', PAGE_COLOUR[dark ? 'dark' : 'light']);
+        document.querySelectorAll('.theme-flip').forEach(b => {
+          b.title = dark ? 'Light page' : 'Dark page';
+          b.setAttribute('aria-label', b.title);
+        });
         renderThemeMenu();
         // TikZ sheets change size with the theme, so scaled boxes re-measure.
         // (Guarded: this also runs before the editor's own state exists.)
