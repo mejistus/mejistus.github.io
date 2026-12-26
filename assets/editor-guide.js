@@ -174,6 +174,7 @@ def step(x, t):
       <tr><td><kbd>⌘/Ctrl F</kbd></td><td>find and replace</td></tr>
       <tr><td><kbd>Tab</kbd></td><td>expand a snippet (<b>Menu ▸ Snippets</b>), then go to its next field</td></tr>
       <tr><td>double-click in the preview</td><td>go to its source</td></tr>
+      <tr><td><b>Light</b> / <b>Dark</b> above the preview</td><td>show the paper in the other colours, to check both. The site keeps its own theme.</td></tr>
       <tr><td>right-click in the source</td><td>formats and insertions</td></tr>
     </table>`,
   },

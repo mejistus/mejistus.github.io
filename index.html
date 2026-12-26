@@ -1002,6 +1002,9 @@
       :root[data-dark] .latex-color {
         color: color-mix(in srgb, var(--author-color, currentColor) 62%, #fff);
       }
+      /* The preview on the other ground than the site (see setPreviewSkin). */
+      :root [data-skin="light"] .latex-color { color: var(--author-color, inherit); }
+      :root [data-skin="dark"] .latex-color { color: color-mix(in srgb, var(--author-color, currentColor) 62%, #fff); }
       .blog-content a {
         color: var(--rust);
         text-decoration: underline;
@@ -1437,6 +1440,9 @@
       :root[data-dark] .blog-content mark {
         background: #e8d98a;
       }
+      :root[data-dark] [data-skin="light"] :is(.latex-table [style*="background"], .latex-table tr[style*="background"] > :is(td, th), .latex-colorbox, mark) { color: var(--ink); }
+      :root [data-skin="dark"] :is(.latex-table [style*="background"], .latex-table tr[style*="background"] > :is(td, th), .latex-colorbox, mark) { color: #1d1b19; }
+      :root[data-dark] [data-skin="light"] .latex-tikz svg { background: none; padding: 0; }
 
       /* TikZ draws black ink, so in the dark theme it keeps a light sheet. */
       :root[data-dark] .latex-tikz svg {
@@ -1444,6 +1450,7 @@
         padding: 0.6rem 0.8rem;
         border-radius: 0.4rem;
       }
+      :root [data-skin="dark"] .latex-tikz svg { background: var(--paper); padding: 0.6rem 0.8rem; border-radius: 0.4rem; }
       .latex-anchor {
         display: block;
         height: 0;
@@ -3825,7 +3832,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=12" />
+    <link rel="stylesheet" href="assets/folio.css?v=12.4.0" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4028,6 +4035,7 @@
                   <button type="button" onclick="turnPreviewPage(1)" title="Next page" aria-label="Next page">›</button>
                 </div>
                 <button type="button" class="editor-compile-btn editor-pages-btn" id="editorPagesBtn" onclick="togglePages()" title="A4 pages, or one long page">Pages</button>
+                <button type="button" class="editor-compile-btn editor-pages-btn" id="editorSkinBtn" onclick="togglePreviewSkin()"></button>
                 <button type="button" class="editor-compile-btn" id="editorProblemsBtn" onclick="toggleProblems(event)" hidden>Problems</button>
                 <button type="button" class="editor-compile-btn" id="editorCompileBtn" onclick="compileLatex()">Compile</button>
               </div>
@@ -4375,9 +4383,9 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=12.3.1"></script>
+    <script src="hatex/core/dist/hatex.js?v=12.4.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
-    <script src="assets/pages.js?v=12.3.0"></script>
+    <script src="assets/pages.js?v=12.4.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -4982,6 +4990,31 @@
       }
       const wantsDark = () => themeChoice() === 'dark' || (themeChoice() === 'system' && systemDark.matches);
       const isDark = () => document.documentElement.hasAttribute('data-dark');
+      // The editor's preview can show the paper on the other ground for a
+      // while: some mistakes only show on white. Not saved; closing the editor
+      // ends it.
+      let previewSkin = null; // 'light', 'dark', or null: as the site
+      const paperIsDark = (el) => (previewSkin && el.closest('#editorPreview') ? previewSkin === 'dark' : isDark());
+      function setPreviewSkin(skin) {
+        previewSkin = skin;
+        const pv = document.getElementById('editorPreview');
+        if (skin) pv.dataset.skin = skin; else delete pv.dataset.skin;
+        [pv, ...pv.querySelectorAll('.blog-deck-host')].forEach(h => {
+          if (h.matches('.blog-deck-host, .blog-paper')) h.dataset.theme = paperIsDark(h) ? 'dark' : 'light';
+        });
+        updateSkinButton();
+      }
+      function togglePreviewSkin() {
+        const other = paperIsDark(document.getElementById('editorPreview')) ? 'light' : 'dark';
+        setPreviewSkin((other === 'dark') === isDark() ? null : other);
+      }
+      function updateSkinButton() {
+        const btn = document.getElementById('editorSkinBtn');
+        if (!btn) return;
+        const other = paperIsDark(document.getElementById('editorPreview')) ? 'light' : 'dark';
+        btn.textContent = other === 'light' ? 'Light' : 'Dark';
+        btn.title = `Show the paper on ${other === 'light' ? 'white' : 'black'} for now; the site keeps its colours`;
+      }
       function applyTheme(dark = wantsDark()) {
         const root = document.documentElement;
         root.toggleAttribute('data-dark', dark);
@@ -4994,7 +5027,8 @@
         // paint of the next load.
         root.style.background = PAGE_COLOUR[dark ? 'dark' : 'light'];
         root.style.colorScheme = dark ? 'dark' : 'light';
-        document.querySelectorAll('.blog-deck-host, .blog-paper').forEach(h => { h.dataset.theme = dark ? 'dark' : 'light'; });
+        document.querySelectorAll('.blog-deck-host, .blog-paper').forEach(h => { h.dataset.theme = paperIsDark(h) ? 'dark' : 'light'; });
+        updateSkinButton();
         const meta = document.getElementById('themeColorMeta');
         if (meta) meta.setAttribute('content', PAGE_COLOUR[dark ? 'dark' : 'light']);
         renderThemeMenu();
@@ -5528,7 +5562,7 @@
             host.className = 'blog-deck-host';
             box.replaceChildren(host);
           }
-          host.dataset.theme = isDark() ? 'dark' : 'light';
+          host.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
           host.innerHTML = paper.html(htmlOptions);
           paper.enhance(host, Object.assign({ zoom: false, animate: false }, options));
         };
@@ -5561,7 +5595,7 @@
         if (a4) A4Pages.prepare(box);
         const draw = () => {
           if (box.dataset.paperToken !== token || !box.isConnected) return;
-          box.dataset.theme = isDark() ? 'dark' : 'light';
+          box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
           box.classList.add('hatex');
           paper.enhance(box, rest);
           // After HaTeX's own layout, in the same frame: nothing is painted
@@ -6386,6 +6420,7 @@
         const btn = document.getElementById('editorPagesBtn');
         btn.hidden = deck;
         btn.setAttribute('aria-pressed', String(pagesOn()));
+        updateSkinButton();
       }
       function turnPreviewPage(dir) {
         const pv = document.getElementById('editorPreview');
@@ -6958,6 +6993,7 @@
         closeGuide();
         A4Pages.leave(document.getElementById('editorPreview'));
         document.getElementById('editorPreview').replaceChildren();
+        setPreviewSkin(null);
         document.getElementById('blogReadBody').classList.remove('hidden');
         document.getElementById('blogNavBar').style.display = '';
         document.getElementById('editorContainer').classList.remove('active');
@@ -8876,7 +8912,7 @@
       }
 
       let guideModule = null;
-      const loadGuide = () => (guideModule = guideModule || import('./assets/editor-guide.js?v=12.1.0').catch(err => { guideModule = null; throw err; }));
+      const loadGuide = () => (guideModule = guideModule || import('./assets/editor-guide.js?v=12.4.0').catch(err => { guideModule = null; throw err; }));
       // templates/<kind>/, zipped here.
       async function templateItem(kind) {
         const { TEMPLATES } = await loadGuide();

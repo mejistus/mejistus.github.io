@@ -8,7 +8,8 @@
 
 .folio-only { display: none; }
 
-:root[data-theme="folio"] {
+:root[data-theme="folio"],
+:root[data-theme="folio"] #editorPreview[data-skin="light"] {
   --on-accent: #ffffff;
   --sand: #f4f8fc;
   --cream: #ffffff;
@@ -43,7 +44,8 @@
 }
 
 /* Dark: the same page in negative, a little softer than white on black. */
-:root[data-theme="folio"][data-dark] {
+:root[data-theme="folio"][data-dark],
+:root[data-theme="folio"] #editorPreview[data-skin="dark"] {
   --on-accent: #141414;
   --sand: #1c1f23;
   --cream: #141414;
@@ -669,6 +671,7 @@
 #editorPreview.a4 p { margin: 0 0 0.75em; }
 #editorPreview.a4 :is(.latex-float, .hatex-span) { margin-block: 1.1em; }
 #editorPreview.a4 .hatex-span > .latex-float { margin-block: 0; }
+#editorPreview.a4 .two .latex-float.latex-wrap { float: none; margin-inline: auto; }
 #editorPreview.a4 :is(figcaption, .latex-caption) { font-size: 0.88em; line-height: 1.45; }
 #editorPreview.a4 .two :is(.latex-table-wrap table, pre, code, .latex-bib, .latex-footnotes) { font-size: 0.92em; }
 #editorPreview.a4 .latex-table-wrap { overflow: visible; }
@@ -679,6 +682,8 @@
 .editor-pager[hidden] { display: none; }
 .editor-pager button { padding: 0.1rem 0.45rem; border: 0; background: none; color: inherit; font-size: 0.95rem; line-height: 1.2; cursor: pointer; }
 .editor-pager button:hover { color: var(--ink); }
+/* The paper on the other ground for now: the pane takes its colours along. */
+#editorPreview[data-skin] { color: var(--ink); background: var(--cream); }
 .editor-pages-btn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 
 /* ── Dialogs and floating tools ── */

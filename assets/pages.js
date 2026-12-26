@@ -188,6 +188,13 @@ const A4Pages = (() => {
       range.setStartBefore(node);
     }
     range.setEnd(el, el.childNodes.length);
+    // Rows held together by a cell that spans them stay on one page.
+    if (node.nodeName === 'TR') {
+      let row = node;
+      const held = (r) => { let n = 0; for (let p = r.previousElementSibling; p; p = p.previousElementSibling) { n++; if ([...p.cells].some(c => c.rowSpan > n)) return true; } return false; };
+      while (row && held(row)) row = row.previousElementSibling;
+      if (row && row !== node && row.previousElementSibling) { node = row; range.setStartBefore(row); }
+    }
     if (node.nodeName === 'TR') {
       // Both parts keep the columns of the whole table.
       for (const tr of [node, node.closest('table').querySelector('tr')]) {
