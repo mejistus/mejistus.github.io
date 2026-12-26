@@ -664,7 +664,7 @@
 #editorPreview.a4 :is(.a4-col, .a4-top) > :first-child { margin-top: 0 !important; }
 #editorPreview.a4 .hatex-split-after > :first-child { margin-top: 0 !important; }
 #editorPreview.a4 .a4-col > :last-child { margin-bottom: 0 !important; }
-:root[data-theme="folio"] #editorPreview.a4 h2 { font-size: 1.32em; line-height: 1.35; margin: 1.3em 0 0.6em; padding-bottom: 6px; }
+:root[data-theme="folio"] #editorPreview.a4 h2 { font-size: 1.32em; line-height: 1.35; margin: 1.3em 0 0.6em; padding-bottom: 0; border-bottom: 0; }
 :root[data-theme="folio"] #editorPreview.a4 h3 { font-size: 1.12em; line-height: 1.4; margin: 1.1em 0 0.45em; }
 :root[data-theme="folio"] #editorPreview.a4 h4 { font-size: 1.02em; line-height: 1.4; margin: 1em 0 0.4em; }
 :root[data-theme="folio"] #editorPreview.a4 .latex-abstract { padding: 14px 16px; margin: 0 0 1.2em; font-size: 0.96em; }
