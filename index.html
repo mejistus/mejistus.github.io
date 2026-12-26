@@ -4235,8 +4235,8 @@
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
     <script src="hatex/core/dist/hatex.js?v=13.0.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
-    <script src="assets/typeset.js?v=13.0.0"></script>
-    <script src="assets/pages.js?v=13.0.0"></script>
+    <script src="assets/typeset.js?v=13.0.1"></script>
+    <script src="assets/pages.js?v=13.0.1"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -5455,9 +5455,14 @@
         const token = String(Math.random());
         box.dataset.paperToken = token;
         const page = paper.pageSetup({ columns: html.includes('hatex-twocolumn') ? 2 : 1 });
+        // The stylesheet declares the fonts, so it comes before them; and both
+        // before the figures, whose megabytes would hold them up. What takes
+        // longer than this is put right when it arrives.
+        await loadHatexCss().catch(() => {});
+        await Promise.race([A4Pages.fonts(page, html.includes('class="katex')), new Promise(r => setTimeout(r, 4000))]);
         // The figures' sizes too, so that the pages are right before the
         // figures are drawn; a slow connection is not waited for.
-        const [sized] = await Promise.all([paper.measure(html, 1500), loadHatexCss().catch(() => {}), A4Pages.fonts(page, html.includes('class="katex'))]);
+        const sized = await paper.measure(html, 1500);
         const stale = () => box.dataset.paperToken !== token || !box.isConnected;
         if (stale()) return false;
         A4Pages.leave(box);
@@ -6032,6 +6037,12 @@
           if (editorActive) rememberSyncPoint(); else queueReadingPosition();
         }, pagesSettled ? Math.max(120, 3 * pagesCost) : 80); // a very long paper less often
       };
+      // A font that came after the pages were set: a face used only here and
+      // there, or a slow connection.
+      document.fonts?.addEventListener('loadingdone', () => {
+        const box = readingBox();
+        if (box && box.classList.contains('a4') && A4Pages.late(box)) A4Pages.onchange(box);
+      });
       // All figures are read, one after another, so that the page count is
       // that of the whole paper and not only of what has been looked at.
       async function loadFigures(box, token) {

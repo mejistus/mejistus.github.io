@@ -557,5 +557,8 @@ const Typeset = (() => {
     el.style.wordSpacing = '';
   }
 
-  return { lines, clear, hyphens };
+  // Widths measured before a font was there are wrong.
+  const forget = () => fonts.clear();
+
+  return { lines, clear, hyphens, forget };
 })();

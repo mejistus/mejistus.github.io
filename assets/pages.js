@@ -15,6 +15,7 @@
 // and changes a height, the blocks are joined again and dealt out anew.
 //
 //   A4Pages.fonts(setup, maths)     loads the fonts of these pages: a promise
+//   A4Pages.late(box)               true if fonts have come since its pages were set
 //   A4Pages.prepare(box, setup)     wraps freshly rendered HTML (before HaTeX.enhance)
 //   A4Pages.paginate(box)           deals it out over sheets
 //   A4Pages.onchange = (box) => {}  asked when a height changed
@@ -351,6 +352,12 @@ const A4Pages = (() => {
     return tail;
   }
 
+  // Fonts may come after the pages were set: a slow connection, or a face used
+  // only here and there. The widths measured without them are wrong.
+  let measured = 0;
+  const loaded = () => [...(document.fonts || [])].filter(f => f.status === 'loaded' && /HaTeX|KaTeX/.test(f.family)).length;
+  const late = (box) => { const st = states.get(box); return !!st && st.faces !== undefined && st.faces !== loaded(); };
+
   // ── Dealing the blocks out ──
   const isFloat = (n) => n.matches(FLOAT) ||
     (n.matches('.hatex-span') && n.children.length > 0 && [...n.children].every(c => c.matches(FLOAT) || !rect(c).height));
@@ -363,6 +370,17 @@ const A4Pages = (() => {
     st.host.style.height = rect(st.host).height + 'px'; // the scroll position stays valid meanwhile
     stack.style.transform = 'none';
     join(st);
+    const faces = loaded();
+    if (faces !== measured) Typeset.forget();
+    measured = faces;
+    const anew = st.faces !== undefined && st.faces !== faces;
+    st.faces = faces;
+    if (anew) { // fonts have come since: every line is set again
+      for (const part of [flow, ...st.notes.map(n => n.el), ...(st.low ? [st.low] : [])]) {
+        for (const e of [part, ...part.querySelectorAll('.pg-tex, [data-wide]')]) if (e.classList.contains('pg-tex')) { Typeset.clear(e); delete e.dataset.wide; }
+        part.querySelectorAll(HEADING).forEach(h => { if (h.firstElementChild?.matches('.latex-secnum')) h.style.paddingLeft = h.style.textIndent = ''; });
+      }
+    }
     stack.append(flow);
     flow.hidden = false;
 
@@ -829,6 +847,6 @@ const A4Pages = (() => {
     box.removeAttribute('data-hatex-pages');
   }
 
-  const api = { fonts, prepare, paginate, fit, sheets, page, leave, onchange: null };
+  const api = { fonts, late, prepare, paginate, fit, sheets, page, leave, onchange: null };
   return api;
 })();
