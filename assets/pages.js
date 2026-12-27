@@ -10,38 +10,35 @@
 // wide as the page) while the text runs on. Footnotes stand at the foot of the
 // column that refers to them.
 //
+// \onecolumn and \twocolumn start a page that is set in the other way.
+//
 // Nothing is copied, only moved, so line links, figures that are still
-// loading and compiled TikZ pictures all keep working. When a figure arrives
-// and changes a height, the blocks are joined again and dealt out anew.
+// loading and compiled TikZ pictures all keep working. What has yet to come is
+// kept at the start of every page: when a figure arrives and changes a height,
+// only the pages from there on are set again.
+//
+// The lines are broken by assets/typeset.js; assets/cuts.js cuts the blocks.
 //
 //   A4Pages.fonts(setup, maths)     loads the fonts of these pages: a promise
 //   A4Pages.late(box)               true if fonts have come since its pages were set
 //   A4Pages.prepare(box, setup)     wraps freshly rendered HTML (before HaTeX.enhance)
-//   A4Pages.paginate(box)           deals it out over sheets
+//   A4Pages.paginate(box, ms)       deals it out over sheets; with ms, stops after that time
+//   A4Pages.unfinished(box)         true if it stopped: the next paginate goes on from there
+//   A4Pages.touched(box, el)        el changed its size: the next paginate starts from there
 //   A4Pages.onchange = (box) => {}  asked when a height changed
 //   A4Pages.fit(box)                scales the sheets to the box's width
 //   A4Pages.sheets(box), .page(box, scroller) the sheets; the number of the one in view
 const A4Pages = (() => {
   'use strict';
-  const HEADING = 'h1, h2, h3, h4, h5, h6';
-  // A listing with a caption stands in the text, unless it asks to float.
-  const FLOAT = '.latex-float:not(.latex-listing:not([data-place]))';
-  // Never cut open.
-  const ATOMIC = `img, svg, .katex, .katex-display, .latex-tikz, ${FLOAT}, .latex-fit, .latex-minipage, .latex-subfloat, ` +
-    '.hatex-cols, .hatex-guji, .hatex-vertical, .hatex-titleblock, tr, hr, button, iframe, video, canvas';
   const INLINE = /^(?:#text|SPAN|A|EM|STRONG|B|I|U|S|SUB|SUP|CODE|SMALL|BR|MARK)$/;
   const states = new WeakMap();
   const make = (cls, tag = 'div') => Object.assign(document.createElement(tag), { className: cls });
-  const rect = (n) => n.getBoundingClientRect();
-  const blank = (n) => n.nodeType === 3 ? !n.data.trim() : n.nodeType !== 1;
-  const px = (v) => parseFloat(v) || 0;
+  const { HEADING, FLOAT, rect, blank, px, split, glueIn, badness } = Cuts;
 
   function prepare(box, setup) {
-    const doc = box.querySelector(':scope > .hatex-twocolumn');
-    const two = !!doc;
-    const page = setup;
-    let nodes = [...box.childNodes];
-    if (two) nodes = nodes.flatMap(n => n === doc ? [...doc.childNodes].flatMap(f => f.nodeType === 1 && f.matches('.hatex-cols-flow') ? [...f.childNodes] : [f]) : [n]);
+    const page = setup, isDoc = (n) => n.nodeType === 1 && n.matches('.hatex-twocolumn');
+    const cols = [...box.childNodes].some(isDoc); // two columns, at least somewhere
+    const nodes = [...box.childNodes].flatMap(n => (isDoc(n) ? [...n.childNodes].flatMap(f => (f.nodeType === 1 && f.matches('.hatex-cols-flow') ? [...f.childNodes] : [f])) : [n]));
     // Loose text between blocks gets a block of its own.
     const blocks = [];
     let run = null;
@@ -54,10 +51,10 @@ const A4Pages = (() => {
     });
     const old = states.get(box);
     if (old) old.watch.disconnect();
-    const host = make('a4-host'), stack = make(`a4-stack latex-page ${page.classes.filter(c => c !== 'two').join(' ')}${two ? ' two' : ''}`), flow = make('a4-flow');
+    const host = make('a4-host'), stack = make(`a4-stack latex-page ${page.classes.filter(c => c !== 'two').join(' ')}`), flow = make('a4-flow');
     for (const [k, v] of Object.entries(page.vars)) stack.style.setProperty(k, v);
     const px2 = (v) => v.toFixed(2) + 'px';
-    for (const [k, v] of Object.entries({ w: page.width, h: page.height, top: page.top, left: page.left, low: page.height - page.top - page.textHeight, tw: page.textWidth, cw: two ? page.columnWidth : page.textWidth, sep: page.columnSep, foot: page.height - page.top - page.textHeight - page.foot })) stack.style.setProperty('--a4-' + k, px2(v));
+    for (const [k, v] of Object.entries({ w: page.width, h: page.height, top: page.top, left: page.left, low: page.height - page.top - page.textHeight, tw: page.textWidth, cw: page.columnWidth, sep: page.columnSep, foot: page.height - page.top - page.textHeight - page.foot })) stack.style.setProperty('--a4-' + k, px2(v));
     if (page.running) for (const [k, v] of Object.entries({ head: px2(page.running.y), 'head-font': page.running.font, rule: px2((page.running.rule || [0])[0]), 'rule-gap': px2((page.running.rule || [0, 0])[1]) })) stack.style.setProperty('--a4-' + k, v);
     if (!page.zh && !stack.lang) stack.lang = 'en';
     flow.append(...blocks);
@@ -88,15 +85,26 @@ const A4Pages = (() => {
       notesBox.hidden = true;
     }
     flow.querySelectorAll('.latex-bib ol').forEach(ol => ol.style.setProperty('--pg-bib-digits', String(ol.children.length).length));
+    // Nothing is laid out before its turn comes; except columns and vertical
+    // text inside the paper, which HaTeX lays out as a whole, and drawings.
+    const whole = !!flow.querySelector('.hatex-cols, .hatex-guji, .hatex-vertical, .hatex-jiazhu, .latex-tikz');
+    flow.hidden = !whole;
+    box.toggleAttribute('data-hatex-pages', !whole);
     stack.append(flow);
     host.append(stack);
     box.replaceChildren(host);
     box.classList.add('a4');
-    const state = { host, stack, flow, two, page, notes, low, blocks, tails: [], sheets: [], heights: new Map() };
-    state.watch = new ResizeObserver(() => {
+    const two = cols && !(blocks[0] && turnOf(blocks[0]) === 1);
+    const state = { whole, host, stack, flow, two, page, notes, low, blocks, tails: [], glued: [], sheets: [], saves: [], fed: new Map(), fitted: new WeakSet(), heights: new Map() };
+    // A note is set as wide as the column its reference stands in.
+    let wide = !two;
+    const where = new Map();
+    if (cols && notes.some(n => n.ref)) for (const b of blocks) { if (b.nodeType !== 1) continue; if (turnOf(b)) wide = turnOf(b) === 1; b.querySelectorAll('[id*="-fnref"]').forEach(e => where.set(e.id, wide)); }
+    notes.forEach(n => { n.wide = where.has(n.ref) ? where.get(n.ref) : !two; });
+    state.watch = new ResizeObserver((entries) => {
       if (!box.clientWidth || !state.host.isConnected) return;
-      for (const [el, h] of state.heights) {
-        if (Math.abs(el.offsetHeight - h) > 1) { if (api.onchange) api.onchange(box); return; }
+      for (const { target: el } of entries) {
+        if (state.heights.has(el) && Math.abs(el.offsetHeight - state.heights.get(el)) > 1) { touched(box, el); if (api.onchange) api.onchange(box); return; }
       }
     });
     states.set(box, state);
@@ -104,44 +112,63 @@ const A4Pages = (() => {
   // Text is measured with its fonts, so they come first: a promise. Those of
   // the maths are asked for if there is any.
   function fonts(page, maths) {
-    const math = maths ? ['KaTeX_Main', 'italic 10px KaTeX_Math', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_AMS', 'KaTeX_Caligraphic'].map(f => (f.includes(' ') ? f : `10px ${f}`)) : [];
+    const math = maths ? ['KaTeX_Main', 'italic 10px KaTeX_Math', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4', 'KaTeX_AMS', 'KaTeX_Caligraphic', 'bold 10px KaTeX_Main'].map(f => (f.includes(' ') ? f : `10px ${f}`)) : [];
     return Promise.all([...page.fonts, ...math].map(f => document.fonts.load(f).catch(() => {})));
   }
 
   // The paragraphs among these blocks, broken into lines as TeX does.
   const TEXT = 'p, li, figcaption, .latex-caption, h1, h2, h3, h4, h5, .hatex-title, .hatex-title-notes > div, .a4-notes > *';
   const NOT = '.latex-table, .latex-alg, pre, .hatex-guji, .hatex-vertical, .hatex-cols, .katex, .latex-cell';
-  function typeset(blocks, page) {
+  function typeset(blocks, page, between) {
     const all = blocks.flatMap(b => [...(b.matches(TEXT) ? [b] : []), ...b.querySelectorAll(TEXT)])
       .filter(e => !e.closest(NOT) && !e.classList.contains('pg-tex') && [...e.childNodes].some(n => n.nodeType === 3 ? n.data.trim() : INLINE.test(n.nodeName)));
     const bib = [], text = [];
     all.forEach(e => (e.closest('.latex-bib') ? bib : text).push(e));
-    Typeset.lines(text, page.tex);
+    Typeset.lines(text, page.tex, between);
     if (bib.length) Typeset.lines(bib, { ...page.tex, tolerance: 9999, emergency: 3 * page.tex.size, french: true });
   }
 
-  // Undoes a layout: the flow as it was first rendered.
-  function join(st) {
+  // The number of columns that start here (\onecolumn, \twocolumn), or 0.
+  const turnOf = (el) => (el.nodeType === 1 && +el.dataset.columns) || 0;
+
+  // ── Undoing a layout ──
+  // Takes the pages from number `from` on apart again: what was cut since is
+  // whole, and what was stretched is as it was.
+  function undo(st, from) {
+    const save = st.saves[from] || { tails: 0, glued: 0 };
     st.watch.disconnect();
-    st.heights.clear();
-    for (const { head, tail } of st.tails.reverse()) {
+    for (const { head, tail } of st.tails.splice(save.tails).reverse()) {
       glue(head, tail);
       tail.remove();
       head.normalize();
     }
-    st.tails = [];
-    for (const { el, side, old, how } of (st.glued || []).reverse()) el.style.setProperty('margin-' + side, old, how);
-    st.glued = [];
+    for (const { el, side, old, how } of st.glued.splice(save.glued).reverse()) el.style.setProperty('margin-' + side, old, how);
+    for (const s of st.sheets.splice(from)) {
+      s.querySelectorAll('.a4-top, .a4-col').forEach(el => st.heights.delete(el));
+      s.remove();
+    }
+    st.saves.length = from;
+  }
+  // A block as it was before it was put on a page. The second part of one
+  // that was cut keeps what it has from the first.
+  function clean(block) {
+    if (block.nodeType !== 1) return;
+    const all = (sel, fn) => { if (block.matches(sel)) fn(block); block.querySelectorAll(sel).forEach(fn); };
+    all('.pg-top, .pg-bottom', e => { e.classList.remove('pg-top', 'pg-top-last', 'pg-bottom'); e.style.marginTop = ''; });
+    all('.hatex-split-before', e => e.classList.remove('hatex-split-before', 'pg-cut'));
+    if (block.matches('.hatex-split-after')) return;
+    all('[data-a4-w]', e => { e.style.width = ''; e.removeAttribute('data-a4-w'); });
+    all('[data-a4-zoom]', e => { e.style.zoom = e.getAttribute('data-a4-zoom'); if (e.nodeName !== 'TABLE') e.style.width = e.style.marginInline = ''; e.removeAttribute('data-a4-zoom'); });
+  }
+  // The whole flow as it was first rendered.
+  function join(st) {
+    undo(st, 0);
+    st.heights.clear();
+    st.fed.clear();
     st.notes.forEach(n => n.home.append(n.el));
-    st.flow.append(...st.blocks);
-    st.flow.querySelectorAll('.pg-top, .pg-bottom').forEach(e => { e.classList.remove('pg-top', 'pg-top-last', 'pg-bottom'); e.style.marginTop = ''; });
     if (st.low) st.low.remove();
-    st.sheets.forEach(s => s.remove());
-    st.sheets = [];
-    st.flow.querySelectorAll('.hatex-split-before').forEach(e => e.classList.remove('hatex-split-before', 'pg-cut'));
-    st.flow.querySelectorAll('[data-a4-tight]').forEach(e => { e.style.marginTop = ''; e.removeAttribute('data-a4-tight'); });
-    st.flow.querySelectorAll('[data-a4-w]').forEach(e => { e.style.width = ''; e.removeAttribute('data-a4-w'); });
-    st.flow.querySelectorAll('[data-a4-zoom]').forEach(e => { e.style.zoom = e.getAttribute('data-a4-zoom'); if (e.nodeName !== 'TABLE') e.style.width = e.style.marginInline = ''; e.removeAttribute('data-a4-zoom'); });
+    st.flow.append(...st.blocks);
+    st.blocks.forEach(clean);
   }
   function glue(a, b) {
     while (b.firstChild) {
@@ -166,192 +193,6 @@ const A4Pages = (() => {
     zoom(el, (own || 1) * z);
   }
 
-  // ── Cutting a block between two lines ──
-  // The things that stand on its lines, in order: words, formulas, pictures.
-  function unitsOf(el) {
-    const out = [];
-    const walk = (n) => {
-      if (n.nodeType === 3) {
-        const re = /[\u2e80-\u9fff\uf900-\uffef]|[^\s\u2e80-\u9fff\uf900-\uffef]+/g;
-        for (let m; (m = re.exec(n.data));) out.push({ node: n, from: m.index, to: m.index + m[0].length });
-      } else if (n.nodeType === 1 && !n.matches('.hatex-copy, script, style')) {
-        if (n.matches(ATOMIC)) out.push({ node: n });
-        else n.childNodes.forEach(walk);
-      }
-    };
-    el.childNodes.forEach(walk);
-    return out;
-  }
-  const probe = document.createRange();
-  function place(u) {
-    let r;
-    if (u.node.nodeType === 3) {
-      probe.setStart(u.node, u.from);
-      probe.setEnd(u.node, u.to);
-      const all = probe.getClientRects();   // a hyphenated word is on two lines
-      r = all[all.length - 1];
-    } else r = rect(u.node);
-    return r || { top: 0, bottom: 0, height: 0 };
-  }
-  // ── White space that gives ──
-  // The places in these blocks where TeX's space can stretch or shrink:
-  // { el, side, st, sh }, with el's margin on that side.
-  function glueIn(blocks, page) {
-    const { heads, parskip, display } = page.tex, out = [];
-    const add = (el, side, g) => { if (g[0] || g[1]) out.push({ el, side, st: g[0], sh: g[1] }); };
-    const PT = 96 / 72.27, eq = [[2 * PT, 5 * PT], [3 * PT, 0], [2 * PT, 5 * PT], [3 * PT, 3 * PT]];
-    const inside = (el) => {
-      el.querySelectorAll('.katex-display').forEach(d => { const s = d.dataset.short !== undefined; add(d, 'top', eq[s ? 1 : 0]); add(d, 'bottom', eq[s ? 3 : 2]); });
-      const items = el.matches('ul, ol, dl') ? el.children : el.querySelectorAll('li + li, dd + dt');
-      for (const li of items) if (li.previousElementSibling && !li.classList.contains('hatex-split-after')) add(li, 'top', heads[8]);
-      if (parskip) el.querySelectorAll('.latex-theorem > p + p').forEach(p => add(p, 'top', [parskip, 0]));
-    };
-    blocks.forEach((b, i) => {
-      if (i > 0 && !b.classList.contains('hatex-split-after')) {
-        const h = { H1: 0, H2: 0, H3: 2, H4: 4, H5: 6 }[b.nodeName];
-        if (blocks[i - 1].matches(HEADING) && (h !== undefined || b.classList.contains('latex-runin'))) add(b, 'top', heads[{ H1: 1, H2: 1, H3: 3, H4: 5, H5: 5 }[blocks[i - 1].nodeName]] || [0, 0]);
-        else if (h !== undefined) add(b, 'top', heads[h]);
-        else if (b.classList.contains('latex-runin')) add(b, 'top', heads[6]);
-        else if (b.matches('ul, ol, dl')) add(b, 'top', heads[7]);
-        else if (b.matches('.latex-float, .hatex-span')) add(b, 'top', [2 * PT, 2 * PT]);
-        else if (b.matches('.latex-theorem')) add(b, 'top', heads[7]);
-        else if (b.nodeName === 'P') {
-          const p = blocks[i - 1], g = { H1: 1, H2: 1, H3: 3, H4: 5 }[p.nodeName];
-          add(b, 'top', g !== undefined ? heads[g] : p.matches('ul, ol, dl, .latex-theorem') ? heads[7] : [parskip, 0]);
-        }
-      }
-      if (b.matches('p, ul, ol, dl, .latex-theorem, blockquote, .latex-bib')) inside(b);
-      if (b.matches('.latex-bib')) b.querySelectorAll('li + li').forEach(li => { if (!out.some(o => o.el === li)) add(li, 'top', heads[8]); });
-    });
-    return out;
-  }
-  const badness = (t, s) => (t <= 0 ? 0 : s <= 0 ? 10000 : Math.min(10000, Math.floor(100 * (t / s) ** 3 + 0.5)));
-
-  // The lines of a block near `limit` where the page may end, as TeX sees
-  // them: [{ cut, y: the bottom of the line before it, cost }].
-  function cutsNear(el, limit, line, tex) {
-    const out = [];
-    let lim = limit;
-    for (let k = 0; k < 5; k++) {
-      const c = findCut(el, lim, true);
-      if (!c || c.node === el || !c.y) { if (c && c.y) lim = c.y; break; }
-      let cost = 0;
-      if (c.display) cost = 10000;
-      else if (c.lines) { if (c.first) cost += tex.club; if (c.last) cost += c.last === 'display' ? 50 : tex.widow; if (c.hyphen) cost += 100; }
-      out.push({ cut: c, y: c.y, cost });
-      lim = c.y - 2;
-      if (c.y < limit - 6 * line) break;
-    }
-    return out;
-  }
-
-  // Where to cut so that all before it ends above `limit`: { node, from }.
-  function findCut(el, limit, must) {
-    if (el.matches(ATOMIC) && must !== 'open') return { node: el };
-    if (must === 'open' && !el.matches('.hatex-span')) must = true;
-    const kids = [...el.childNodes].filter(n => !blank(n) && !(n.matches && n.matches('.hatex-copy, script, style, colgroup')));
-    const inline = kids.some(n => n.nodeType === 3 || (getComputedStyle(n).display.startsWith('inline') && rect(n).height));
-    if (!inline) {
-      const over = kids.findIndex(n => rect(n).height && rect(n).bottom > limit);
-      if (over < 0) return null;
-      // Only the white space below its last line is over: cut after it.
-      const cut = findCut(kids[over], limit, must) || (kids[over + 1] ? { node: kids[over + 1], y: rect(kids[over]).bottom } : null);
-      if (cut && cut.node === kids[over] && !cut.y && over > 0) { let p = over - 1; while (p > 0 && !rect(kids[p]).height) p--; cut.y = rect(kids[p]).height ? rect(kids[p]).bottom : 0; }
-      return cut;
-    }
-    const units = unitsOf(el);
-    let lo = 0, hi = units.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (place(units[mid]).bottom > limit) hi = mid; else lo = mid + 1;
-    }
-    if (lo === units.length) return null;
-    // Back to the first thing on that line.
-    const lineStart = (i) => {
-      const top = place(units[i]).top;
-      while (i > 0) {
-        const p = place(units[i - 1]);
-        if ((p.top + p.bottom) / 2 <= top) break;
-        i--;
-      }
-      return i;
-    };
-    let at = lineStart(lo);
-    if (!must) {
-      // At least two lines on either side.
-      const lineOf = (i) => { let k = i; const top = place(units[i]).bottom; while (k < units.length && place(units[k]).top < top) k++; return k; };
-      if (at > 0 && lineOf(at) >= units.length && !units[at].node.matches?.('.katex-display')) at = lineStart(at - 1);
-      if (at === 0 || lineStart(at - 1) === 0) return { node: el };
-    }
-    const u = units[at];
-    if (at === 0) return { node: el };
-    // For TeX's page builder: where the line before ends, and what it is.
-    const half = px(getComputedStyle(el).lineHeight) / 2, b = place(units[at - 1]), before = units[at - 1].node;
-    const shown = before.nodeType === 1 && before.matches('.katex-display');
-    let k = at;
-    const low = place(u).bottom;
-    while (k < units.length && place(units[k]).top < low - 2) k++;
-    const start = lineStart(at - 1), br = before.nodeType === 3 && (before.nextSibling || (before.parentNode.matches('.pg-x') && before.parentNode.nextSibling));
-    return { ...u, y: shown ? b.bottom : (b.top + b.bottom) / 2 + half, lines: !shown, first: start === 0 || !!units[start - 1].node.matches?.('.katex-display'), last: k >= units.length || (units[k].node.matches?.('.katex-display') ? 'display' : false), display: !!u.node.matches?.('.katex-display'), hyphen: !!(br && br.classList && br.classList.contains('pg-hy')) };
-  }
-  // Moves what comes after the cut into a copy of the block, and returns that.
-  // must: even if that leaves a single line; 'open': even a float.
-  function split(el, limit, must, at) {
-    const cs = getComputedStyle(el);
-    const cut = at || findCut(el, limit - px(cs.paddingBottom) - px(cs.borderBottomWidth), must);
-    if (!cut) return null;
-    const range = document.createRange();
-    let { node, from } = cut;
-    if (from && node.data.slice(0, from).trim()) range.setStart(node, from);
-    else {
-      // At the start of its parent the cut belongs before the parent; and a
-      // heading or an empty marker right before it goes along.
-      for (let guard = 0; guard < 200; guard++) {
-        if (node === el) return null;
-        let prev = node.previousSibling;
-        while (prev && blank(prev)) prev = prev.previousSibling;
-        if (!prev) { node = node.parentNode; continue; }
-        if (prev.nodeType === 1 && !prev.matches('br, .pg-hy, .pg-sf, .pg-up, .pg-fill') && (prev.matches(HEADING) || !rect(prev).height)) { node = prev; continue; }
-        break;
-      }
-      range.setStartBefore(node);
-    }
-    range.setEnd(el, el.childNodes.length);
-    // Rows held together by a cell that spans them stay on one page.
-    if (node.nodeName === 'TR') {
-      let row = node;
-      const held = (r) => { let n = 0; for (let p = r.previousElementSibling; p; p = p.previousElementSibling) { n++; if ([...p.cells].some(c => c.rowSpan > n)) return true; } return false; };
-      while (row && held(row)) row = row.previousElementSibling;
-      if (row && row !== node && row.previousElementSibling) { node = row; range.setStartBefore(row); }
-    }
-    if (node.nodeName === 'TR') {
-      // Both parts keep the columns of the whole table.
-      for (const tr of [node, node.closest('table').querySelector('tr')]) {
-        const widths = [...tr.cells].map(c => rect(c).width);
-        [...tr.cells].forEach((c, i) => { if (!c.style.width) { c.style.width = widths[i] + 'px'; c.setAttribute('data-a4-w', ''); } });
-      }
-    }
-    let depth = 0;
-    for (let e = range.startContainer; e !== el; e = e.parentNode) if (e.nodeType === 1) { depth++; e.classList.add('hatex-split-before'); }
-    el.classList.add('hatex-split-before');
-    // A line that goes on in the next column is a full one.
-    const inText = from || (node.previousSibling && node.parentNode !== el.parentNode), last = range.startContainer.nodeType === 3 ? range.startContainer.parentNode.closest('p') : range.startContainer.nodeName === 'P' && inText ? range.startContainer : null;
-    if (last && el.contains(last) && !last.querySelector('.katex-display, br')) last.classList.add('pg-cut');
-    const items = (list) => [...list.children].filter(c => c.tagName === 'LI').length;
-    const tail = el.cloneNode(false);
-    tail.appendChild(range.extractContents());
-    for (let t = tail, h = el; t && depth >= 0; t = t.firstChild, h = h.lastChild, depth--) {
-      t.removeAttribute('id');
-      t.removeAttribute('data-line');
-      t.classList.remove('hatex-split-before', 'pg-cut');
-      t.classList.add('hatex-split-after');
-      if (t !== tail) t.setAttribute('data-a4-cont', '');
-      if (t.tagName === 'OL') t.setAttribute('start', (+h.getAttribute('start') || 1) + items(h) - (depth > 0 ? 1 : 0));
-    }
-    el.after(tail);
-    return tail;
-  }
-
   // Fonts may come after the pages were set: a slow connection, or a face used
   // only here and there. The widths measured without them are wrong.
   let measured = 0;
@@ -362,85 +203,72 @@ const A4Pages = (() => {
   const isFloat = (n) => n.matches(FLOAT) ||
     (n.matches('.hatex-span') && n.children.length > 0 && [...n.children].every(c => c.matches(FLOAT) || !rect(c).height));
   const isSpan = (n) => n.matches('.hatex-span');
+  const heightOn = (n) => rect(n).height;
 
-  function paginate(box) {
+  // A figure in this block changed its size: pages before the one where the
+  // block was first looked at stay as they are.
+  // false: it is not on a page yet.
+  function touched(box, el) {
     const st = states.get(box);
+    if (!st) return false;
+    if (st.unfinished && st.flow.contains(el) && ![...st.fed.keys()].some(b => b.contains(el))) return false;
+    const at = (n) => { for (let e = n; e && e !== st.stack; e = e.parentNode) if (st.fed.has(e)) return st.fed.get(e); return 0; };
+    const from = el.matches('.a4-col, .a4-top') ? Math.min(...[...el.children].filter(c => st.fed.has(c)).map(at), st.sheets.indexOf(el.closest('.a4-sheet'))) : at(el);
+    st.from = Math.min(st.from === undefined ? Infinity : st.from, Math.max(0, from));
+    return true;
+  }
+
+  function paginate(box, ms) {
+    const began = performance.now(), st = states.get(box);
     if (!st || !st.host.isConnected || !box.clientWidth) return false;
-    const { stack, flow, two, page } = st;
+    const { stack, flow, page } = st;
     st.host.style.height = rect(st.host).height + 'px'; // the scroll position stays valid meanwhile
     stack.style.transform = 'none';
-    join(st);
-    const faces = loaded();
+    const faces = loaded(), anew = st.faces !== undefined && st.faces !== faces;
+    st.faces = faces;
     if (faces !== measured) Typeset.forget();
     measured = faces;
-    const anew = st.faces !== undefined && st.faces !== faces;
-    st.faces = faces;
-    if (anew) { // fonts have come since: every line is set again
-      for (const part of [flow, ...st.notes.map(n => n.el), ...(st.low ? [st.low] : [])]) {
-        for (const e of [part, ...part.querySelectorAll('.pg-tex, [data-wide]')]) if (e.classList.contains('pg-tex')) { Typeset.clear(e); delete e.dataset.wide; }
-        part.querySelectorAll(HEADING).forEach(h => { if (h.firstElementChild?.matches('.latex-secnum')) h.style.paddingLeft = h.style.textIndent = ''; });
-      }
-    }
+
+    // Only from the page on that something changed on, if that is known.
+    const first = anew || !st.from || !st.saves[st.from] ? 0 : st.from, saved = first ? st.saves[first] : null;
+    const on = st.unfinished && first === st.sheets.length; // just going on
+    st.from = undefined;
+    st.unfinished = false;
+    if (saved) { undo(st, first); if (!on) [...saved.rest, ...saved.waiting, ...saved.waitingWide].forEach(clean); } else join(st);
+    if (anew) resetLines(st);
     stack.append(flow);
     flow.hidden = false;
 
+    // ── What the page builder knows between two pages ──
+    let two = saved ? saved.two : st.two;
     // Only the next page or two is laid out at a time: each cut moves what
     // follows it, and measuring a long paper anew for every column is slow.
-    const rest = [...flow.children];
+    const rest = saved ? [...saved.rest] : [...flow.children];
+    const waiting = saved ? [...saved.waiting] : [], waitingWide = saved ? [...saved.waitingWide] : []; // floats on their way to a column, to a page top
     flow.replaceChildren();
-    const feed = () => {
-      const more = [];
-      let bottom = flow.lastElementChild ? rect(flow.lastElementChild).bottom : rect(flow).top;
-      const goal = rect(flow).top + 1.3 * (full || page.height);
-      while (rest.length && (!more.length || bottom < goal)) {
-        const part = rest.splice(0, 6);
-        flow.append(...part);
-        more.push(...part);
-        bottom = rect(part[part.length - 1]).bottom;
-      }
-      // The lines of a numbered heading hang behind its number.
-      const hang = more.filter(b => b.matches(HEADING) && b.firstElementChild?.matches('.latex-secnum') && !b.style.textIndent && getComputedStyle(b).textAlign !== 'center')
-        .map(b => [b, rect(b.firstElementChild).width + px(getComputedStyle(b.firstElementChild).marginRight)]);
-      hang.forEach(([b, w]) => { b.style.paddingLeft = w + 'px'; b.style.textIndent = -w + 'px'; });
-      // Paper has no scrollbars: a table wider than its column is scaled.
-      more.flatMap(b => [...(b.matches('.latex-table-wrap') ? [b] : []), ...b.querySelectorAll('.latex-table-wrap')])
-        .filter(t => !t.closest('.latex-fit') && t.firstElementChild)
-        .map(t => [t.firstElementChild, t.clientWidth / t.scrollWidth]).filter(([, z]) => z > 0 && z < 0.995)
-        .forEach(([t, z]) => zoom(t, Math.max(0.3, z - 0.004)));
-      // \resizebox and \scalebox make a table larger as well as smaller.
-      more.flatMap(b => [...(b.matches('.latex-fit') ? [b] : []), ...b.querySelectorAll('.latex-fit')])
-        .filter(f => f.firstElementChild).map(f => {
-          const inner = f.firstElementChild, table = inner.querySelector('table');
-          inner.style.zoom = '';
-          const has = f.clientWidth, need = table && !(f.scrollWidth > has + 1) ? rect(table).width / rect(f).width * has : f.scrollWidth;
-          const z = f.dataset.scale ? Math.min(+f.dataset.scale, has / need) : f.dataset.width && table ? +f.dataset.width * has / need : Math.min(1, has / need);
-          return [inner, Math.max(0.25, Math.min(4, z)) - 0.003];
-        }).filter(([, z]) => Math.abs(z - 1) > 0.005).forEach(([t, z]) => { t.style.zoom = z.toFixed(3); });
-      typeset(more, page);
+    const noteOf = saved ? new Map(saved.noteOf) : new Map(); // the notes still to come, by the id of their reference
+    let carried = saved ? [...saved.carried] : [];            // those that found no room in their column
+    let number = saved ? saved.number : 0, digits = saved ? saved.digits : 'arabic';
+    let turn = saved ? saved.turn : 0;
+    const turns = saved ? new Map(saved.turns) : new Map();   // the order in which floats began to wait
+    let clear = saved ? saved.clear : false;                  // after \clearpage the waiting floats come first, on pages of their own
+    const save = () => {
+      st.saves[st.sheets.length] = {
+        rest: [...flow.children, ...rest], waiting: [...waiting], waitingWide: [...waitingWide], noteOf: new Map(noteOf), carried: [...carried],
+        number, digits, turn, turns: new Map(turns), clear, two, tails: st.tails.length, glued: st.glued.length,
+      };
     };
-
-    // The notes, measured in a column of their own.
-    const trial = make('a4-notes latex-footnotes');
-    trial.style.position = 'static';
-    trial.append(...st.notes.map(n => n.el));
-    const trialCol = make('a4-col');
-    trialCol.append(trial);
-    stack.append(trialCol);
-    typeset(st.notes.map(n => n.el), page);
-    const noteOf = new Map(), NOTES = st.notes.length ? rect(trial.firstElementChild).top - rect(trialCol).top + 12 : 0;
-    st.notes.forEach(n => { n.h = rect(n.el).height; if (n.ref) noteOf.set(n.ref, n); });
-    trialCol.remove();
-    // Those of the title, and any that nothing on the pages refers to.
-    const held = new Set([flow, ...rest].flatMap(b => [...b.querySelectorAll('[id*="-fnref"]')]).map(e => e.id));
-    let carried = st.notes.filter(n => !n.ref || !held.has(n.ref));
+    const textLeft = () => !!flow.firstElementChild || rest.length > 0;
+    flow.classList.toggle('two', two);
+    if (saved && waiting.length + waitingWide.length) { // these are not laid out again
+      flow.append(...waiting, ...waitingWide);
+      fitTables([...flow.children]);
+      flow.replaceChildren();
+    }
 
     let sheet, room, full;
-    const waiting = [], waitingWide = []; // floats on their way to a column, to a page top
-    let number = 0, digits = 'arabic';
-    // \\pagenumbering and \\setcounter{page}: of this page and the next ones.
-    const renumber = (node) => { sheet.number = number = +node.dataset.page; if (node.dataset.style) digits = node.dataset.style; sheet.digits = digits; node.remove(); };
     const newSheet = () => {
-      sheet = make('a4-sheet', 'section');
+      sheet = make(`a4-sheet${two ? ' two' : ''}`, 'section');
       sheet.innerHTML = '<div class="a4-head"></div><div class="a4-body"><div class="a4-top"></div><div class="a4-cols"></div></div><div class="a4-num"></div>';
       sheet.number = ++number;
       sheet.digits = digits;
@@ -448,23 +276,70 @@ const A4Pages = (() => {
       st.sheets.push(sheet);
       full = room = sheet.querySelector('.a4-body').clientHeight;
     };
-    const heightOf = (el) => { const cs = getComputedStyle(el); return rect(el).height + px(cs.marginTop) + px(cs.marginBottom); };
+    // \pagenumbering and \setcounter{page}: of this page and the next ones.
+    const renumber = (node) => { sheet.number = number = +node.dataset.page; if (node.dataset.style) digits = node.dataset.style; sheet.digits = digits; node.remove(); };
+
+    // Lays out the next blocks, up to where the number of columns changes.
+    const feed = () => {
+      const more = [];
+      let bottom = flow.lastElementChild ? rect(flow.lastElementChild).bottom : rect(flow).top;
+      const goal = rect(flow).top + 1.3 * (full || page.height);
+      while (rest.length && (!more.length || bottom < goal)) {
+        let n = rest.slice(0, 6).findIndex(turnOf);
+        if (n === 0) { if (!flow.firstElementChild) flow.append(rest.shift()); break; }
+        if (n < 0) n = 6;
+        // A very long block comes in parts, as if it were cut there already.
+        for (let k = 0; k < Math.min(n, rest.length); k++) {
+          const tail = Cuts.chop(rest[k], 8);
+          if (tail) { st.tails.push({ head: rest[k], tail }); rest.splice(k + 1, 0, tail); n = k + 1; }
+        }
+        const part = rest.splice(0, n);
+        flow.append(...part);
+        more.push(...part);
+        bottom = rect(part[part.length - 1]).bottom;
+      }
+      const at = Math.max(0, st.sheets.length - 1);
+      more.forEach(b => { if (!st.fed.has(b)) st.fed.set(b, at); });
+      hangHeadings(more);
+      fitTables(more);
+      const maths = more.flatMap(b => [...(b.matches('.katex-display') ? [b] : []), ...b.querySelectorAll('.katex-display')]).filter(d => !d.matches('.pg-still'));
+      const fresh = maths.filter(d => !st.fitted.has(d));
+      if (!st.whole && fresh.length) HaTeX.fitDisplays(fresh);
+      // Measured once, before the lines are set: what comes after must not make
+      // the browser look into the formulas again.
+      let rows = [];
+      typeset(more, page, () => { if (page.tex.rows !== undefined) rows = fresh.map(d => [d, Cuts.rowsIn(d)]).filter(([, how]) => how); freeze(maths); });
+      const parts = rows.flatMap(([d, how]) => Cuts.divide(d, how));
+      [...fresh, ...parts].forEach(d => st.fitted.add(d));
+    };
+
+    // The notes, measured in a column of their own.
+    const NOTES = measureNotes(st);
+    if (!saved) {
+      st.notes.forEach(n => n.el.remove()); // out of the title they came with
+      st.notes.forEach(n => { if (n.ref) noteOf.set(n.ref, n); });
+      // Those of the title, and any that nothing on the pages refers to.
+      const held = new Set(rest.flatMap(b => [...b.querySelectorAll('[id*="-fnref"]')]).map(e => e.id));
+      carried = st.notes.filter(n => !n.ref || !held.has(n.ref));
+    }
+    const refsIn = (el) => (noteOf.size ? [...(el.matches('[id*="-fnref"]') ? [el] : []), ...el.querySelectorAll('[id*="-fnref"]')].filter(e => noteOf.has(e.id)) : []);
+    const notesIn = (el) => refsIn(el).map(e => noteOf.get(e.id));
+
     // ── LaTeX's rules for floats ──
     // Figures and tables that wait keep their order among their own kind;
-    // rules: [\\topfraction, \\bottomfraction, \\textfraction, \\floatpagefraction,
-    // \\dbltopfraction, topnumber, totalnumber, dbltopnumber, bottomnumber].
+    // rules: [\topfraction, \bottomfraction, \textfraction, \floatpagefraction,
+    // \dbltopfraction, topnumber, totalnumber, dbltopnumber, bottomnumber].
     const rules = page.floats || [0.7, 0.3, 0.2, 0.5, 0.7, 2, 3, 2, 1], FPSEP = 8 * 96 / 72.27;
     const inner = (el) => (el.matches(FLOAT) ? el : el.querySelector(FLOAT) || el);
     const placeOf = (el) => { const p = inner(el).dataset.place || 'tbp'; return /[tbpH]/.test(p) ? p : p + 't'; };
     const kindOf = (el) => (/latex-float-(\w+)/.exec(inner(el).className) || [0, 'other'])[1];
-    let turn = 0;
-    const turns = new Map();
     const wait = (list, el) => { turns.set(el, turn++); list.push(el); el.remove(); };
     const overtakes = (el, others) => others.some(o => kindOf(o) === kindOf(el) && !(turns.get(o) > (turns.has(el) ? turns.get(el) : Infinity)));
-    // \\@tryfcolumn: which of them make a page or a column of floats alone.
-    // flush: at a \\clearpage and at the end, whatever is left does.
+    const out = (list, got) => got.forEach(el => list.splice(list.indexOf(el), 1));
+    // \@tryfcolumn: which of them make a page or a column of floats alone.
+    // flush: at a \clearpage and at the end, whatever is left does.
     const alone = (list, others, tall, flush) => {
-      const can = (el) => (flush || /p/.test(placeOf(el))) && !overtakes(el, others), h = (el) => Math.min(tall, rect(el).height);
+      const can = (el) => (flush || /p/.test(placeOf(el))) && !overtakes(el, others), h = (el) => Math.min(tall, heightOn(el));
       for (let i = 0; i < list.length; i++) {
         if (!can(list[i]) || list.slice(0, i).some(o => kindOf(o) === kindOf(list[i]))) continue;
         const got = [list[i]], failed = new Set();
@@ -476,21 +351,22 @@ const A4Pages = (() => {
       }
       return [];
     };
-    // \\@addtonextcol, \\@addtodblcol: which go to the top, with text below.
-    const onTop = (list, others, tall, fraction, number) => {
+    // \@addtonextcol, \@addtodblcol: which go to the top, with text below.
+    const onTop = (list, others, tall, fraction, most) => {
       const got = [], failed = new Set();
       let left = fraction * tall;
       for (const el of list) {
-        const h = rect(el).height, has = left + (/!/.test(placeOf(el)) ? tall * (1 - fraction) : 0);
-        if (failed.has(kindOf(el)) || overtakes(el, others) || !/[th]/.test(placeOf(el)) || got.length >= number || h > has) { failed.add(kindOf(el)); continue; }
+        const h = heightOn(el), has = left + (/!/.test(placeOf(el)) ? tall * (1 - fraction) : 0);
+        if (failed.has(kindOf(el)) || overtakes(el, others) || !/[th]/.test(placeOf(el)) || got.length >= most || h > has) { failed.add(kindOf(el)); continue; }
         got.push(el);
         left -= h + page.floatGap;
       }
       return got;
     };
-    const out = (list, got) => got.forEach(el => list.splice(list.indexOf(el), 1));
-    // The wide ones, at the start of a page.
-    const wide = (flush) => {
+
+    // ── The top of a page ──
+    // The wide floats that waited.
+    const placeWide = (flush) => {
       if (!waitingWide.length) return;
       const top = sheet.querySelector('.a4-top'), some = waitingWide.slice(0, 16);
       top.append(...some);
@@ -500,7 +376,7 @@ const A4Pages = (() => {
       some.forEach(el => { if (!got.includes(el)) el.remove(); });
       out(waitingWide, got);
       if (only) {
-        if (got.length === 1 && rect(got[0]).height > full) shrink(got[0], full / rect(got[0]).height);
+        if (got.length === 1 && heightOn(got[0]) > full) shrink(got[0], full / heightOn(got[0]));
         top.classList.add('pg-fp');
         top.style.height = full + 'px';
       }
@@ -515,199 +391,222 @@ const A4Pages = (() => {
       room = full - top.offsetHeight;
       return true;
     };
+    // The title of the paper, and one that starts a page further on.
+    const placeTitles = () => {
+      const head = (el) => (turnOf(el) ? false : el.matches('.latex-break') ? el.dataset.break === 'number' || (!clear && !waiting.length) : st.sheets.length === 1 ? isSpan(el) || !heightOn(el) : isSpan(el) && !isFloat(el) && !clear);
+      while (flow.firstElementChild && head(flow.firstElementChild) && !waitingWide.length) {
+        const el = flow.firstElementChild;
+        if (el.matches('.latex-break')) { if (el.dataset.break === 'number') renumber(el); else el.remove(); if (rest.length) feed(); continue; }
+        if (!across(el)) break;
+        if (!flow.firstElementChild && rest.length) feed();
+      }
+    };
 
-    // Fills one column. Returns false when a block across the page stopped it.
-    const fill = (col, noText) => {
-      feed();
-      let all = room; // of the column; the notes at its foot take from it
-      let low = null;
-      if (st.low && st.sheets.length === 1 && !col.previousElementSibling) {
-        low = make('a4-notes latex-footnotes a4-low');
+    // ── One column ──
+    // c: { col, all: its height, room: that without what stands at its foot,
+    //   notes, noteRoom, tops, bottoms, here: floats in it,
+    //   used: what its top floats take, taken: the blocks chosen from the flow,
+    //   noted: the notes these brought, limit: how far down they may reach,
+    //   more: the text goes on after this column, open: so does this page }
+    const addNote = (c, n) => { c.noteRoom += n.h + (c.notes.length ? 0 : NOTES); c.notes.push(n); };
+    const openColumn = (col) => {
+      const c = { col, all: room, low: null, notes: [], noteRoom: 0, tops: [], bottoms: [], here: 0, only: false, used: 0, taken: [], noted: 0, limit: 0, open: true, ended: false };
+      if (st.low && st.sheets.length === 1 && !col.previousElementSibling) { // the notice of the conference
+        const low = c.low = make('a4-notes latex-footnotes a4-low'), { extra } = page.running.low;
         low.append(st.low);
         col.append(low);
         typeset([st.low], page);
-        const h = low.offsetHeight, extra = page.running.low.extra;
-        low.style.top = all + extra - h + 'px';
-        all -= Math.max(0, h + page.floatText - extra);
+        const h = low.offsetHeight;
+        low.style.top = c.all + extra - h + 'px';
+        c.all -= Math.max(0, h + page.floatText - extra);
         low.remove();
       }
-      const notes = [];
-      let room_ = 0;
-      const addNote = (n) => { room_ += n.h + (notes.length ? 0 : NOTES); notes.push(n); };
       const left = carried;
       carried = [];
-      left.forEach(n => { if (!notes.length || room_ + n.h < full * 0.5) addNote(n); else carried.push(n); });
-      let room2 = all - room_;
-      const refsIn = (el) => (noteOf.size ? [...(el.matches('[id*="-fnref"]') ? [el] : []), ...el.querySelectorAll('[id*="-fnref"]')].filter(e => noteOf.has(e.id)) : []);
-      const tops = [], bottoms = [];
-      let only = false; // a column of floats alone
-      const topped = () => tops.forEach((t, i) => { t.classList.add('pg-top'); t.classList.toggle('pg-top-last', i === tops.length - 1); });
-      if (waiting.length) {
-        const flush = noText || !(flow.firstElementChild || rest.length), some = waiting.slice(0, 12);
-        some.forEach(el => el.classList.add('pg-top'));
-        col.append(...some);
-        const first = some[0], h = rect(first).height;
-        let got = [];
-        if (h > room2 && room2 > full * 0.7 && !overtakes(first, waitingWide)) {
-          // Longer than the column: a long table goes on in the next one.
-          some.slice(1).forEach(el => el.remove());
-          const tail = h > room2 / 0.7 && split(first, rect(col).top + room2, 'open');
-          got = [first];
-          out(waiting, got);
-          if (tail) { st.tails.push({ head: first, tail }); turns.set(tail, -1); waiting.unshift(tail); } else shrink(first, room2 / h);
-          only = true;
-        } else {
-          got = alone(some, waitingWide, room2, flush);
-          only = got.length > 0;
-          if (!only) got = onTop(some, waitingWide, room2, rules[0], rules[5]);
-          out(waiting, got);
-          if (only) { col.classList.add('pg-fp'); col.style.height = room2 + 'px'; }
-        }
-        some.forEach(el => { if (!got.includes(el)) { el.remove(); el.classList.remove('pg-top', 'pg-top-last'); } });
-        tops.push(...got);
-        if (!only) topped();
+      left.forEach(n => { if (!c.notes.length || c.noteRoom + n.h < full * 0.5) addNote(c, n); else carried.push(n); });
+      c.room = c.all - c.noteRoom;
+      return c;
+    };
+    const topped = (c) => c.tops.forEach((t, i) => { t.classList.add('pg-top'); t.classList.toggle('pg-top-last', i === c.tops.length - 1); });
+    // The floats that waited for a column.
+    const placeWaiting = (c, flush) => {
+      const { col } = c, some = waiting.slice(0, 12);
+      some.forEach(el => el.classList.add('pg-top'));
+      col.append(...some);
+      const head = some[0], h = heightOn(head);
+      let got = [];
+      if (h > c.room && c.room > full * 0.7 && !overtakes(head, waitingWide)) {
+        // Longer than the column: a long table goes on in the next one.
+        some.slice(1).forEach(el => el.remove());
+        const tail = h > c.room / 0.7 && split(head, rect(col).top + c.room, 'open');
+        got = [head];
+        out(waiting, got);
+        if (tail) { cutInTwo(head, tail); turns.set(tail, -1); waiting.unshift(tail); } else shrink(head, c.room / h);
+        c.only = true;
+      } else {
+        got = alone(some, waitingWide, c.room, flush);
+        c.only = got.length > 0;
+        if (!c.only) got = onTop(some, waitingWide, c.room, rules[0], rules[5]);
+        out(waiting, got);
+        if (c.only) { col.classList.add('pg-fp'); col.style.height = c.room + 'px'; }
       }
-      let used = col.offsetHeight, noted = 0;
-      const taken = [];
-      let end = null; // end: the bottom of the last line, before the space is stretched
-      let here = 0, open = true, ended = false, node = noText || only ? null : flow.firstElementChild, limit = 0;
-      const start = () => {
-        if (flow.firstElementChild) limit = rect(flow.firstElementChild).top + room2 - noted - used - (used ? px(getComputedStyle(flow.firstElementChild).marginTop) : 0);
-      };
-      // What the notes of a block leave of the column: down to where it may
-      // reach, and the notes that then belong to this column.
-      const withNotes = (el) => {
-        const got = [];
-        let end = limit, extra = 0;
-        for (const ref of refsIn(el)) {
-          const n = noteOf.get(ref.id), at = rect(ref.parentNode && !rect(ref).height ? ref.parentNode : ref), h = n.h + (notes.length + got.length ? 0 : NOTES);
-          if (at.bottom <= limit - extra - h) { extra += h; end = limit - extra; got.push(n); } else {
-            // Its line goes to the next column, unless the note is all there is.
-            if (n.h < full * 0.5) { end = Math.min(end, at.top + 2); break; }
-          }
+      some.forEach(el => { if (!got.includes(el)) { el.remove(); el.classList.remove('pg-top', 'pg-top-last'); } });
+      c.tops.push(...got);
+      if (!c.only) topped(c);
+    };
+    const cutInTwo = (head, tail) => { st.tails.push({ head, tail }); st.fed.set(tail, st.fed.get(head) || 0); };
+    const setLimit = (c) => {
+      const el = flow.firstElementChild;
+      if (el) c.limit = rect(el).top + c.room - c.noted - c.used - (c.used ? px(getComputedStyle(el).marginTop) : 0);
+    };
+    // What the notes of a block leave of the column: down to where it may
+    // reach, and the notes that then belong to this column.
+    const withNotes = (c, el) => {
+      const got = [];
+      let end = c.limit, extra = 0;
+      for (const ref of refsIn(el)) {
+        const n = noteOf.get(ref.id), at = rect(ref.parentNode && !rect(ref).height ? ref.parentNode : ref), h = n.h + (c.notes.length + got.length ? 0 : NOTES);
+        if (at.bottom <= c.limit - extra - h) { extra += h; end = c.limit - extra; got.push(n); } else if (n.h < full * 0.5) {
+          // Its line goes to the next column, unless the note is all there is.
+          end = Math.min(end, at.top + 2);
+          break;
         }
-        return { end, got };
-      };
-      const settle = (got) => got.forEach(n => { noteOf.delete(n.ref); addNote(n); const h = n.h + (notes.length === 1 ? NOTES : 0); limit -= h; noted += h; });
-      if (node) start();
+      }
+      return { end, got };
+    };
+    const settle = (c, got) => got.forEach(n => { noteOf.delete(n.ref); addNote(c, n); const h = n.h + (c.notes.length === 1 ? NOTES : 0); c.limit -= h; c.noted += h; });
+
+    // LaTeX's order for a float: here, the top, the foot of this column, the
+    // next one.
+    const placeFloat = (c, node, own, fits, next) => {
+      const h = heightOn(node), place = placeOf(node), bang = /!/.test(place), before = c.taken.filter(heightOn).pop();
+      const text = before ? rect(before).bottom - rect(flow.firstElementChild).top : 0, has = c.room - c.noted - c.used - text;
+      const free = !overtakes(node, [...waiting, ...waitingWide]) && (bang || c.tops.length + c.bottoms.length + c.here < rules[6]);
+      const sum = c.tops.reduce((n, t) => n + heightOn(t) + page.floatGap, 0);
+      if (free && /h/i.test(place) && fits && (before || !next)) {
+        c.here++;
+        c.taken.push(node);
+        settle(c, own.got);
+      } else if (free && /t/.test(place) && (bang || (c.tops.length < rules[5] && sum + h <= rules[0] * c.room)) && h + (c.tops.length ? page.floatGap : page.floatText) <= has && !c.bottoms.some(b => kindOf(b) === kindOf(node))) {
+        settle(c, own.got);
+        c.tops.push(node);
+        c.col.append(node);
+        topped(c);
+        c.used = c.col.offsetHeight;
+        if (next) setLimit(c);
+      } else if (free && /b/.test(place) && (bang || (c.bottoms.length < rules[8] && h <= rules[1] * c.room)) && h + page.floatText <= has) {
+        settle(c, own.got);
+        c.bottoms.push(node);
+        node.remove();
+        c.room -= h + (c.bottoms.length > 1 ? page.floatGap : page.floatText);
+        if (next) setLimit(c);
+      } else {
+        wait(waiting, node);
+        if (next) setLimit(c);
+      }
+    };
+
+    // The page builder: of the lines near the end, the one that needs the least
+    // stretching or shrinking of the white space above it, or none of this
+    // block. Returns { cut }: 'before' for none, null for all of it.
+    const bestEnd = (c, node, own) => {
+      const text = c.taken.filter(t => !c.tops.includes(t) && !c.bottoms.includes(t)), top = rect(node).top, bottom = rect(node).bottom;
+      const above = glueIn([...text, node], page).filter(g => g.el !== node.nextElementSibling && rect(g.el).top <= own.end), topped_ = c.tops.length || c.used;
+      const S = above.reduce((s, g) => s + g.st, 0) + (topped_ ? 2.7 : 0) + (c.notes.length ? 5.3 : 0), K = above.reduce((s, g) => s + g.sh, 0) + (topped_ ? 5.3 : 0) + (c.notes.length ? 2.7 : 0);
+      const bad = (y) => (y <= own.end + 0.5 ? badness(own.end - y, S) : y - own.end > K ? Infinity : badness(y - own.end, K));
+      const hi = own.end + (own.got.length === refsIn(node).length ? K : 0), found = Cuts.near(node, hi, page.tex.lineHeight, page.tex).filter(x => x.y > top + 4 && x.cost < 10000);
+      if (bottom <= hi) found.unshift({ cut: null, y: bottom, cost: 0 });
+      const last = text.filter(heightOn).pop();
+      if (last && !last.matches(HEADING)) found.push({ cut: 'before', y: rect(last).bottom, cost: node.matches(HEADING) ? -300 : 0 });
+      let best = null;
+      for (const x of found) { x.total = bad(x.y) + x.cost; if (!best || x.total < best.total) best = x; }
+      return best && best.total < Infinity ? best : { cut: 'before' };
+    };
+    // A block that goes past the end of the column: cut, moved on, or, if it
+    // is longer than a page, made to fit.
+    const endInside = (c, node, own) => {
+      const { top, height } = rect(node), notesOf = () => settle(c, notesIn(node));
+      const empty = !c.taken.some(t => heightOn(t) && !t.matches(HEADING)) && !c.used; // headings alone don't fill a column
+      // A long table is cut between rows; a short one is moved.
+      const whole = node.matches(FLOAT) || (node.matches('.latex-table-wrap, .latex-center') && height < full * 0.6);
+      let tail = null;
+      if (!whole && !node.matches('.hatex-span')) {
+        const best = bestEnd(c, node, own);
+        if (!best.cut) { settle(c, own.got); c.taken.push(node); return; }
+        if (best.cut !== 'before') tail = split(node, own.end, true, best.cut);
+      }
+      // Nothing fits under a wide figure: leave the rest of this sheet.
+      if (!tail && empty && c.all < full * 0.7) return;
+      // Longer than a page: a listing or a table goes on over the next.
+      if (!tail && empty) tail = split(node, own.end > top + 15 ? own.end : c.limit, isFloat(node) ? 'open' : true);
+      // One formula or picture in it is longer than the page: only that shrinks.
+      if (!tail && empty && !isFloat(node)) {
+        const big = (Cuts.findCut(node, c.limit, true) || {}).node, b = big && big !== node && big.nodeType === 1 && rect(big);
+        if (b && b.bottom > c.limit && b.height > full * 0.5) {
+          shrink(big, (c.limit - b.top) / b.height);
+          tail = rect(node).bottom > c.limit && split(node, c.limit, true);
+          if (!tail) { c.taken.push(node); notesOf(); return; }
+        }
+      }
+      if (tail) cutInTwo(node, tail);
+      else if (empty) shrink(node, (c.limit - top) / height);
+      else return;
+      c.taken.push(node);
+      notesOf();
+    };
+    // \newpage ends the column, \clearpage the page, unless that is empty.
+    // Returns true if the column ends here.
+    const atBreak = (c, node) => {
+      if (node.dataset.break === 'number') { renumber(node); return false; }
+      const whole = node.dataset.break === 'page', text = c.taken.some(heightOn), turns = turnOf(node);
+      if (!turns) node.remove();
+      if (turns || (whole && (text || c.used || c.col.previousElementSibling || sheet.querySelector('.a4-top').offsetHeight))) { clear = true; c.open = false; return true; }
+      if (!whole && text) { c.ended = true; return true; }
+      return false;
+    };
+
+    // Takes blocks from the flow until the column is full. What is left over
+    // stays in the flow.
+    const takeText = (c) => {
+      let node = flow.firstElementChild;
+      if (node) setLimit(c);
       while (node) {
         if (!node.nextElementSibling && rest.length) feed();
         const next = node.nextElementSibling;
         if (node.matches('.latex-break')) {
-          if (node.dataset.break === 'number') { renumber(node); if (next && !taken.length) start(); node = next; continue; }
-          // \newpage ends the column, \clearpage the page, unless that is empty.
-          const page = node.dataset.break === 'page', text = taken.some(t => rect(t).height);
-          node.remove();
-          if (page && (text || used || col.previousElementSibling || sheet.querySelector('.a4-top').offsetHeight)) { clear = true; open = false; break; }
-          if (!page && text) { ended = true; break; }
-          if (next && !taken.length) start();
-          node = next;
-          continue;
-        }
-        const r = rect(node);
-        const place = isFloat(node) ? placeOf(node) : '', float = place && !/H/.test(place) && !node.matches('.latex-wrap');
-        const own = withNotes(node), fits = r.height === 0 || r.bottom <= own.end ||
-          (r.bottom <= own.end + 6 && node.nodeName === 'P' && !findCut(node, own.end, true)); // its last line fits, only the line's leading does not
-        if (two && isSpan(node)) {
-          if (!float) { open = false; break; }
-          wait(waitingWide, node);
-          if (next && !taken.length) start();
-        } else if (float && r.height) {
-          // LaTeX's order: here, the top, the foot of this column, the next.
-          const h = r.height, bang = /!/.test(place), before = taken.filter(t => rect(t).height).pop();
-          const text = before ? rect(before).bottom - rect(flow.firstElementChild).top : 0, has = room2 - noted - used - text;
-          const free = !overtakes(node, [...waiting, ...waitingWide]) && (bang || tops.length + bottoms.length + here < rules[6]);
-          const sum = tops.reduce((n, t) => n + rect(t).height + page.floatGap, 0), tall = room2;
-          if (free && /h/i.test(place) && fits && (before || !next)) {
-            here++;
-            taken.push(node);
-            settle(own.got);
-          } else if (free && /t/.test(place) && (bang || (tops.length < rules[5] && sum + h <= rules[0] * tall)) && h + (tops.length ? page.floatGap : page.floatText) <= has && !bottoms.some(b => kindOf(b) === kindOf(node))) {
-            settle(own.got);
-            tops.push(node);
-            col.append(node);
-            topped();
-            used = col.offsetHeight;
-            if (next) start();
-          } else if (free && /b/.test(place) && (bang || (bottoms.length < rules[8] && h <= rules[1] * tall)) && h + page.floatText <= has) {
-            settle(own.got);
-            bottoms.push(node);
-            node.remove();
-            room2 -= h + (bottoms.length > 1 ? page.floatGap : page.floatText);
-            if (next) start();
-          } else {
-            wait(waiting, node);
-            if (next) start();
-          }
-        } else if (fits) {
-          settle(own.got);
-          taken.push(node);
+          if (atBreak(c, node)) break;
         } else {
-          const first = !taken.some(t => rect(t).height && !t.matches(HEADING)) && !used; // headings alone don't fill a column
-          // A long table is cut between rows; a short one is moved.
-          const whole = node.matches(FLOAT) || (node.matches('.latex-table-wrap, .latex-center') && r.height < full * 0.6);
-          let tail = null;
-          if (!whole && !node.matches('.hatex-span')) {
-            // The page builder: of the lines near the end, the one that needs
-            // the least stretching or shrinking of the white space above it,
-            // or none of this block.
-            const glue = glueIn([...taken.filter(t => !tops.includes(t) && !bottoms.includes(t)), node], page).filter(g => g.el !== node.nextElementSibling);
-            const above = glue.filter(g => rect(g.el).top <= own.end), S = above.reduce((s, g) => s + g.st, 0) + (tops.length || used ? 2.7 : 0) + (notes.length ? 5.3 : 0), K = above.reduce((s, g) => s + g.sh, 0) + (tops.length || used ? 5.3 : 0) + (notes.length ? 2.7 : 0);
-            const cost = (y, pen) => { const b = y <= own.end + 0.5 ? badness(own.end - y, S) : y - own.end > K ? Infinity : badness(y - own.end, K); return b + pen; };
-            const hi = own.end + (own.got.length === refsIn(node).length ? K : 0), found = cutsNear(node, hi, page.tex.lineHeight, page.tex).filter(c => c.y > r.top + 4 && c.cost < 10000);
-            if (r.bottom <= hi) found.unshift({ cut: null, y: r.bottom, cost: 0 });
-            const shown = taken.filter(t => !tops.includes(t) && !bottoms.includes(t) && rect(t).height), last = shown[shown.length - 1];
-            if (last && !last.matches(HEADING)) found.push({ cut: 'before', y: rect(last).bottom, cost: node.matches(HEADING) ? -300 : 0 });
-            let best = null;
-            for (const c of found) { c.total = cost(c.y, c.cost); if (!best || c.total < best.total) best = c; }
-            if (best && best.cut !== 'before' && best.total < Infinity) {
-              if (!best.cut) { settle(own.got); taken.push(node); end = best.y; node = node.nextElementSibling; break; }
-              tail = split(node, own.end, true, best.cut);
-              if (tail) end = best.y;
-            } else if (best) end = best.y;
-          }
-          // Nothing fits under a wide figure: leave the rest of this sheet.
-          if (!tail && first && all < full * 0.7) break;
-          // Longer than a page: a listing or a table goes on over the next.
-          if (!tail && first) tail = split(node, own.end > r.top + 15 ? own.end : limit, isFloat(node) ? 'open' : true);
-          // One formula or picture in it is longer than the page: only that shrinks.
-          if (!tail && first && !isFloat(node)) {
-            const big = (findCut(node, limit, true) || {}).node, b = big && big !== node && big.nodeType === 1 && rect(big);
-            if (b && b.bottom > limit && b.height > full * 0.5) {
-              shrink(big, (limit - b.top) / b.height);
-              tail = rect(node).bottom > limit && split(node, limit, true);
-              if (!tail) { taken.push(node); settle(refsIn(node).map(e => noteOf.get(e.id))); break; }
-            }
-          }
-          if (tail) {
-            st.tails.push({ head: node, tail });
-            taken.push(node);
-            settle(refsIn(node).map(e => noteOf.get(e.id)));
-          } else if (first) {
-            shrink(node, (limit - r.top) / r.height);
-            settle(refsIn(node).map(e => noteOf.get(e.id)));
-            taken.push(node);
-          }
-          break;
+          const r = rect(node), float = isFloat(node) && !/H/.test(placeOf(node)) && !node.matches('.latex-wrap');
+          const own = withNotes(c, node), fits = r.height === 0 || r.bottom <= own.end ||
+            (r.bottom <= own.end + 6 && node.nodeName === 'P' && !Cuts.findCut(node, own.end, true)); // its last line fits, only the line's leading does not
+          if (two && isSpan(node)) {
+            if (!float) { c.open = false; break; }
+            wait(waitingWide, node);
+          } else if (float && r.height) placeFloat(c, node, own, fits, next);
+          else if (fits) { settle(c, own.got); c.taken.push(node); } else { endInside(c, node, own); break; }
         }
-        if (next && !taken.length) start(); // what was first is gone
+        if (next && !c.taken.length) setLimit(c); // what was first is gone
         node = next;
       }
-      // A heading does not end a column.
-      const text = taken.filter(t => !tops.includes(t) && !bottoms.includes(t));
-      if ((node || rest.length) && open && !ended) {
+      // The text ends here, or its columns do.
+      if (!node && rest.length && turnOf(rest[0])) { clear = true; c.open = false; }
+      c.more = !!node || rest.length > 0;
+    };
+
+    // Puts everything in its place: the text, the floats at the foot, the notes.
+    const closeColumn = (c) => {
+      const { col, tops, bottoms } = c, text = c.taken.filter(t => !tops.includes(t) && !bottoms.includes(t));
+      if (c.more && c.open && !c.ended) { // a heading does not end a column
         let k = text.length;
-        while (k > 0 && (text[k - 1].matches(HEADING) || !rect(text[k - 1]).height)) k--;
-        if (k > 0 || used || tops.length) text.length = k;
+        while (k > 0 && (text[k - 1].matches(HEADING) || !heightOn(text[k - 1]))) k--;
+        if (k > 0 || c.used || tops.length) text.length = k;
       }
       bottoms.forEach(b => b.classList.add('pg-bottom'));
-      const lastText = text[text.length - 1];
       col.append(...text);
-      // At the foot of the column: the notes, and above them the floats.
-      let base = all;
-      if (notes.length) {
+      let base = c.all;
+      if (c.notes.length) {
         const foot = make('a4-notes latex-footnotes');
-        foot.append(...notes.map(n => n.el));
+        foot.append(...c.notes.map(n => n.el));
         col.append(foot);
         foot.style.top = Math.max(0, base -= foot.offsetHeight) + 'px';
         base -= 12;
@@ -716,31 +615,43 @@ const A4Pages = (() => {
         col.append(...bottoms);
         const push = base - col.offsetHeight;
         if (push > 0) bottoms[0].style.setProperty('margin-top', px(getComputedStyle(bottoms[0]).marginTop) + push + 'px', 'important');
-      }
-      // \\flushbottom: the white space gives until the last line stands at the
-      // foot. A column that ends with the text, or at a \\clearpage, stays.
-      const more = (node || rest.length || flow.firstElementChild) && open && !ended;
-      if (lastText && !bottoms.length && rect(lastText).height) {
-        const gap = base - (rect(lastText).bottom - rect(col).top), glue = glueIn(text, page);
-        if (tops.length) glue.push({ el: tops[tops.length - 1], side: 'bottom', st: 2 * 1.33, sh: 4 * 1.33 });
-        if (gap < -0.3 || (more && page.tex.flush && gap > 0.3)) {
-          const all = glue.reduce((s, g) => s + (gap > 0 ? g.st : g.sh), 0), ratio = all > 0 ? (gap > 0 ? gap / all : Math.max(-1, gap / all)) : 0;
-          if (ratio) for (const g of glue) {
-            const by = ratio * (gap > 0 ? g.st : g.sh);
-            if (!by || !g.el) continue;
-            const prop = 'margin-' + g.side, now = px(getComputedStyle(g.el)[g.side === 'top' ? 'marginTop' : 'marginBottom']);
-            st.glued.push({ el: g.el, side: g.side, old: g.el.style.getPropertyValue(prop), how: g.el.style.getPropertyPriority(prop) });
-            g.new = [prop, now + by];
-          }
-          for (const g of glue) if (g.new) g.el.style.setProperty(g.new[0], g.new[1].toFixed(2) + 'px', 'important');
-        }
-      }
-      if (low) col.append(low);
-      return open;
+      } else flush(c, text, base);
+      if (c.low) col.append(c.low);
+    };
+    // \flushbottom: the white space gives until the last line stands at the
+    // foot. A column that ends with the text, or at a \clearpage, stays.
+    const flush = (c, text, base) => {
+      const last = text[text.length - 1];
+      if (!last || !heightOn(last)) return;
+      const gap = base - (rect(last).bottom - rect(c.col).top), glue = glueIn(text, page), more = (c.more || flow.firstElementChild) && c.open && !c.ended;
+      if (c.tops.length) glue.push({ el: c.tops[c.tops.length - 1], side: 'bottom', st: 2 * 1.33, sh: 4 * 1.33 });
+      if (!(gap < -0.3 || (more && page.tex.flush && gap > 0.3))) return;
+      const give = (g) => (gap > 0 ? g.st : g.sh), sum = glue.reduce((s, g) => s + give(g), 0), ratio = sum > 0 ? Math.max(gap / sum, -1) : 0;
+      if (!ratio) return;
+      const set = glue.filter(g => g.el && give(g)).map(g => {
+        const prop = 'margin-' + g.side;
+        st.glued.push({ el: g.el, side: g.side, old: g.el.style.getPropertyValue(prop), how: g.el.style.getPropertyPriority(prop) });
+        return [g.el, prop, px(getComputedStyle(g.el)[g.side === 'top' ? 'marginTop' : 'marginBottom']) + ratio * give(g)];
+      });
+      for (const [el, prop, by] of set) el.style.setProperty(prop, by.toFixed(2) + 'px', 'important');
+    };
+    // Fills one column. Returns false when the rest of the page stays empty.
+    const fill = (col, floatsOnly) => {
+      feed();
+      const c = openColumn(col);
+      if (waiting.length) placeWaiting(c, floatsOnly || !textLeft());
+      c.used = col.offsetHeight;
+      if (floatsOnly || c.only) c.more = textLeft();
+      else takeText(c);
+      closeColumn(c);
+      return c.open;
     };
 
-    let last = -1, clear = false; // clear: after \clearpage the waiting floats come first, on pages of their own
-    while (flow.firstElementChild || rest.length || waiting.length || waitingWide.length || carried.length) {
+    // ── Page after page ──
+    let last = -1;
+    while (textLeft() || waiting.length || waitingWide.length || carried.length) {
+      save();
+      if (ms && st.sheets.length > first && performance.now() - began > ms) { st.unfinished = true; break; }
       const left = carried.length * 1e-3 + rest.length + flow.childElementCount + waiting.length + waitingWide.length + st.tails.length * 1e4;
       newSheet();
       if (left === last || st.sheets.length > 1500) { // cannot happen; but never loop, and never lose anything
@@ -748,24 +659,24 @@ const A4Pages = (() => {
         break;
       }
       last = left;
-      const floats = clear && waiting.length + waitingWide.length > 0;
+      feed();
+      const front = () => flow.firstElementChild, waits = waiting.length + waitingWide.length > 0;
+      const floats = waits && (clear || !!(front() && turnOf(front())));
       clear = floats;
-      wide(floats || !(flow.firstElementChild || rest.length));
-      if (two) {
-        feed();
-        // The title of the paper, and one that starts a page further on.
-        const head = (el) => el.matches('.latex-break') ? el.dataset.break === 'number' || !clear && !waiting.length : st.sheets.length === 1 ? isSpan(el) || !rect(el).height : isSpan(el) && !isFloat(el) && !clear;
-        while (flow.firstElementChild && head(flow.firstElementChild) && !waitingWide.length) {
-          const el = flow.firstElementChild;
-          if (el.matches('.latex-break')) { if (el.dataset.break === 'number') renumber(el); else el.remove(); if (rest.length) feed(); continue; }
-          if (!across(el)) break;
-          if (!flow.firstElementChild && rest.length) feed();
-        }
+      // A break at the start of a page ends nothing; \onecolumn sets this one.
+      while (!waits && front() && front().matches('.latex-break')) {
+        const el = front(), turns = turnOf(el);
+        if (el.dataset.break === 'number') renumber(el); else el.remove();
+        if (turns) { two = turns === 2; for (const e of [sheet, flow]) e.classList.toggle('two', two); }
+        if (rest.length) feed();
       }
+      if (!textLeft() && !waits && !carried.length && st.sheets.length > 1) { st.sheets.pop().remove(); break; }
+      placeWide(floats || !textLeft());
+      if (two) placeTitles();
       sheet.querySelectorAll('.a4-top [id*="-fnref"]').forEach(e => { const n = noteOf.get(e.id); if (n) { carried.push(n); noteOf.delete(e.id); } });
       if (room < 60) continue;
       const cols = sheet.querySelector('.a4-cols');
-      for (let c = 0, open = true; c < (two ? 2 : 1); c++) {
+      for (let k = 0, open = true; k < (two ? 2 : 1); k++) {
         const col = make('a4-col');
         cols.append(col);
         if (open) open = fill(col, floats);
@@ -773,22 +684,94 @@ const A4Pages = (() => {
     }
     if (!st.sheets.length) newSheet();
     flow.hidden = true;
+    if (st.unfinished) { flow.append(...waiting, ...waitingWide, ...rest); st.from = st.sheets.length; }
     print(st);
-    st.sheets.forEach(s => {
-      let top = 0, most = 0;
-      s.querySelectorAll('.a4-top, .a4-col').forEach(el => {
-        const h = el.offsetHeight;
-        st.heights.set(el, h);
-        if (el.classList.contains('a4-top')) top = h; else most = Math.max(most, h);
-      });
-      // Something that could neither be cut nor made small enough: rather a
-      // longer sheet than lost lines. (A few pixels go into the margin.)
-      if (top + most > full + 28) s.querySelector('.a4-body').style.height = top + most + 'px';
-    });
+    settleSheets(st, first, full);
     box.setAttribute('data-hatex-pages', ''); // HaTeX.layout leaves them alone
     fit(box);
     st.heights.forEach((h, el) => st.watch.observe(el));
     return true;
+  }
+
+  // Once measured, a formula keeps its size and the browser leaves out what is
+  // in it: a proof with a hundred of them moves on from page to page, and
+  // would be laid out again on each. `thaw` shows them.
+  function freeze(maths) {
+    maths.map(d => { const cs = getComputedStyle(d); return [d, `${cs.width} ${cs.height}`]; })
+      .forEach(([d, size]) => { d.classList.add('pg-still'); d.style.containIntrinsicSize = size; d.style.contentVisibility = 'hidden'; });
+  }
+  function thaw(root) {
+    root.querySelectorAll('.pg-still').forEach(d => { d.classList.remove('pg-still'); d.style.containIntrinsicSize = d.style.contentVisibility = ''; });
+  }
+  // Fonts have come: every line is set again.
+  function resetLines(st) {
+    thaw(st.flow);
+    Cuts.unrow(st.flow);
+    st.fitted = new WeakSet();
+    for (const part of [st.flow, ...st.notes.map(n => n.el), ...(st.low ? [st.low] : [])]) {
+      for (const e of [part, ...part.querySelectorAll('.pg-tex')]) if (e.classList.contains('pg-tex')) { Typeset.clear(e); delete e.dataset.wide; }
+      part.querySelectorAll(HEADING).forEach(h => { if (h.firstElementChild?.matches('.latex-secnum')) h.style.paddingLeft = h.style.textIndent = ''; });
+    }
+  }
+  // The lines of a numbered heading hang behind its number.
+  function hangHeadings(blocks) {
+    blocks.filter(b => b.matches(HEADING) && b.firstElementChild?.matches('.latex-secnum') && !b.style.textIndent && getComputedStyle(b).textAlign !== 'center')
+      .map(b => [b, rect(b.firstElementChild).width + px(getComputedStyle(b.firstElementChild).marginRight)])
+      .forEach(([b, w]) => { b.style.paddingLeft = w + 'px'; b.style.textIndent = -w + 'px'; });
+  }
+  function fitTables(blocks) {
+    const all = (sel) => blocks.flatMap(b => [...(b.matches(sel) ? [b] : []), ...b.querySelectorAll(sel)]);
+    // Paper has no scrollbars: a table wider than its column is scaled.
+    all('.latex-table-wrap').filter(t => !t.closest('.latex-fit') && t.firstElementChild)
+      .map(t => [t.firstElementChild, t.clientWidth / t.scrollWidth]).filter(([, z]) => z > 0 && z < 0.995)
+      .forEach(([t, z]) => zoom(t, Math.max(0.3, z - 0.004)));
+    // \resizebox and \scalebox make a table larger as well as smaller.
+    all('.latex-fit').filter(f => f.firstElementChild).map(f => {
+      const inner = f.firstElementChild, table = inner.querySelector('table');
+      inner.style.zoom = '';
+      const has = f.clientWidth, need = table && !(f.scrollWidth > has + 1) ? rect(table).width / rect(f).width * has : f.scrollWidth;
+      const z = f.dataset.scale ? Math.min(+f.dataset.scale, has / need) : f.dataset.width && table ? +f.dataset.width * has / need : Math.min(1, has / need);
+      return [inner, Math.max(0.25, Math.min(4, z)) - 0.003];
+    }).filter(([, z]) => Math.abs(z - 1) > 0.005).forEach(([t, z]) => { t.style.zoom = z.toFixed(3); });
+  }
+  // Sets the notes and measures them, once. Returns what the line above them
+  // and the white around it take.
+  function measureNotes(st) {
+    if (!st.notes.length) return 0;
+    if (st.noteSpace && st.notes.every(n => n.faces === st.faces)) return st.noteSpace;
+    for (const wide of [false, true]) {
+      const some = st.notes.filter(n => n.wide === wide);
+      if (!some.length) continue;
+      const list = make('a4-notes latex-footnotes'), col = make('a4-col');
+      list.style.position = 'static';
+      if (wide) col.style.width = 'var(--a4-tw)';
+      list.append(...some.map(n => n.el));
+      col.append(list);
+      st.stack.append(col);
+      typeset(some.map(n => n.el), st.page);
+      st.noteSpace = rect(some[0].el).top - rect(col).top + 12;
+      some.forEach(n => { n.h = heightOn(n.el); n.faces = st.faces; });
+      col.remove();
+    }
+    return st.noteSpace;
+  }
+  // Remembers how tall everything is, to notice when something changes.
+  function settleSheets(st, from, full) {
+    const size = (s) => [...s.querySelectorAll('.a4-top, .a4-col')].map(el => [el, el.offsetHeight]);
+    st.sheets.slice(from).map(s => [s, size(s)]).forEach(([s, all]) => {
+      let top = 0, most = 0;
+      for (const [el, h] of all) {
+        st.heights.set(el, h);
+        if (el.classList.contains('a4-top')) top = h; else most = Math.max(most, h);
+      }
+      // Something that could neither be cut nor made small enough: rather a
+      // longer sheet than lost lines. (A few pixels go into the margin.)
+      if (top + most > full + 28) s.querySelector('.a4-body').style.height = top + most + 'px';
+      thaw(s);
+      // Out of view a page is not laid out at all, unless a drawing on it may
+      // still change its size.
+      s.classList.toggle('a4-far', !st.whole);
+    });
   }
 
   // The running heads and the page numbers, as the class prints them.
@@ -847,6 +830,7 @@ const A4Pages = (() => {
     box.removeAttribute('data-hatex-pages');
   }
 
-  const api = { fonts, late, prepare, paginate, fit, sheets, page, leave, onchange: null };
+  const unfinished = (box) => !!(states.get(box) || {}).unfinished;
+  const api = { fonts, late, prepare, paginate, unfinished, touched, fit, sheets, page, leave, onchange: null };
   return api;
 })();

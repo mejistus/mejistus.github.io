@@ -3673,7 +3673,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=13.0.0" />
+    <link rel="stylesheet" href="assets/folio.css?v=13.1.0" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4233,10 +4233,11 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=13.0.0"></script>
+    <script src="hatex/core/dist/hatex.js?v=13.1.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
-    <script src="assets/typeset.js?v=13.0.1"></script>
-    <script src="assets/pages.js?v=13.0.1"></script>
+    <script src="assets/typeset.js?v=13.1.0"></script>
+    <script src="assets/cuts.js?v=13.1.0"></script>
+    <script src="assets/pages.js?v=13.1.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -5455,21 +5456,18 @@
         const token = String(Math.random());
         box.dataset.paperToken = token;
         const page = paper.pageSetup({ columns: html.includes('hatex-twocolumn') ? 2 : 1 });
-        // The stylesheet declares the fonts, so it comes before them; and both
-        // before the figures, whose megabytes would hold them up. What takes
-        // longer than this is put right when it arrives.
+        // The stylesheet declares the fonts, so it comes before them, and both
+        // before the figures, whose megabytes would hold them up. A font that
+        // takes longer than this is put right when it arrives.
         await loadHatexCss().catch(() => {});
         await Promise.race([A4Pages.fonts(page, html.includes('class="katex')), new Promise(r => setTimeout(r, 4000))]);
-        // The figures' sizes too, so that the pages are right before the
-        // figures are drawn; a slow connection is not waited for.
-        const sized = await paper.measure(html, 1500);
         const stale = () => box.dataset.paperToken !== token || !box.isConnected;
         if (stale()) return false;
         A4Pages.leave(box);
         box.classList.remove('blog-content', 'blog-deck');
         box.classList.add('blog-paper', 'hatex');
         box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
-        box.innerHTML = sized.html;
+        box.innerHTML = html;
         A4Pages.prepare(box, page);
         paper.enhance(box, options);
         // After HaTeX's own layout, in the same frame: nothing is painted
@@ -5486,22 +5484,9 @@
           if (stale()) return false;
         }
         pagesSettled = false;
-        layoutPages(box);
-        if (sized.rest) sized.rest.then(({ html: whole }) => { if (!stale()) takeSizes(box, whole); });
-        loadFigures(box, token);
+        layoutPages(box, !scrollerOf(box).scrollTop);
+        loadFigures(box, paper, token);
         return true;
-      }
-      // The sizes that came late, onto the figures that still wait.
-      function takeSizes(box, html) {
-        const tags = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('img.latex-img');
-        const now = new Map([...box.querySelectorAll('img.latex-img.hatex-waiting')].map(img => [img.dataset.src, img]));
-        tags.forEach(t => {
-          const img = now.get(new URL(t.getAttribute('src'), document.baseURI).href) || now.get(t.getAttribute('src'));
-          if (!img || img.hasAttribute('width') || !t.hasAttribute('width')) return;
-          for (const k of ['width', 'height', 'style']) if (t.hasAttribute(k)) img.setAttribute(k, t.getAttribute(k));
-          img.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${t.getAttribute('width')}' height='${t.getAttribute('height')}'/%3E`;
-        });
-        A4Pages.onchange(box);
       }
       // A post without \maketitle has its title from the front matter, set as
       // \maketitle would set it.
@@ -5805,6 +5790,7 @@
         target.classList.add('latex-flash');
       }
       function scrollToSection(sec) {
+        finishPages();
         // While editing, the read view is hidden — scrolling it would move
         // nothing. The same section is in the preview, and it knows which
         // source line it came from, so the contents list lands in both panes.
@@ -6016,14 +6002,23 @@
       // What scrolls them: the preview itself, and the body of the reading panel.
       const scrollerOf = (box) => (box.id === 'blogPanelContent' ? document.getElementById('blogReadBody') : box);
       const readingBox = () => document.getElementById(editorActive ? 'editorPreview' : 'blogPanelContent');
-      let pagesTimer = 0, pagesCost = 0, pagesSettled = false;
-      function layoutPages(box) {
+      let pagesTimer = 0, pagesCost = 0, pagesNext = 0, pagesSettled = false;
+      // steps: the first pages at once and the others in short steps, so that a
+      // long paper can be read, and scrolled, while it is still being set.
+      function layoutPages(box, steps) {
         const t = performance.now();
-        A4Pages.paginate(box);
+        A4Pages.paginate(box, steps ? 200 : 0);
         pagesCost = performance.now() - t;
+        clearTimeout(pagesNext);
+        if (A4Pages.unfinished(box)) pagesNext = setTimeout(() => { if (box === readingBox() && A4Pages.unfinished(box)) layoutPages(box, true); }, 30);
         updatePager(box);
         if (paperViewOpen && box.id === 'blogPanelContent') renderPaperSpread();
       }
+      // Before something further on is looked for.
+      function finishPages(box = readingBox()) { if (A4Pages.unfinished(box)) layoutPages(box); }
+      ['editorPreview', 'blogPanelContent'].forEach(id => document.getElementById(id).addEventListener('pointerdown', (e) => {
+        if (e.target.closest && e.target.closest('a[href^="#"]')) finishPages();
+      }));
       // A figure, a font or a picture arrived and changed a height: set the
       // pages again, with the reader's place kept.
       A4Pages.onchange = (box) => {
@@ -6032,7 +6027,7 @@
           if (box !== readingBox() || !box.classList.contains('a4')) return;
           const anchor = scrollerOf(box).scrollTop > 0 ? previewAnchor(box) : null;
           pagesSettled = true;
-          layoutPages(box);
+          layoutPages(box, !anchor);
           restorePreviewAnchor(anchor, box);
           if (editorActive) rememberSyncPoint(); else queueReadingPosition();
         }, pagesSettled ? Math.max(120, 3 * pagesCost) : 80); // a very long paper less often
@@ -6043,21 +6038,30 @@
         const box = readingBox();
         if (box && box.classList.contains('a4') && A4Pages.late(box)) A4Pages.onchange(box);
       });
-      // All figures are read, one after another, so that the page count is
-      // that of the whole paper and not only of what has been looked at.
-      async function loadFigures(box, token) {
+      // The text stands first, with a gap for every figure. The figures are read
+      // in their order; each one's size sets the pages from there on again, and
+      // then it is drawn. All are read, not only those in view, so that the page
+      // count is that of the whole paper.
+      async function loadFigures(box, paper, token) {
+        const gone = () => box.dataset.paperToken !== token || box !== readingBox();
+        await paper.measure(box, (imgs) => {
+          if (gone()) return;
+          if (imgs.filter(img => A4Pages.touched(box, img)).length) A4Pages.onchange(box);
+        });
         for (const img of [...box.querySelectorAll('img.hatex-waiting')]) {
           await new Promise(done => (window.requestIdleCallback || setTimeout)(done));
-          if (box.dataset.paperToken !== token || box !== readingBox()) return;
+          if (gone()) return;
           if (!img.classList.contains('hatex-waiting')) continue;
+          const home = img.parentNode;
           await HaTeX.embedImages(box, { only: [img] }).catch(() => {});
           img.classList.remove('hatex-waiting');
+          if (!img.isConnected && !gone()) { A4Pages.touched(box, home); A4Pages.onchange(box); } // it is missing, and says so
         }
       }
       function updatePager(box = document.getElementById('editorPreview')) {
         const total = A4Pages.sheets(box).length, id = box.id === 'editorPreview' ? 'editorPager' : 'readerPager';
         document.getElementById(id).hidden = !total;
-        document.getElementById(`${id}Count`).textContent = total ? `${A4Pages.page(box, scrollerOf(box))} / ${total}` : '';
+        document.getElementById(`${id}Count`).textContent = total ? `${A4Pages.page(box, scrollerOf(box))} / ${total}${A4Pages.unfinished(box) ? '…' : ''}` : '';
         if (box.id === 'editorPreview') updateSkinButton();
       }
       function turnPage(dir) {
@@ -6657,11 +6661,15 @@
       function previewAnchor(pv = document.getElementById('editorPreview')) {
         const top = scrollerOf(pv).getBoundingClientRect().top;
         const seen = new Map();
+        // Pages above the one in view are not measured: they may not be laid out.
+        let page = pv.classList.contains('a4') ? A4Pages.sheets(pv)[Math.max(0, A4Pages.page(pv, scrollerOf(pv)) - 2)] : null;
         for (const el of pv.querySelectorAll('[data-line]')) {
           const line = +el.dataset.line;
           // Several pieces can come from one line, so the anchor records which.
           const nth = (seen.get(line) || 0);
           seen.set(line, nth + 1);
+          if (page && !page.contains(el)) continue;
+          page = null;
           const r = el.getBoundingClientRect();
           if (r.bottom >= top - 1) return { line, nth, offset: r.top - top };
         }
@@ -9498,6 +9506,7 @@
         e.preventDefault();
         const content = document.getElementById('blogPanelContent');
         const target = content.querySelector('#' + CSS.escape(decodeURIComponent(a.getAttribute('href').slice(1))));
+        finishPages(content);
         const at = target ? A4Pages.sheets(content).findIndex(s => s.contains(target)) : -1;
         if (at < 0) return;
         paperPageStart = at;

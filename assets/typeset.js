@@ -540,10 +540,12 @@ const Typeset = (() => {
     };
     walk(el);
   }
-  function lines(elements, tex) {
+  // between: called when all is measured and nothing changed yet.
+  function lines(elements, tex, between) {
     if ((tex.space || null) !== spacing) { spacing = tex.space || null; fonts.clear(); }
     const all = [];
     for (const el of elements) { const p = plan(el, tex); if (p) all.push(p); }
+    if (between) between();
     all.forEach(p => apply(p, tex));
     // What does not fit after all (an unknown font, say) is left to the browser.
     all.filter(p => p.out.length && p.el.scrollWidth > p.el.clientWidth + p.own.size).forEach(p => { p.el.dataset.wide = ''; });

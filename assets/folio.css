@@ -619,6 +619,7 @@
   box-sizing: border-box; position: relative; width: var(--a4-w); min-height: var(--a4-h); margin: 0 0 18px;
   padding: calc(var(--a4-top) - 1px) 0 0 calc(var(--a4-left) - 1px); background: var(--cream); border: 1px solid var(--border);
 }
+:is(#editorPreview, #blogPanelContent).a4 .a4-sheet.a4-far { content-visibility: auto; contain-intrinsic-size: auto var(--a4-w) auto var(--a4-h); }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-sheet:last-of-type { margin-bottom: 0; }
 /* TeX's first baseline is a type size below the top; a line box is higher. */
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-body { width: var(--a4-tw); height: calc(var(--a4-h) - var(--a4-top) - var(--a4-low) + var(--pg-line) - var(--pg-size)); }
@@ -629,7 +630,8 @@
 /* A page or a column of floats alone: \@fptop, \@fpsep and \@fpbot are 1, 2 and 1 parts of what is free. */
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .pg-fp { display: flex; flex-direction: column; justify-content: space-around; gap: 10.6px; }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .pg-fp > * { margin-block: 0 !important; flex: none; }
-:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-col { position: relative; flex: 0 0 var(--a4-cw); width: var(--a4-cw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-col { position: relative; flex: none; width: var(--a4-cw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-sheet:not(.two) .a4-col { width: var(--a4-tw); }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-notes { position: absolute; inset-inline: 0; }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-num { position: absolute; inset: auto auto var(--a4-foot) var(--a4-left); text-align: center; line-height: 1; text-indent: 0; }
 /* The running heads: their baseline stands at --a4-head, the line under them below it. */
@@ -645,8 +647,8 @@
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-low .pg-low-short { border-top: 0.53px solid; border-image: linear-gradient(to right, currentColor 5pc, transparent 5pc) 1; padding-top: 4px; }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-low .pg-low-full { border-top: 0.53px solid; padding-top: 3px; }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .pg-venue { margin-top: 10px; }
-:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .two .a4-flow { width: var(--a4-cw); }
-:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .two .a4-flow > .hatex-span { width: var(--a4-tw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-flow.two { width: var(--a4-cw); }
+:is(#editorPreview, #blogPanelContent, #paperSpread).a4 .a4-flow.two > .hatex-span { width: var(--a4-tw); }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-col, .a4-top) > :first-child { margin-top: 0 !important; }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 :is(.a4-col, .a4-top) > .latex-vskip:first-child { display: none; }
 :is(#editorPreview, #blogPanelContent, #paperSpread).a4 .hatex-split-after > :first-child { margin-top: 0 !important; }
