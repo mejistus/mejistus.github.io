@@ -3673,7 +3673,7 @@
     </style>
     <!-- The site's look, light and dark. Its rules carry [data-theme="folio"]
          to outrank the base styles above. -->
-    <link rel="stylesheet" href="assets/folio.css?v=13.2.0" />
+    <link rel="stylesheet" href="assets/folio.css?v=13.3.0" />
   </head>
   <body>
     <!-- AUTH MODAL -->
@@ -4233,11 +4233,8 @@
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-latex.min.js"></script>
     <!-- HaTeX (github.com/mejistus/hatex, the hatex/core submodule) renders the posts. -->
-    <script src="hatex/core/dist/hatex.js?v=13.2.0"></script>
+    <script src="hatex/core/dist/hatex.js?v=13.3.0"></script>
     <script src="assets/latex-complete.js?v=12.1.1"></script>
-    <script src="assets/typeset.js?v=13.2.0"></script>
-    <script src="assets/cuts.js?v=13.2.0"></script>
-    <script src="assets/pages.js?v=13.2.0"></script>
     <script src="assets/vim.js?v=10.4.2"></script>
     <script>
       let poems = [];
@@ -5310,7 +5307,7 @@
           meta.append(b.date ? ' · ' : '', link);
         }
         // A paper's pages are its sheets.
-        const sheet = A4Pages.sheets(document.getElementById('blogPanelContent'))[0];
+        const [sheet] = pagesOf(document.getElementById('blogPanelContent')).sheets();
         let pageStyle = null;
         if (sheet) {
           root.classList.add('print-paper');
@@ -5447,46 +5444,31 @@
         delete box.dataset.paperToken;
       }
 
-      // Renders an article as printed pages (assets/pages.js), in the reading
-      // panel and in the editor alike. What the box shows stays until the
-      // stylesheet and the fonts are there and the new pages are set, so
-      // nothing half done is seen. True once the pages stand.
+      // Renders an article as printed pages, in the reading panel and in the
+      // editor alike: HaTeX sets the text, and the figures join as they come
+      // (paper.pages). What the box shows stays until the first new pages are
+      // set, so nothing half done is seen. True once they stand.
+      const paperViews = new WeakMap(); // box → its pages
+      const NO_PAGES = { sheets: () => [], page: () => 0, setting: false, finish() {}, reach() {}, close() {} };
+      const pagesOf = (box) => paperViews.get(box) || NO_PAGES;
+      function closePages(box) { pagesOf(box).close(); paperViews.delete(box); }
       async function paintPaper(box, html, paper, options) {
         delete box.dataset.deckToken;
         const token = String(Math.random());
         box.dataset.paperToken = token;
-        const page = paper.pageSetup({ columns: html.includes('hatex-twocolumn') ? 2 : 1 });
-        // The stylesheet declares the fonts, so it comes before them, and both
-        // before the figures, whose megabytes would hold them up. A font that
-        // takes longer than this is put right when it arrives.
         await loadHatexCss().catch(() => {});
-        await Promise.race([A4Pages.fonts(page, html.includes('class="katex')), new Promise(r => setTimeout(r, 4000))]);
-        const stale = () => box.dataset.paperToken !== token || !box.isConnected;
-        if (stale()) return false;
-        A4Pages.leave(box);
-        box.classList.remove('blog-content', 'blog-deck');
-        box.classList.add('blog-paper', 'hatex');
-        box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
-        box.innerHTML = html;
-        A4Pages.prepare(box, page);
-        paper.enhance(box, options);
-        // After HaTeX's own layout, in the same frame: nothing is painted
-        // before the pages are set.
-        await new Promise(requestAnimationFrame);
-        if (stale()) return false;
-        // Drawings that are kept as SVG arrive in a moment; pages set without
-        // them would jump.
-        const drawing = () => box.querySelector('.latex-tikz[data-tikz-state="loading"]');
-        if (box.id === 'blogPanelContent' && drawing()) {
-          box.style.visibility = 'hidden';
-          for (let i = 0; i < 40 && drawing() && !stale(); i++) await new Promise(r => setTimeout(r, 20));
-          box.style.visibility = '';
-          if (stale()) return false;
-        }
-        pagesSettled = false;
-        layoutPages(box, !scrollerOf(box).scrollTop);
-        loadFigures(box, paper, token);
-        return true;
+        if (box.dataset.paperToken !== token || !box.isConnected) return false;
+        const view = paper.pages(box, null, Object.assign({}, options, {
+          html, scroller: scrollerOf(box),
+          onrender() {
+            box.classList.remove('blog-content', 'blog-deck');
+            box.classList.add('blog-paper');
+            box.dataset.theme = paperIsDark(box) ? 'dark' : 'light';
+          },
+          onchange: (view, what) => pagesChanged(box, what),
+        }));
+        paperViews.set(box, view);
+        return view.ready;
       }
       // A post without \maketitle has its title from the front matter, set as
       // \maketitle would set it.
@@ -5503,7 +5485,7 @@
       const paperViewEl = () => document.getElementById('paperView');
       function renderPaperSpread() {
         const content = document.getElementById('blogPanelContent'), spread = document.getElementById('paperSpread');
-        const sheets = A4Pages.sheets(content);
+        const sheets = pagesOf(content).sheets();
         if (!sheets.length) return;
         const stage = document.getElementById('paperViewStage').getBoundingClientRect();
         const stack = sheets[0].parentNode, w = sheets[0].offsetWidth, h = sheets[0].offsetHeight, gap = 24;
@@ -5531,9 +5513,9 @@
 
       function openPaperView() {
         const b = blogs[currentBlog], content = document.getElementById('blogPanelContent');
-        if (!b || !A4Pages.sheets(content).length) return;
+        if (!b || !pagesOf(content).sheets().length) return;
         paperViewOpen = true;
-        paperPageStart = Math.max(0, A4Pages.page(content, scrollerOf(content)) - 1);
+        paperPageStart = Math.max(0, pagesOf(content).page() - 1);
         document.getElementById('paperViewTitle').textContent = b.title || '';
         paperViewEl().hidden = false;
         renderPaperSpread();
@@ -5548,7 +5530,7 @@
       }
 
       function turnPaperSpread(dir) {
-        const last = A4Pages.sheets(document.getElementById('blogPanelContent')).length - 1;
+        const last = pagesOf(document.getElementById('blogPanelContent')).sheets().length - 1;
         const next = Math.max(0, Math.min(paperPageStart + dir * paperPerView, last));
         if (next === paperPageStart) return;
         paperPageStart = next;
@@ -5628,7 +5610,7 @@
         const heading = `<h1>${renderInline(b.title)}</h1>`;
         if (!b.paper) {
           // On its way, or not to be had.
-          A4Pages.leave(content);
+          closePages(content);
           leaveDeck(content);
           panel.classList.remove('paged', 'has-deck');
           updatePager(content);
@@ -5645,7 +5627,7 @@
         const html = deck ? '' : getParsedHtml(i);
         panel.classList.toggle('paged', !deck);
         panel.classList.toggle('has-deck', deck);
-        A4Pages.leave(content);
+        closePages(content);
         content.replaceChildren();
         let set = Promise.resolve(true);
         if (deck) renderDeck(content, b.paper);
@@ -5790,7 +5772,7 @@
         target.classList.add('latex-flash');
       }
       function scrollToSection(sec) {
-        finishPages();
+        pagesOf(readingBox()).finish();
         // While editing, the read view is hidden — scrolling it would move
         // nothing. The same section is in the preview, and it knows which
         // source line it came from, so the contents list lands in both panes.
@@ -5998,75 +5980,28 @@
         target.classList.add('latex-flash');
       });
 
-      // ── Pages, in the reading view and the preview (assets/pages.js) ──
+      // ── Pages, in the reading view and the preview ──
       // What scrolls them: the preview itself, and the body of the reading panel.
       const scrollerOf = (box) => (box.id === 'blogPanelContent' ? document.getElementById('blogReadBody') : box);
       const readingBox = () => document.getElementById(editorActive ? 'editorPreview' : 'blogPanelContent');
-      let pagesTimer = 0, pagesCost = 0, pagesNext = 0, pagesSettled = false;
-      // steps: the first pages at once and the others in short steps, so that a
-      // long paper can be read, and scrolled, while it is still being set.
-      function layoutPages(box, steps) {
-        const t = performance.now();
-        A4Pages.paginate(box, steps ? 200 : 0);
-        pagesCost = performance.now() - t;
-        clearTimeout(pagesNext);
-        if (A4Pages.unfinished(box)) pagesNext = setTimeout(() => { if (box === readingBox() && A4Pages.unfinished(box)) layoutPages(box, true); }, 30);
+      // Pages were set, or a figure came. HaTeX kept the reader's place.
+      function pagesChanged(box, what) {
+        if (box !== readingBox()) return;
         updatePager(box);
+        if (what !== 'pages') return;
+        if (scrollerOf(box) === box) markSyncWrite(box);
+        if (editorActive) rememberSyncPoint(); else queueReadingPosition();
         if (paperViewOpen && box.id === 'blogPanelContent') renderPaperSpread();
       }
-      // Before something further on is looked for.
-      function finishPages(box = readingBox()) { if (A4Pages.unfinished(box)) layoutPages(box); }
-      ['editorPreview', 'blogPanelContent'].forEach(id => document.getElementById(id).addEventListener('pointerdown', (e) => {
-        if (e.target.closest && e.target.closest('a[href^="#"]')) finishPages();
-      }));
-      // A figure, a font or a picture arrived and changed a height: set the
-      // pages again, with the reader's place kept.
-      A4Pages.onchange = (box) => {
-        clearTimeout(pagesTimer);
-        pagesTimer = setTimeout(() => {
-          if (box !== readingBox() || !box.classList.contains('a4')) return;
-          const anchor = scrollerOf(box).scrollTop > 0 ? previewAnchor(box) : null;
-          pagesSettled = true;
-          layoutPages(box, !anchor);
-          restorePreviewAnchor(anchor, box);
-          if (editorActive) rememberSyncPoint(); else queueReadingPosition();
-        }, pagesSettled ? Math.max(120, 3 * pagesCost) : 80); // a very long paper less often
-      };
-      // A font that came after the pages were set: a face used only here and
-      // there, or a slow connection.
-      document.fonts?.addEventListener('loadingdone', () => {
-        const box = readingBox();
-        if (box && box.classList.contains('a4') && A4Pages.late(box)) A4Pages.onchange(box);
-      });
-      // The text stands first, with a gap for every figure. The figures are read
-      // in their order; each one's size sets the pages from there on again, and
-      // then it is drawn. All are read, not only those in view, so that the page
-      // count is that of the whole paper.
-      async function loadFigures(box, paper, token) {
-        const gone = () => box.dataset.paperToken !== token || box !== readingBox();
-        await paper.measure(box, (imgs) => {
-          if (gone()) return;
-          if (imgs.filter(img => A4Pages.touched(box, img)).length) A4Pages.onchange(box);
-        });
-        for (const img of [...box.querySelectorAll('img.hatex-waiting')]) {
-          await new Promise(done => (window.requestIdleCallback || setTimeout)(done));
-          if (gone()) return;
-          if (!img.classList.contains('hatex-waiting')) continue;
-          const home = img.parentNode;
-          await HaTeX.embedImages(box, { only: [img] }).catch(() => {});
-          img.classList.remove('hatex-waiting');
-          if (!img.isConnected && !gone()) { A4Pages.touched(box, home); A4Pages.onchange(box); } // it is missing, and says so
-        }
-      }
       function updatePager(box = document.getElementById('editorPreview')) {
-        const total = A4Pages.sheets(box).length, id = box.id === 'editorPreview' ? 'editorPager' : 'readerPager';
+        const view = pagesOf(box), total = view.sheets().length, id = box.id === 'editorPreview' ? 'editorPager' : 'readerPager';
         document.getElementById(id).hidden = !total;
-        document.getElementById(`${id}Count`).textContent = total ? `${A4Pages.page(box, scrollerOf(box))} / ${total}${A4Pages.unfinished(box) ? '…' : ''}` : '';
+        document.getElementById(`${id}Count`).textContent = total ? `${view.page()} / ${total}${view.setting ? '…' : ''}` : '';
         if (box.id === 'editorPreview') updateSkinButton();
       }
       function turnPage(dir) {
-        const box = readingBox(), scroller = scrollerOf(box), all = A4Pages.sheets(box);
-        const to = all[Math.max(0, Math.min(all.length - 1, A4Pages.page(box, scroller) - 1 + dir))];
+        const box = readingBox(), scroller = scrollerOf(box), all = pagesOf(box).sheets();
+        const to = all[Math.max(0, Math.min(all.length - 1, pagesOf(box).page() - 1 + dir))];
         if (!to) return;
         cancelAnchorHold();
         scroller.scrollTo({ top: scroller.scrollTop + to.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12, behavior: motionOff() ? 'auto' : 'smooth' });
@@ -6079,19 +6014,6 @@
           queued = true;
           requestAnimationFrame(() => { queued = false; updatePager(box); });
         }, { passive: true });
-        // The pane changed width: the sheets are scaled, nothing is set again.
-        let width = 0;
-        new ResizeObserver(() => {
-          if (!box.classList.contains('a4') || !box.clientWidth) return;
-          if (!A4Pages.sheets(box).length) { layoutPages(box); return; }
-          if (box.clientWidth === width) return;
-          width = box.clientWidth;
-          const at = scroller.scrollTop / Math.max(1, scroller.scrollHeight);
-          A4Pages.fit(box);
-          scroller.scrollTop = at * scroller.scrollHeight;
-          if (scroller === box) markSyncWrite(box);
-          updatePager(box);
-        }).observe(box);
       });
 
       // The preview changed width: HaTeX fits its boxes and slides again.
@@ -6636,7 +6558,7 @@
         editorActive = false;
         editorPaper = null;
         closeGuide();
-        A4Pages.leave(document.getElementById('editorPreview'));
+        closePages(document.getElementById('editorPreview'));
         document.getElementById('editorPreview').replaceChildren();
         setPreviewSkin(null);
         document.getElementById('blogReadBody').classList.remove('hidden');
@@ -6662,7 +6584,7 @@
         const top = scrollerOf(pv).getBoundingClientRect().top;
         const seen = new Map();
         // Pages above the one in view are not measured: they may not be laid out.
-        let page = pv.classList.contains('a4') ? A4Pages.sheets(pv)[Math.max(0, A4Pages.page(pv, scrollerOf(pv)) - 2)] : null;
+        let page = pv.classList.contains('a4') ? pagesOf(pv).sheets()[Math.max(0, pagesOf(pv).page() - 2)] : null;
         for (const el of pv.querySelectorAll('[data-line]')) {
           const line = +el.dataset.line;
           // Several pieces can come from one line, so the anchor records which.
@@ -6688,6 +6610,7 @@
           if (bestLine !== Infinity && n <= anchor.line && n > bestLine) { bestLine = n; target = el; }
         });
         if (!target) return;
+        pagesOf(pv).reach(target);
         scroller.scrollTop += (target.getBoundingClientRect().top - scroller.getBoundingClientRect().top) - anchor.offset;
         if (scroller === pv) markSyncWrite(pv);                 // putting it back is not navigation
       }
@@ -6795,8 +6718,8 @@
         lastCompiledSource = md;
         lastCompiledPost = post;
         let set = Promise.resolve(true);
-        if (inMain && !splitFrontMatter(md).body.trim()) { A4Pages.leave(pv); showStarter(pv); }
-        else if (isDeck(editorPaper.source())) { A4Pages.leave(pv); renderDeck(pv, editorPaper, { tikzErrors: true }, lines); }
+        if (inMain && !splitFrontMatter(md).body.trim()) { closePages(pv); showStarter(pv); }
+        else if (isDeck(editorPaper.source())) { closePages(pv); renderDeck(pv, editorPaper, { tikzErrors: true }, lines); }
         else {
           const meta = editorPaper.meta();
           set = paintPaper(pv, withTitle(editorPaper.html(lines), meta.title, formatDate(meta.date)), editorPaper, { tikzErrors: true });
@@ -9506,8 +9429,8 @@
         e.preventDefault();
         const content = document.getElementById('blogPanelContent');
         const target = content.querySelector('#' + CSS.escape(decodeURIComponent(a.getAttribute('href').slice(1))));
-        finishPages(content);
-        const at = target ? A4Pages.sheets(content).findIndex(s => s.contains(target)) : -1;
+        pagesOf(content).finish();
+        const at = target ? pagesOf(content).sheets().findIndex(s => s.contains(target)) : -1;
         if (at < 0) return;
         paperPageStart = at;
         renderPaperSpread();
