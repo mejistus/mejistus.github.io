@@ -1,5 +1,16 @@
 [
   {
+    "file": "Example/Dual-Data-Alignment-Makes-AI-Generated-Image-Detector-Easier-Generalizable.zip",
+    "title": "Dual Data Alignment Makes AI-Generated Image Detector Easier Generalizable",
+    "date": "2026-12-27",
+    "tag": "Example",
+    "excerpt": "The rapid increase in AI-generated images (AIGIs) underscores the need for detection methods. Existing detectors are often trained on biased datasets, leading to overfitting on spurious correlations between non-causal image attributes and…",
+    "type": "post",
+    "head": 58364,
+    "size": 40665512,
+    "v": "128107c46a"
+  },
+  {
     "file": "Example/REPR-Representation-Reconstruction-for-End-to-End-Tuning-with-Latent-Diffusion-M.zip",
     "title": "REPR: Representation Reconstruction for End-to-End Tuning with Latent Diffusion Models",
     "date": "2026-12-27",
